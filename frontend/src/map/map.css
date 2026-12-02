@@ -38,6 +38,10 @@
 .poi-marker svg { width: 62%; height: 62%; }
 .poi-marker.light { background: var(--c); color: #141414; border-color: rgba(0, 0, 0, 0.8); box-shadow: 0 1px 5px rgba(0, 0, 0, 0.6); }
 .poi-marker:hover { transform: scale(1.15); }
+/* eigenes Icon: Rahmen und Hintergrund sind im Bild, nur Schatten dazu */
+.poi-marker.icon { background: none; border: 0; border-radius: 0; box-shadow: none; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.65)); }
+.poi-marker.icon img { width: 100%; height: 100%; display: block; }
+.poi-marker.icon.selected { box-shadow: none; filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 0 10px var(--c)); }
 .poi-marker.selected { transform: scale(1.3); box-shadow: 0 0 0 3px #fff, 0 0 16px var(--c); }
 .poi-cluster {
   display: flex; align-items: center; justify-content: center; border-radius: 8px;
@@ -75,6 +79,9 @@
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6), 0 0 10px rgba(163, 230, 53, 0.35); transition: transform 0.12s;
 }
 .egg-marker svg { width: 15px; height: 15px; }
+.egg-marker:has(img) { width: 25px; height: 32px; margin: 0; background: none; border: 0; border-radius: 0; box-shadow: none; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.65)); }
+.egg-marker img { width: 100%; height: 100%; display: block; }
+.egg-marker.selected:has(img) { box-shadow: none; filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 0 10px var(--c)); }
 .egg-marker:hover { transform: scale(1.15); }
 .egg-marker.selected { transform: scale(1.3); box-shadow: 0 0 0 2px #fff, 0 0 16px var(--c); }
 

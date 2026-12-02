@@ -177,8 +177,11 @@ const filtersActive = computed(() => f.q !== '' || f.loot.length > 0 || f.poi.le
 .egg-mini { display: inline-flex; color: var(--c); margin-right: 5px; }
 .egg-chip .n { margin-left: 6px; }
 .egg-mini :deep(svg) { width: 16px; height: 16px; }
+.egg-mini :deep(img) { height: 16px; width: auto; display: block; }
 .egg-row { width: 22px; height: 22px; flex: none; display: flex; align-items: center; justify-content: center; color: var(--c); border: 1.5px solid var(--c); border-radius: 50% 50% 50% 50% / 58% 58% 42% 42%; background: #1a2a0c; }
 .egg-row :deep(svg) { width: 13px; height: 13px; }
+.egg-row:has(img) { border: 0; background: none; border-radius: 0; }
+.egg-row :deep(img) { height: 22px; width: auto; display: block; }
 .hint-icon { width: 16px; height: 16px; margin: 3px; flex: none; display: flex; align-items: center; justify-content: center; transform: rotate(45deg); border: 1.5px solid var(--c); border-radius: 3px; color: var(--c); background: #0d2a28; }
 .hint-icon :deep(svg) { width: 10px; height: 10px; transform: rotate(-45deg); }
 .ring { width: 22px; height: 22px; border-radius: 50%; padding: 3px; flex: none; }
@@ -195,4 +198,7 @@ const filtersActive = computed(() => f.q !== '' || f.loot.length > 0 || f.poi.le
   .collapse svg { transform: rotate(90deg); }
   .collapse .flip { transform: rotate(-90deg); }
 }
+/* eigene Icons (Bild statt Symbol): Rahmen ist im Bild, kein Farbquadrat */
+.sq:has(img) { background: none; border-radius: 0; }
+.sq :deep(img) { width: 100%; height: 100%; display: block; }
 </style>

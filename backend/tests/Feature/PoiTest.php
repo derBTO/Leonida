@@ -90,4 +90,15 @@ class PoiTest extends TestCase
         $this->postJson('/api/pins', $this->poi())->assertCreated()->assertJsonPath('pin.source', null);
         $this->assertContains(['id' => $editor->id, 'username' => $editor->username], $this->getJson('/api/meta')->json('authors'));
     }
+
+    public function test_new_icon_categories_can_be_used(): void
+    {
+        $this->actingAs($this->editor());
+        foreach (['fast_food', 'gym', 'electronics', 'pawn_shop', 'shoes', 'liquor', 'hospital', 'bike_tuning'] as $type) {
+            $this->postJson('/api/pins', $this->poi(['poi_type' => $type, 'title' => $type]))->assertCreated();
+        }
+        $labels = array_column($this->getJson('/api/meta')->json('enums.poi_type'), 'label', 'value');
+        $this->assertSame('Krankenhaus', $labels['hospital']);
+        $this->assertSame('Motorrad-Tuning', $labels['bike_tuning']);
+    }
 }

@@ -3,11 +3,20 @@ import type { PinIndexItem } from '../api/types'
 import { LOOT, LOOT_ORDER, PIN_SVG, ringGradient, sortLoot } from '../lib/lootTypes'
 import { EGG } from '../lib/easteregg'
 import { DONE_COLOR, HINT } from '../lib/hint'
-import { isProminent, POI, POI_STANDARD } from '../lib/poiTypes'
+import { hasIcon, isProminent, POI, POI_STANDARD } from '../lib/poiTypes'
 
-/** Ort (POI): abgerundetes Quadrat in der Kategoriefarbe; graue Orte kleiner. */
+/** Ort (POI): eigenes Icon (30 px, bringt Rahmen mit) oder abgerundetes Quadrat in der Kategoriefarbe. */
 export function poiIcon(p: PinIndexItem, selected = false): L.DivIcon {
   const type = p.p ?? 'poi'
+  if (hasIcon(type)) {
+    const s = 30
+    return L.divIcon({
+      className: 'pin-marker-wrap',
+      html: `<div class="poi-marker icon${selected ? ' selected' : ''}" style="--c:${POI[type].color};width:${s}px;height:${s}px">${POI[type].svg}</div>`,
+      iconSize: [s, s],
+      iconAnchor: [s / 2, s / 2],
+    })
+  }
   const big = isProminent(type)
   const size = big ? 26 : 22
   return L.divIcon({
@@ -28,13 +37,13 @@ export function hintIcon(selected = false): L.DivIcon {
   })
 }
 
-/** Easteregg: grünes Ei, ersetzt das Symbol jeder Pin-Art. */
+/** Easteregg: buntes Ei (Icon), ersetzt das Symbol jeder Pin-Art. */
 export function eggIcon(selected = false): L.DivIcon {
   return L.divIcon({
     className: 'pin-marker-wrap',
     html: `<div class="egg-marker${selected ? ' selected' : ''}" style="--c:${EGG.color}">${EGG.svg}</div>`,
-    iconSize: [26, 30],
-    iconAnchor: [13, 15],
+    iconSize: [25, 32],
+    iconAnchor: [12.5, 16],
   })
 }
 

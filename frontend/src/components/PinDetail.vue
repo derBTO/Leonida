@@ -233,6 +233,7 @@ defineExpose({ reload: load })
 .head-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 4px; }
 .head-row:empty { display: none; }
 .types { display: flex; flex-wrap: wrap; gap: 10px; }
+.type.egg :deep(img) { height: 16px; width: auto; display: block; margin-right: 4px; }
 .type.egg { padding: 2px 8px 2px 4px; border: 1px solid var(--c); border-radius: 999px; background: rgba(163, 230, 53, 0.08); }
 .gallery { margin: 14px 0; }
 .hint-layout { display: flex; flex-direction: column; min-height: 0; flex: 1; }
@@ -277,4 +278,7 @@ defineExpose({ reload: load })
 .code > div { display: flex; flex-direction: column; }
 .code code { font-family: ui-monospace, Menlo, monospace; font-size: 20px; letter-spacing: 0.12em; }
 .meta { margin-top: 18px; font-size: 12px; display: flex; flex-direction: column; gap: 2px; align-items: flex-start; }
+/* eigene Icons (Bild statt Symbol): Rahmen ist im Bild, kein Farbquadrat */
+.sq:has(img) { background: none; border-radius: 0; }
+.sq :deep(img) { width: 100%; height: 100%; display: block; }
 </style>

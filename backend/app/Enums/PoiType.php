@@ -28,6 +28,14 @@ enum PoiType: string
     case Race = 'race';
     case BusStop = 'bus_stop';
     case TrainStop = 'train_stop';
+    case FastFood = 'fast_food';
+    case Gym = 'gym';
+    case Electronics = 'electronics';
+    case PawnShop = 'pawn_shop';
+    case Shoes = 'shoes';
+    case Liquor = 'liquor';
+    case Hospital = 'hospital';
+    case BikeTuning = 'bike_tuning';
 
     public function label(): string
     {
@@ -53,6 +61,14 @@ enum PoiType: string
             self::Race => 'Rennen',
             self::BusStop => 'Bushaltestelle',
             self::TrainStop => 'Bahnhaltestelle',
+            self::FastFood => 'Fast Food',
+            self::Gym => 'Fitnessstudio',
+            self::Electronics => 'Elektronik',
+            self::PawnShop => 'Pfandleihhaus',
+            self::Shoes => 'Schuhe',
+            self::Liquor => 'Spirituosen',
+            self::Hospital => 'Krankenhaus',
+            self::BikeTuning => 'Motorrad-Tuning',
         };
     }
 }

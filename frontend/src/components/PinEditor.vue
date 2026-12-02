@@ -309,6 +309,7 @@ textarea.small { min-height: 60px; }
 .egg-toggle input { accent-color: #a3e635; }
 .egg-icon { display: inline-flex; color: var(--c); }
 .egg-icon :deep(svg) { width: 18px; height: 18px; }
+.egg-icon :deep(img) { height: 20px; width: auto; display: block; }
 .new-place { margin-top: 6px; }
 .new-res { display: flex; align-items: center; gap: 8px; width: 100%; padding: 7px 8px; margin-top: 2px; border: 0; border-top: 1px solid var(--line); background: none; cursor: pointer; text-align: left; color: var(--orange); }
 .new-res:hover { background: var(--panel-hover); }
@@ -322,4 +323,7 @@ textarea.small { min-height: 60px; }
 .poi-opt.on { border-color: var(--c); background: color-mix(in srgb, var(--c) 20%, transparent); }
 .sq { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 5px; background: var(--c); color: var(--fg, #fff); flex: none; }
 .sq :deep(svg) { width: 14px; height: 14px; }
+/* eigene Icons (Bild statt Symbol): Rahmen ist im Bild, kein Farbquadrat */
+.sq:has(img) { background: none; border-radius: 0; }
+.sq :deep(img) { width: 100%; height: 100%; display: block; }
 </style>
