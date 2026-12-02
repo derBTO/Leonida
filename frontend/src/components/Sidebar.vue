@@ -34,7 +34,6 @@ const poiCounts = computed(() => {
   return c
 })
 const eggCount = computed(() => pins.items.filter((p) => p.e).length)
-const gtadbCount = computed(() => pins.items.filter((p) => p.o === 'gtadb').length)
 const subKind = (p: PinIndexItem) =>
   p.k === 'hint' ? (p.c.length ? `Hinweis · ${p.c.length} Code${p.c.length > 1 ? 's' : ''}` : 'Hinweis') : p.k === 'poi' ? POI[p.p ?? 'poi'].label : sortLoot(p.l).map((t) => LOOT[t].label).join(' · ') || 'Ohne Loottyp'
 const sub = (p: PinIndexItem) => (p.e ? `Easteregg · ${subKind(p)}` : subKind(p))
@@ -54,7 +53,7 @@ function onScroll() {
   scrollTop.value = scroller.value?.scrollTop ?? 0
   viewport.value = scroller.value?.clientHeight ?? 600
 }
-const filtersActive = computed(() => f.q !== '' || f.loot.length > 0 || f.poi.length > 0 || f.mode !== 'both' || !f.showGone || f.showHints === false || !!f.showGtadb || f.author != null || (f.eggs ?? 'show') !== 'show')
+const filtersActive = computed(() => f.q !== '' || f.loot.length > 0 || f.poi.length > 0 || f.mode !== 'both' || !f.showGone || !!f.hints || f.author != null || (f.eggs ?? 'show') !== 'show')
 </script>
 
 <template>
@@ -74,6 +73,9 @@ const filtersActive = computed(() => f.q !== '' || f.loot.length > 0 || f.poi.le
         </button>
         <button type="button" class="chip" :class="{ on: f.loot.includes('none') }" :style="{ '--c': NO_LOOT_COLOR }" @click="toggle('none')">
           <span class="dot" />Ohne Loottyp
+        </button>
+        <button v-if="f.mode === 'both'" type="button" class="chip" :class="{ on: f.hints }" :style="{ '--c': HINT.color }" :aria-pressed="!!f.hints" @click="f.hints = !f.hints">
+          <span class="dot" />Hinweise
         </button>
       </div>
       <div v-if="f.mode === 'both' || f.mode === 'poi'" class="poi-group">
@@ -100,8 +102,6 @@ const filtersActive = computed(() => f.q !== '' || f.loot.length > 0 || f.poi.le
       </div>
       <label class="switch"><input type="checkbox" v-model="f.viewportOnly" /> Nur im Kartenausschnitt</label>
       <label v-if="f.mode === 'both' || f.mode === 'loot'" class="switch"><input type="checkbox" v-model="f.showGone" /> Nicht mehr verfügbare Loot-Pins zeigen</label>
-      <label v-if="f.mode === 'both'" class="switch"><input type="checkbox" :checked="f.showHints !== false" @change="f.showHints = ($event.target as HTMLInputElement).checked" /> Hinweise zeigen</label>
-      <label v-if="f.mode === 'both' || f.mode === 'poi'" class="switch"><input type="checkbox" v-model="f.showGtadb" /> Orte von gtadb.org zeigen <span class="faint">({{ gtadbCount }})</span></label>
       <AuthorSelect v-model="f.author" compact />
       <div v-if="trails.active" class="puzzle-note">
         <span>Puzzle <strong>„{{ trails.active.name }}“</strong> aktiv: Karte und Liste zeigen nur seine Hinweise und Orte.</span>

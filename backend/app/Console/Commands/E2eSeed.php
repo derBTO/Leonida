@@ -9,7 +9,6 @@ use App\Models\User;
 use App\Models\Weapon;
 use Illuminate\Console\Command;
 use Illuminate\Support\Str;
-use Ramsey\Uuid\Uuid;
 
 /**
  * Feste Testdaten für die Browser-Tests (frontend/e2e). Nur außerhalb von production.
@@ -38,9 +37,8 @@ class E2eSeed extends Command
         $user('e2e-bob', Role::Editor);
 
         Pin::query()->create([
-            'uuid' => Uuid::uuid5(Uuid::NAMESPACE_URL, 'https://map.gtadb.org/#VI,e2e')->toString(), 'kind' => PinKind::Poi,
-            'poi_type' => 'gas_station', 'source' => 'gtadb', 'title' => 'E2E gtadb-Tankstelle', 'x' => -3600, 'y' => 1100,
-            'status' => 'confirmed', 'respawn' => 'unknown',
+            'uuid' => (string) Str::uuid(), 'kind' => PinKind::Poi, 'poi_type' => 'gas_station', 'title' => 'E2E Tankstelle',
+            'x' => -3600, 'y' => 1100, 'status' => 'confirmed', 'respawn' => 'unknown', 'created_by' => $admin->id, 'updated_by' => $admin->id,
         ]);
         $pin = Pin::query()->create([
             'uuid' => (string) Str::uuid(), 'kind' => PinKind::Loot, 'title' => 'E2E Admin-Versteck', 'x' => -3400, 'y' => 1000,

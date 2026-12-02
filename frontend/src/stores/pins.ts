@@ -14,10 +14,15 @@ export const usePins = defineStore('pins', () => {
   let etag: string | null = null
 
   const filter = reactive<FilterState & { viewportOnly: boolean; author: number | null }>(
-    load('filter', { q: '', mode: 'both', loot: [], poi: [], showGone: true, showHints: true, showGtadb: false, eggs: 'show' as 'show' | 'only', author: null as number | null, viewportOnly: false }),
+    load('filter', { q: '', mode: 'both', loot: [], poi: [], showGone: true, hints: false, eggs: 'show' as 'show' | 'only', author: null as number | null, viewportOnly: false }),
   )
   // früher gab es „Eastereggs ausblenden“: gespeicherte Einstellung auf „alle“ zurücksetzen
   if ((filter.eggs as string) === 'hide') filter.eggs = 'show'
+  // frühere Schalter „Hinweise zeigen“ und „Orte von gtadb.org“ gibt es nicht mehr
+  const legacy = filter as Record<string, unknown>
+  delete legacy.showHints
+  delete legacy.showGtadb
+  if (typeof filter.hints !== 'boolean') filter.hints = false
   watch(filter, () => save('filter', filter), { deep: true })
 
   const bounds = ref<Bounds | null>(null)
@@ -53,7 +58,7 @@ export const usePins = defineStore('pins', () => {
     filter.poi = []
     filter.loot = []
     filter.showGone = true
-    filter.showHints = true
+    filter.hints = false
     filter.author = null
     filter.eggs = 'show'
   }

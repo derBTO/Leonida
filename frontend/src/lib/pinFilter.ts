@@ -7,9 +7,9 @@ import type { LootType, PinIndexItem, PoiType } from '../api/types'
  * - Durchsucht Titel, Beschreibung, Waffen-, Fahrzeugnamen, Codes und Code-Bezeichnungen.
  * - Loottypen: mindestens einer der gewählten (ODER); 'none' = Pins ohne Loottyp. Nur für Loot-Pins.
  * - Art: alles, Loot, Orte oder Hinweise; POI-Kategorien (ODER) gelten nur für Orte.
- *   Hinweise erscheinen unter „Alles“ nur, wenn showHints an ist.
+ * - Unter „Alles“ sind Loottypen, Ort-Kategorien und der Chip „Hinweise“ eine gemeinsame Auswahl:
+ *   ist nichts gewählt, wird alles gezeigt, sonst nur das Gewählte.
  * - author: nur Pins dieses Erstellers (null = alle).
- * - Aus gtadb.org übernommene Orte erscheinen nur mit showGtadb, dann aber unabhängig vom Ersteller.
  */
 export type KindMode = 'both' | 'loot' | 'poi' | 'hint'
 export type LootFilter = LootType | 'none'
@@ -22,8 +22,8 @@ export interface FilterState {
   loot: LootFilter[]
   poi: PoiType[]
   showGone: boolean
-  showHints?: boolean
-  showGtadb?: boolean
+  /** Chip „Hinweise“ unter „Alles“ (Teil der Auswahl wie Loottypen und Kategorien) */
+  hints?: boolean
   /** Eastereggs: alle Pins (Standard) oder nur Eastereggs (Filter-Chip). Ausblenden gibt es nicht mehr. */
   eggs?: 'show' | 'only'
   author?: number | null
@@ -45,17 +45,13 @@ function haystack(p: PinIndexItem): string {
 
 export function matches(p: PinIndexItem, f: FilterState): boolean {
   if (f.eggs === 'only' && !p.e) return false
-  // gtadb-Orte sind eine eigene Ebene: nur der Schalter zählt, nicht der Ersteller
-  if (p.o === 'gtadb') {
-    if (!f.showGtadb) return false
-  } else if (f.author != null && p.u !== f.author) {
-    return false
-  }
-  // Unter „Alles“: Sobald Loottypen oder Ort-Kategorien gewählt sind, zählt nur noch die Auswahl.
-  // Nur „Ammu-Nation“ gewählt → nur Ammu-Nation-Orte, keine Loot-Pins (und umgekehrt).
-  const selecting = f.mode === 'both' && (f.loot.length > 0 || f.poi.length > 0)
+  if (f.author != null && p.u !== f.author) return false
+  // Unter „Alles“: Sobald Loottypen, Ort-Kategorien oder „Hinweise“ gewählt sind, zählt nur die Auswahl.
+  // Nur „Ammu-Nation“ gewählt → nur Ammu-Nation-Orte, keine Loot-Pins und keine Hinweise.
+  const selecting = f.mode === 'both' && (f.loot.length > 0 || f.poi.length > 0 || !!f.hints)
   if (p.k === 'hint') {
-    if (f.mode !== 'hint' && !(f.mode === 'both' && f.showHints !== false)) return false
+    if (f.mode === 'loot' || f.mode === 'poi') return false
+    if (selecting && !f.hints) return false
   } else if (f.mode === 'hint') {
     return false
   } else if (p.k === 'poi') {

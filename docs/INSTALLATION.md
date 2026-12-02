@@ -78,16 +78,7 @@ Der Document Root der Subdomain ist der von Hetzner angelegte Ordner `public_htm
 3. `LEONIDA_ADMIN_INITIAL_PASSWORD` in `shared/.env` wieder leeren.
 4. Weitere Benutzer unter *Verwaltung → Benutzer* anlegen.
 
-## 6. Orte aus gtadb.org übernehmen (optional, einmalig)
-
-```
-ssh hetzner 'cd leonida/current && php artisan leonida:import-gtadb-pois'           # Vorschau
-ssh hetzner 'cd leonida/current && php artisan leonida:import-gtadb-pois --apply'   # anlegen
-```
-
-Erneute Läufe (z. B. nach einem Karten-Update) legen nur neu hinzugekommene Orte an.
-
-## 7. Cronjob für Backups
+## 6. Cronjob für Backups
 
 Einmal ein kleines Skript im Home anlegen (bleibt bei jedem Deploy gleich):
 
@@ -101,7 +92,7 @@ Hetzner hat nur `pg_dump` 15, die Datenbank ist Version 17; deshalb sichert Leon
 
 Alternative bei minütlichen Cronjobs: `cd /usr/home/<benutzer>/leonida/current && /usr/bin/php artisan schedule:run` jede Minute; der Laravel-Scheduler startet das Backup dann um 03:30 Uhr.
 
-## 8. Installation prüfen
+## 7. Installation prüfen
 
 ```bash
 ssh hetzner 'cd leonida/current && php artisan leonida:check'

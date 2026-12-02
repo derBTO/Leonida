@@ -60,34 +60,16 @@ class PoiTest extends TestCase
         $this->assertSame([$loot], $this->getJson('/api/pins/search?loot[]=cash')->json('ids'));
         $this->assertSame([$bar], $this->getJson('/api/pins/search?poi[]=bar')->json('ids'));
         $this->assertEqualsCanonicalizing([$loot, $bar], $this->getJson('/api/pins/search?poi[]=bar&loot[]=cash')->json('ids'));
+        // „Hinweise“ gehört zur gleichen Auswahl
+        $hint = $this->postJson('/api/pins', ['kind' => 'hint', 'title' => 'Zettel', 'x' => 0, 'y' => 0])->json('pin.id');
+        $this->assertContains($hint, $this->getJson('/api/pins/search')->json('ids'));
+        $this->assertNotContains($hint, $this->getJson('/api/pins/search?poi[]=bar')->json('ids'));
+        $this->assertSame([$hint], $this->getJson('/api/pins/search?hints=1')->json('ids'));
+        $this->assertEqualsCanonicalizing([$hint, $bar], $this->getJson('/api/pins/search?hints=1&poi[]=bar')->json('ids'));
         $index = collect($this->getJson('/api/pins')->json('pins'))->keyBy('id');
         $this->assertSame('poi', $index[$bar]['k']);
         $this->assertSame('bar', $index[$bar]['p']);
         $this->assertSame('loot', $index[$loot]['k']);
-    }
-
-    public function test_import_from_gtadb_landmarks_is_idempotent(): void
-    {
-        $file = tempnam(sys_get_temp_dir(), 'lm');
-        file_put_contents($file, json_encode([
-            'L1' => ['Arrow Gas Station, Belville', [100.5, 200.25], [1, 1], 'Shell, Miami', [0, 0], [1, 1], ['retail', '#gas'], 'x', []],
-            'L2' => ['?, Vice Beach', [5, 6], [1, 1], '?', [0, 0], [1, 1], ['#bus'], 'x', []],
-            'L3' => ['Abgerissen', [1, 1], [1, 1], '', [0, 0], [1, 1], ['#gas', 'demolished'], 'x', []],
-            'L4' => ['Ohne Tag', [1, 1], [1, 1], '', [0, 0], [1, 1], ['hotel'], 'x', []],
-        ]));
-        $this->artisan('leonida:import-gtadb-pois', ['--file' => $file])->assertSuccessful();
-        $this->assertSame(0, Pin::query()->count(), 'Vorschau legt nichts an');
-        $this->artisan('leonida:import-gtadb-pois', ['--file' => $file, '--apply' => true])->assertSuccessful();
-        $this->assertSame(2, Pin::query()->count());
-        $gas = Pin::query()->where('title', 'Arrow Gas Station, Belville')->first();
-        $this->assertSame('gas_station', $gas->poi_type->value);
-        $this->assertStringContainsString('CC BY 4.0', $gas->description);
-        $this->assertStringContainsString('Vorbild: Shell, Miami', $gas->description);
-        $this->assertSame('Bushaltestelle, Vice Beach', Pin::query()->where('poi_type', 'bus_stop')->value('title'));
-        $this->assertSame('gtadb', $gas->source);
-        $this->assertSame(['gtadb', 'gtadb'], array_column($this->getJson('/api/pins')->json('pins'), 'o'));
-        $this->artisan('leonida:import-gtadb-pois', ['--file' => $file, '--apply' => true])->assertSuccessful();
-        $this->assertSame(2, Pin::query()->count());
     }
 
     public function test_export_import_keeps_poi(): void

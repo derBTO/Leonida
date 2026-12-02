@@ -56,9 +56,10 @@ class PinController extends Controller
             'bbox' => ['nullable', 'regex:/^-?\d+(\.\d+)?(,-?\d+(\.\d+)?){3}$/'],
             'author' => ['nullable', 'integer'],
             'egg' => ['nullable', 'boolean'],
+            'hints' => ['nullable', 'boolean'],
         ]);
 
-        return response()->json(['ids' => PinIndex::search($data['q'] ?? null, $data['loot'] ?? [], $data['bbox'] ?? null, $data['kind'] ?? null, $data['poi'] ?? [], $data['author'] ?? null, isset($data['egg']) ? (bool) $data['egg'] : null)]);
+        return response()->json(['ids' => PinIndex::search($data['q'] ?? null, $data['loot'] ?? [], $data['bbox'] ?? null, $data['kind'] ?? null, $data['poi'] ?? [], $data['author'] ?? null, isset($data['egg']) ? (bool) $data['egg'] : null, (bool) ($data['hints'] ?? false))]);
     }
 
     public function show(Pin $pin): JsonResponse

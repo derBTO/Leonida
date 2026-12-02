@@ -61,27 +61,20 @@ describe('Pin-Filter', () => {
     expect(matches(gas, f({ q: 'tank' }))).toBe(true)
   })
 
-  it('zeigt Hinweise unter „Alles“ nur mit showHints und filtert nach Ersteller', () => {
+  it('behandelt Hinweise unter „Alles“ wie einen Loottyp-Chip und filtert nach Ersteller', () => {
     const hint = pin({ k: 'hint', u: 2 })
-    const loot = pin({ u: 1 })
-    expect(matches(hint, f())).toBe(true)
-    expect(matches(hint, f({ showHints: false }))).toBe(false)
-    expect(matches(hint, f({ mode: 'hint', showHints: false }))).toBe(true)
+    const loot = pin({ u: 1, l: ['weapons'] })
+    const shop = pin({ k: 'poi', p: 'ammunation', u: 1 })
+    expect([hint, loot, shop].map((p) => matches(p, f()))).toEqual([true, true, true])
+    expect([hint, loot, shop].map((p) => matches(p, f({ hints: true })))).toEqual([true, false, false])
+    expect([hint, loot, shop].map((p) => matches(p, f({ hints: true, loot: ['weapons'] })))).toEqual([true, true, false])
+    expect([hint, loot, shop].map((p) => matches(p, f({ poi: ['ammunation'] })))).toEqual([false, false, true])
+    expect(matches(hint, f({ mode: 'hint' }))).toBe(true)
     expect(matches(loot, f({ mode: 'hint' }))).toBe(false)
     expect(matches(hint, f({ mode: 'loot' }))).toBe(false)
+    expect(matches(hint, f({ mode: 'poi' }))).toBe(false)
     expect([hint, loot].map((p) => matches(p, f({ author: 1 })))).toEqual([false, true])
     expect([hint, loot].map((p) => matches(p, f({ author: 2 })))).toEqual([true, false])
-    expect(matches(hint, f({ author: null }))).toBe(true)
-  })
-
-  it('zeigt gtadb-Orte nur mit showGtadb', () => {
-    const imported = pin({ k: 'poi', p: 'gas_station', o: 'gtadb' })
-    expect(matches(imported, f())).toBe(false)
-    expect(matches(imported, f({ showGtadb: true }))).toBe(true)
-    expect(matches(pin({ k: 'poi', p: 'gas_station' }), f())).toBe(true)
-    // unabhängig vom Ersteller-Filter
-    expect(matches(imported, f({ showGtadb: true, author: 7 }))).toBe(true)
-    expect(matches(imported, f({ showGtadb: false, author: 7 }))).toBe(false)
   })
 
   it('filtert Eastereggs: alle oder nur diese', () => {

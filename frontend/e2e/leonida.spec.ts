@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 
 /**
  * Durchgängige Browser-Tests mit den Testdaten aus `php artisan leonida:e2e-seed`:
- * e2e-admin (Administrator), e2e-alice und e2e-bob (Bearbeiter), ein gtadb-Ort,
+ * e2e-admin (Administrator), e2e-alice und e2e-bob (Bearbeiter), eine Tankstelle,
  * ein Loot-Pin des Admins und eine Waffe. Die Tests bauen aufeinander auf (ein Worker, feste Reihenfolge).
  */
 const PASSWORD = 'e2e-passwort-123'
@@ -27,9 +27,11 @@ async function contextMenu(page: Page, item: string) {
 
 test.describe.configure({ mode: 'serial' })
 
-test('Gäste sehen die Karte, gtadb-Orte nur mit Schalter, keinen Ersteller-Filter', async ({ page }) => {
+test('Gäste sehen die Karte und keinen Ersteller-Filter', async ({ page }) => {
   await page.goto('/')
-  await expect(hits(page)).toHaveText('1')
+  await expect(hits(page)).toHaveText('2')
+  await expect(page.getByText('Orte von gtadb.org zeigen')).toHaveCount(0)
+  await expect(page.getByText('Hinweise zeigen')).toHaveCount(0)
   await expect(page.locator('.sidebar .author')).toHaveCount(0)
   // Ortsnamen: in der Übersicht Regionen sichtbar, Stadtteile erst nah; Schalter blendet alles aus
   await page.getByRole('button', { name: 'Ganze Karte zeigen' }).click()
@@ -44,9 +46,7 @@ test('Gäste sehen die Karte, gtadb-Orte nur mit Schalter, keinen Ersteller-Filt
   await page.keyboard.press('Escape')
   await expect(page.getByRole('dialog', { name: 'Kartenebenen' })).toHaveCount(0)
   await expect(page.locator('.pl-region span', { hasText: 'Kelly County' })).toBeVisible()
-  await page.getByText('Orte von gtadb.org zeigen').click()
-  await expect(hits(page)).toHaveText('2')
-  await expect(page.locator('.sidebar .row', { hasText: 'E2E gtadb-Tankstelle' })).toBeVisible()
+  await expect(page.locator('.sidebar .row', { hasText: 'E2E Tankstelle' })).toBeVisible()
 })
 
 test('Bearbeiter dürfen Fremdes nicht ändern und keine Waffen anlegen', async ({ page }) => {
@@ -61,11 +61,11 @@ test('Bearbeiter dürfen Fremdes nicht ändern und keine Waffen anlegen', async 
   const h = (await head.boundingBox())!
   await page.mouse.move(h.x + 60, h.y + h.height / 2)
   await page.mouse.down()
-  await page.mouse.move(h.x + 260, h.y + h.height / 2 + 80, { steps: 5 })
+  await page.mouse.move(h.x + 260, h.y + h.height / 2 + 40, { steps: 5 })
   await page.mouse.up()
   const after = (await page.getByRole('dialog').boundingBox())!
   expect(Math.round(after.x - before.x)).toBe(200)
-  expect(Math.round(after.y - before.y)).toBe(80)
+  expect(Math.round(after.y - before.y)).toBe(40)
   await head.dblclick({ position: { x: 60, y: h.height / 2 } })
   expect(Math.round((await page.getByRole('dialog').boundingBox())!.x)).toBe(Math.round(before.x))
   await page.keyboard.press('Escape')
@@ -189,7 +189,7 @@ test('Hinweis mit Ort, Waffe und Schritten; Ort wird Fundort der Waffe', async (
   await contextMenu(page, 'Neuer Hinweis hier')
   await page.locator('#pe-title').fill('E2E Inselhinweis')
   await page.locator('#pe-place').fill('tankstelle')
-  await page.locator('.results .res', { hasText: 'E2E gtadb-Tankstelle' }).click()
+  await page.locator('.results .res', { hasText: 'E2E Tankstelle' }).click()
   await page.getByPlaceholder('Waffe suchen …').fill('test-pistole')
   await page.locator('.menu li', { hasText: 'E2E Test-Pistole' }).click()
   await page.getByRole('button', { name: 'Schritt hinzufügen' }).click()
@@ -204,7 +204,7 @@ test('Hinweis mit Ort, Waffe und Schritten; Ort wird Fundort der Waffe', async (
 
   const dialog = page.getByRole('dialog')
   await expect(dialog.locator('header h2')).toHaveText('E2E Inselhinweis')
-  await expect(dialog.locator('.hint-head .links')).toContainText('E2E gtadb-Tankstelle')
+  await expect(dialog.locator('.hint-head .links')).toContainText('E2E Tankstelle')
   await expect(dialog.locator('.hstep')).toHaveCount(2)
   await expect(dialog.locator('.hstep').nth(0)).toContainText('Als Erstes müssen wir auf die Insel schwimmen.')
   await expect(dialog.locator('.hstep').nth(1).locator('img')).toBeVisible()
@@ -212,7 +212,7 @@ test('Hinweis mit Ort, Waffe und Schritten; Ort wird Fundort der Waffe', async (
   expect(await dialog.locator('.hint-steps').evaluate((el) => getComputedStyle(el).overflowY)).toBe('auto')
 
   await dialog.locator('.link-chip', { hasText: 'E2E Test-Pistole' }).click()
-  await expect(page.locator('.locations')).toContainText('E2E gtadb-Tankstelle')
+  await expect(page.locator('.locations')).toContainText('E2E Tankstelle')
   await expect(page.locator('.locations')).toContainText('über Hinweis')
   await expect(page.locator('.locations')).toContainText('E2E Puzzle')
 })
@@ -230,8 +230,12 @@ test('Admin: Ersteller-Filter und Benutzer anlegen über das Menü', async ({ pa
   await login(page, 'e2e-admin')
   await page.locator('.sidebar .author select').selectOption({ label: 'e2e-alice' })
   await expect(hits(page)).toHaveText('5')
-  await page.getByText('Orte von gtadb.org zeigen').click()
-  await expect(hits(page)).toHaveText('6')
+  // „Hinweise“ ist ein Chip wie die Loottypen: nur noch Alices Hinweise, keine Orte oder Loot
+  await page.locator('.sidebar .chip', { hasText: 'Hinweise' }).click()
+  await expect(page.locator('.sidebar .row', { hasText: 'E2E Zettel' })).toBeVisible()
+  await expect(page.locator('.sidebar .row', { hasText: 'E2E Diner' })).toHaveCount(0)
+  await expect(page.locator('.sidebar .row', { hasText: 'E2E Geisterauto' })).toHaveCount(0)
+  await page.locator('.sidebar .chip', { hasText: 'Hinweise' }).click()
   await page.locator('.sidebar .author select').selectOption({ label: 'Alle' })
 
   await page.locator('.user .btn').click()

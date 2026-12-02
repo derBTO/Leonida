@@ -49,7 +49,7 @@ class PinIndex
     }
 
     /** @return list<int> */
-    public static function search(?string $q, array $loot = [], ?string $bbox = null, ?string $kind = null, array $poi = [], ?int $author = null, ?bool $egg = null): array
+    public static function search(?string $q, array $loot = [], ?string $bbox = null, ?string $kind = null, array $poi = [], ?int $author = null, ?bool $egg = null, bool $hints = false): array
     {
         $query = DB::table('pins')->select('pins.id')->orderBy('pins.title');
         foreach (self::terms($q) as $term) {
@@ -76,11 +76,13 @@ class PinIndex
         }
         // Loottyp-Filter gilt nur für Loot-Pins, POI-Filter nur für Orte. Ohne Art („Alles“) zählt
         // nur die Auswahl: nur Kategorien gewählt → keine Loot-Pins, nur Loottypen → keine Orte.
-        if (! $kind && $poi && ! $loot) {
-            $query->where('pins.kind', '!=', 'loot');
-        }
-        if (! $kind && $loot && ! $poi) {
-            $query->where('pins.kind', '!=', 'poi');
+        // Ohne Art („Alles“) sind Loottypen, Kategorien und „Hinweise“ eine gemeinsame Auswahl:
+        // ist etwas gewählt, fallen die nicht gewählten Arten weg.
+        if (! $kind && ($poi || $loot || $hints)) {
+            $excluded = array_keys(array_filter(['loot' => ! $loot, 'poi' => ! $poi, 'hint' => ! $hints]));
+            if ($excluded) {
+                $query->whereNotIn('pins.kind', $excluded);
+            }
         }
         if ($poi) {
             $query->where(fn ($w) => $w->where('pins.kind', '!=', 'poi')->orWhereIn('pins.poi_type', $poi));
