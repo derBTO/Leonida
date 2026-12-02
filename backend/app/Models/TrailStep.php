@@ -13,7 +13,7 @@ class TrailStep extends Model
 
     protected function casts(): array
     {
-        return ['position' => 'integer', 'sort_order' => 'integer'];
+        return ['position' => 'integer', 'sort_order' => 'integer', 'branch' => 'integer'];
     }
 
     public function trail(): BelongsTo

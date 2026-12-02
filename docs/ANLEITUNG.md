@@ -23,7 +23,7 @@ Fehlt eine Waffe oder ein Fahrzeug im Katalog, bitte den Administrator fragen.
 | Art | Wofür | Symbol |
 |---|---|---|
 | **Loot-Fundort** | Fahrzeuge, Waffen, Drogen, Schmuck, Geld, mit Beträgen, Codes, Status und Respawn | runder Marker mit farbigem Ring |
-| **Ort (POI)** | feste Orte wie Tankstelle, Garage, Ammu-Nation, Wohnung | farbiges Quadrat; Orte ohne eigene Farbe rosé mit schwarzem Symbol wie im Spiel |
+| **Ort (POI)** | feste Orte wie Tankstelle, Restaurant, Ammu-Nation, Krankenhaus, Wohnung | eigenes Symbol (Ammu-Nation, Tankstelle, Bar, Friseur, Fast Food, Fitnessstudio, Elektronik, Pfandleihhaus, Schuhe, Spirituosen, Krankenhaus, Motorrad-Tuning u. a.); sonst farbiges Quadrat, ohne eigene Farbe rosé mit schwarzem Symbol wie im Spiel |
 | **Hinweis** | Station eines Puzzles: Treffpunkt, Zettel, Code an einer Tür, mit Schritt-für-Schritt-Anleitung | türkise Raute mit Lupe |
 
 ## Pin anlegen
@@ -60,6 +60,10 @@ Ein Puzzle verbindet Hinweise in fester Reihenfolge und führt zu einer **Belohn
 5. **Parallel** ankreuzen, wenn die Reihenfolge zweier Schritte egal ist (sie heißen dann 2a und 2b).
 6. Speichern.
 
+**Verzweigung:** Hat ein Puzzle mehrere mögliche Enden, etwa weil man sich für A oder B entscheidet, unter den Schritten **Verzweigung hinzufügen** klicken. Es entstehen zwei **Stränge** (A und B) mit eigenem Namen, z. B. „Polizei rufen“ und „Selbst erledigen“. **Weiteren Strang** fügt bis zu vier hinzu. Die Schritte oben sind für alle gleich; danach geht es in genau einem Strang weiter. Die Stränge laufen nicht wieder zusammen und zählen ab der Verzweigung weiter: nach drei gemeinsamen Schritten heißen sie A4, A5 … und B4, B5 …. Jeder Strang braucht mindestens einen Schritt. Bleibt beim Löschen nur ein Strang übrig, werden seine Schritte wieder gemeinsame Schritte.
+
+Der Fortschritt zählt entlang eines Wegs: gemeinsame Schritte plus der Strang, in dem du schon am weitesten bist (ohne Fortschritt der längste). Auf der Karte führt von der Verzweigung aus je eine Linie in jeden Strang.
+
 **Unterwegs:** Im Puzzle auf **Auf Karte zeigen** klicken. Die Schritte erscheinen nummeriert und mit einer Linie verbunden. Karte und Liste zeigen dann nur noch die Hinweise dieses Puzzles und die mit ihnen verknüpften Orte; die übrigen Filter ruhen. **Puzzle schließen** (in der Seitenleiste oder in der Leiste unten) zeigt wieder alles. In der Leiste unten mit ← und → von Schritt zu Schritt springen und erledigte Schritte abhaken; ein Klick auf die Nummer öffnet den Hinweis. Dein Fortschritt gehört nur dir.
 
 **Spoiler-Schutz:** Auf der Puzzle-Seite einschalten. Dann sind spätere Schritte verdeckt, bis du den aktuellen abhakst oder sie einzeln aufdeckst.
@@ -68,7 +72,7 @@ Ein Puzzle verbindet Hinweise in fester Reihenfolge und führt zu einer **Belohn
 
 - **Suche** in der Seitenleiste: findet Titel, Beschreibungen, Waffen, Fahrzeuge und Codes.
 - **Alles / Loot / Orte / Hinweise:** welche Pin-Arten gezeigt werden.
-- **Loottypen** und **Ort-Kategorien:** einzeln an- und abwählen. Unter „Alles“ zeigt eine Auswahl nur noch das Gewählte: nur „Ammu-Nation“ angeklickt → nur Ammu-Nation-Läden, keine Loot-Pins. Ist nichts gewählt, wird alles gezeigt.
+- **Loottypen**, **Hinweise** und **Ort-Kategorien:** einzeln an- und abwählen. Unter „Alles“ zeigt eine Auswahl nur noch das Gewählte: nur „Ammu-Nation“ angeklickt → nur Ammu-Nation-Läden, keine Loot-Pins; nur „Hinweise“ → nur Hinweise; „Hinweise“ und „Autos“ → beides. Ist nichts gewählt, wird alles gezeigt.
 - **Easteregg:** Der Filter-Chip zeigt nur Eastereggs. Sonst erscheinen sie ganz normal mit ihrem Ei-Symbol in Karte und Liste.
 - **Ersteller:** nur eigene Einträge („Meine“) oder die einer bestimmten Person zeigen. Bei Waffen und Fahrzeugen zählen auch Einträge, die die Person bearbeitet hat.
 - **Nur im Kartenausschnitt:** Liste auf den sichtbaren Bereich beschränken.

@@ -1,15 +1,15 @@
 <script setup lang="ts">
-import { ArrowLeft, Car, Crosshair, Eye, EyeOff, Map as MapIcon, MapPin, Pencil, RotateCcw, Trash2, Trophy } from 'lucide-vue-next'
+import { ArrowLeft, Car, Crosshair, EyeOff, GitFork, Map as MapIcon, Pencil, RotateCcw, Trash2, Trophy } from 'lucide-vue-next'
 import { computed, ref, watch } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import { api } from '../api/client'
 import type { Trail, TrailStep } from '../api/types'
 import LegendaryStar from '../components/LegendaryStar.vue'
 import RichText from '../components/RichText.vue'
+import TrailStepItem from '../components/TrailStepItem.vue'
 import TrailForm from '../components/TrailForm.vue'
 import { formatDate } from '../lib/format'
-import { HINT } from '../lib/hint'
-import { POI } from '../lib/poiTypes'
+import { branchLetter, stepLabels } from '../lib/trailSteps'
 import { useSession } from '../stores/session'
 import { useTrails } from '../stores/trails'
 import { useUi } from '../stores/ui'
@@ -36,15 +36,17 @@ async function load() {
 }
 watch(() => [props.id, session.user?.id], load, { immediate: true })
 
-const labels = computed(() => {
-  const steps = trail.value?.steps ?? []
-  return steps.map((s, i) => {
-    const same = steps.filter((x) => x.position === s.position)
-    return same.length > 1 ? `${s.position}${String.fromCharCode(97 + steps.slice(0, i).filter((x) => x.position === s.position).length)}` : String(s.position)
-  })
-})
+const labels = computed(() => stepLabels(trail.value?.steps ?? []))
+const label = (s: TrailStep) => labels.value[trail.value?.steps.indexOf(s) ?? -1] ?? ''
+const common = computed(() => trail.value?.steps.filter((s) => s.branch == null) ?? [])
+/** parallel = gleiche Nummer wie der vorige Schritt desselben Strangs */
+const isParallel = (s: TrailStep) => {
+  const same = trail.value?.steps.filter((x) => x.branch === s.branch) ?? []
+  const i = same.indexOf(s)
+  return i > 0 && same[i - 1].position === s.position
+}
 const hidden = (s: TrailStep) => (trail.value ? trails.isHidden(trail.value, s.id) : false)
-const done = computed(() => trail.value?.steps.filter((s) => s.done).length ?? 0)
+const done = computed(() => trail.value?.steps_done ?? 0)
 
 async function toggle(s: TrailStep) {
   if (!trail.value) return
@@ -87,8 +89,6 @@ async function saved(t: Trail) {
   if (trails.activeId === t.id) await trails.reload()
   else trails.version++
 }
-const pinColor = (s: TrailStep) => (s.pin?.kind === 'hint' ? HINT.color : s.pin?.kind === 'poi' ? POI[s.pin.poi_type ?? 'poi'].color : 'var(--pink)')
-const pinKind = (s: TrailStep) => (s.pin?.kind === 'hint' ? 'Hinweis' : s.pin?.kind === 'poi' ? POI[s.pin.poi_type ?? 'poi'].label : 'Loot')
 </script>
 
 <template>
@@ -112,7 +112,7 @@ const pinKind = (s: TrailStep) => (s.pin?.kind === 'hint' ? 'Hinweis' : s.pin?.k
             </RouterLink>
           </div>
           <div class="toolbar">
-            <span v-if="session.loggedIn" class="progress"><strong>{{ done }}</strong> von {{ trail.steps.length }} erledigt</span>
+            <span v-if="session.loggedIn" class="progress"><strong>{{ done }}</strong> von {{ trail.steps_total }} erledigt<template v-if="trail.branches.length"> (ein Weg)</template></span>
             <span v-else class="faint">Anmelden, um den eigenen Fortschritt abzuhaken.</span>
             <label class="toggle" title="Spätere Schritte erst nach dem Abhaken zeigen">
               <input type="checkbox" :checked="trails.spoiler" @change="trails.setSpoiler(($event.target as HTMLInputElement).checked)" />
@@ -122,24 +122,21 @@ const pinKind = (s: TrailStep) => (s.pin?.kind === 'hint' ? 'Hinweis' : s.pin?.k
           </div>
 
           <ol class="steps">
-            <li v-for="(s, i) in trail.steps" :key="s.id" class="step" :class="{ done: s.done, parallel: i > 0 && trail.steps[i - 1].position === s.position }">
-              <button class="num" type="button" :aria-pressed="s.done" :disabled="hidden(s)" :title="s.done ? 'Als offen markieren' : 'Als erledigt markieren'" @click="toggle(s)">
-                {{ s.done ? '✓' : labels[i] }}
-              </button>
-              <div v-if="hidden(s)" class="body covered">
-                <span class="faint">Schritt {{ labels[i] }} ist verdeckt.</span>
-                <button class="btn ghost sm" type="button" @click="trails.reveal(s.id)"><Eye :size="14" /> Aufdecken</button>
-              </div>
-              <div v-else class="body">
-                <strong>{{ s.title }}</strong>
-                <p v-if="s.description" class="sdesc muted"><RichText :text="s.description" /></p>
-                <button v-if="s.pin" class="pin" type="button" @click="showOnMap(s)">
-                  <MapPin :size="14" :style="{ color: pinColor(s) }" /> {{ s.pin.title }} <small class="faint">{{ pinKind(s) }}</small>
-                </button>
-                <span v-else class="faint small">ohne Ort</span>
-              </div>
-            </li>
+            <TrailStepItem v-for="s in common" :key="s.id" :step="s" :label="label(s)" :hidden="hidden(s)" :parallel="isParallel(s)"
+              @toggle="toggle(s)" @reveal="trails.reveal(s.id)" @show="showOnMap(s)" />
           </ol>
+          <section v-if="trail.branches.length" class="fork" aria-label="Verzweigung">
+            <div class="fork-head"><GitFork :size="16" /> Verzweigung <span class="faint">– je nach Entscheidung geht es in einem Strang weiter</span></div>
+            <div class="branches" :style="{ '--n': trail.branches.length }">
+              <div v-for="(name, b) in trail.branches" :key="b" class="branch">
+                <div class="branch-head"><span class="letter">{{ branchLetter(b) }}</span> {{ name }}</div>
+                <ol class="steps">
+                  <TrailStepItem v-for="s in trail.steps.filter((x) => x.branch === b)" :key="s.id" :step="s" :label="label(s)" :hidden="hidden(s)" :parallel="isParallel(s)"
+                    @toggle="toggle(s)" @reveal="trails.reveal(s.id)" @show="showOnMap(s)" />
+                </ol>
+              </div>
+            </div>
+          </section>
           <p v-if="!trail.steps.length" class="empty">Noch keine Schritte.</p>
 
           <div v-if="session.canModify(trail.created_by_id)" class="actions">
@@ -174,20 +171,15 @@ const pinKind = (s: TrailStep) => (s.pin?.kind === 'hint' ? 'Hinweis' : s.pin?.k
 .toggle { display: flex; align-items: center; gap: 6px; color: var(--muted); cursor: pointer; }
 .toggle input { accent-color: var(--pink); }
 .steps { list-style: none; padding: 0; margin: 12px 0; display: flex; flex-direction: column; }
-.step { display: flex; gap: 14px; padding: 10px 0; position: relative; }
-.step + .step::before { content: ''; position: absolute; left: 16px; top: -10px; height: 20px; border-left: 2px dashed var(--line-strong); }
-.step.parallel { margin-left: 30px; }
-.step.parallel::before { left: -14px; border-left: 0; border-top: 2px dashed var(--line-strong); width: 26px; height: 0; top: 26px; }
-.num { width: 34px; height: 34px; flex: none; border-radius: 50%; border: 2px solid #fff; background: var(--grad); color: #160b12; font-weight: 800; cursor: pointer; }
-.num:disabled { background: #3a3648; color: #fff; cursor: default; }
-.step.done .num { background: #4ade80; }
-.step.done .body strong { text-decoration: line-through; text-decoration-color: rgba(255,255,255,0.35); color: var(--muted); }
-.body { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding-top: 6px; }
-.covered { flex-direction: row; align-items: center; gap: 10px; }
-.sdesc { margin: 0; white-space: pre-wrap; font-size: 14px; }
-.pin { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; padding: 3px 8px; border: 1px solid var(--line); border-radius: 6px; background: none; cursor: pointer; font-size: 13.5px; }
-.pin:hover { background: var(--panel-hover); }
-.small { font-size: 12.5px; }
+.fork { margin: 6px 0 12px; }
+.fork-head { display: flex; align-items: center; gap: 8px; font-family: var(--font-display); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; font-size: 14px; color: var(--pink); }
+.fork-head .faint { font-family: var(--font); text-transform: none; letter-spacing: 0; font-weight: 400; font-size: 13px; }
+.branches { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 12px; margin-top: 8px; }
+.branch { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px 2px; background: rgba(255, 255, 255, 0.02); min-width: 0; }
+.branch-head { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+.letter { width: 24px; height: 24px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; background: var(--pink); color: #160b12; font-weight: 800; font-size: 13px; flex: none; }
+.branch .steps { margin: 4px 0; }
+@media (max-width: 700px) { .branches { grid-template-columns: 1fr; } }
 .actions { display: flex; gap: 8px; margin-top: 12px; }
 .meta { font-size: 12px; margin-top: 10px; }
 </style>

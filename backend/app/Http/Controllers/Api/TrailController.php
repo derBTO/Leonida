@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Puzzle (früher „Spuren“; A → B → C → Belohnung). Schritte zeigen nur auf Hinweise. Lesen ist öffentlich, Fortschritt gibt es nur angemeldet und pro Person.
@@ -49,6 +50,7 @@ class TrailController extends Controller
                 'uuid' => (string) Str::uuid(),
                 'name' => $data['name'],
                 'description' => $data['description'],
+                'branches' => $data['branches'],
                 'created_by' => Auth::id(),
                 'updated_by' => Auth::id(),
             ]);
@@ -69,7 +71,7 @@ class TrailController extends Controller
         $data = $this->validated($request);
         DB::transaction(function () use ($trail, $data) {
             $before = ['name' => $trail->name, 'steps' => $trail->steps()->count()];
-            $trail->fill(['name' => $data['name'], 'description' => $data['description'], 'updated_by' => Auth::id()]);
+            $trail->fill(['name' => $data['name'], 'description' => $data['description'], 'branches' => $data['branches'], 'updated_by' => Auth::id()]);
             $trail->touch();
             $trail->save();
             $this->syncSteps($trail, $data['steps']);
@@ -131,6 +133,9 @@ class TrailController extends Controller
             'vehicle_ids' => ['nullable', 'array', 'max:100'],
             'vehicle_ids.*' => ['distinct', 'integer', 'exists:vehicles,id'],
             'steps.*.parallel' => ['nullable', 'boolean'],
+            'steps.*.branch' => ['nullable', 'integer', 'min:0', 'max:3'],
+            'branches' => ['nullable', 'array', 'max:4'],
+            'branches.*' => ['nullable', 'string', 'max:100'],
         ], [
             'name.required' => 'Der Name fehlt.',
             'name.regex' => 'Der Name darf nicht leer sein.',
@@ -140,18 +145,46 @@ class TrailController extends Controller
         ]);
         $blank = fn ($v) => is_string($v) && trim($v) !== '' ? $v : null;
 
+        // Verzweigung: entweder keine oder 2–4 Stränge, gemeinsame Schritte stehen davor, jeder Strang hat Schritte
+        $branches = array_values($data['branches'] ?? []);
+        $steps = array_values($data['steps']);
+        $problems = [];
+        if (count($branches) === 1) {
+            $problems['branches'] = 'Eine Verzweigung braucht mindestens zwei Stränge.';
+        }
+        $seenBranch = false;
+        foreach ($steps as $i => $s) {
+            $b = $s['branch'] ?? null;
+            if ($b !== null && $b >= count($branches)) {
+                $problems["steps.$i.branch"] = 'Diesen Strang gibt es nicht.';
+            } elseif ($b === null && $seenBranch) {
+                $problems["steps.$i.branch"] = 'Gemeinsame Schritte stehen vor der Verzweigung.';
+            }
+            $seenBranch = $seenBranch || $b !== null;
+        }
+        foreach (array_keys($branches) as $b) {
+            if (! collect($steps)->contains(fn ($s) => ($s['branch'] ?? null) === $b)) {
+                $problems['branches'] = 'Jeder Strang braucht mindestens einen Schritt.';
+            }
+        }
+        if ($problems) {
+            throw ValidationException::withMessages($problems);
+        }
+
         return [
             'name' => trim($data['name']),
             'description' => $blank($data['description'] ?? null),
             'weapon_ids' => array_values($data['weapon_ids'] ?? []),
             'vehicle_ids' => array_values($data['vehicle_ids'] ?? []),
+            'branches' => array_map(fn ($n, $i) => is_string($n) && trim($n) !== '' ? trim($n) : 'Strang '.chr(65 + $i), $branches, array_keys($branches)),
             'steps' => array_map(fn ($s) => [
                 'id' => $s['id'] ?? null,
                 'title' => trim($s['title']),
                 'description' => $blank($s['description'] ?? null),
                 'pin_id' => $s['pin_id'] ?? null,
                 'parallel' => (bool) ($s['parallel'] ?? false),
-            ], array_values($data['steps'])),
+                'branch' => $s['branch'] ?? null,
+            ], $steps),
         ];
     }
 
@@ -166,11 +199,21 @@ class TrailController extends Controller
     {
         $existing = $trail->steps()->get()->keyBy('id');
         $keep = [];
-        $position = 0;
+        // Nummern: gemeinsamer Teil zählt hoch, jeder Strang zählt ab dem letzten gemeinsamen Schritt weiter
+        $common = 0;
+        $last = [];
         foreach ($steps as $i => $s) {
-            // Erster Schritt ist nie parallel; parallel = gleiche Nummer wie der vorige
-            $position = ($s['parallel'] && $position > 0) ? $position : $position + 1;
-            $attrs = ['position' => $position, 'sort_order' => $i, 'title' => $s['title'], 'description' => $s['description'], 'pin_id' => $s['pin_id']];
+            $b = $s['branch'] ?? null;
+            $prev = $b === null ? $common : ($last[$b] ?? $common);
+            $first = $b === null ? $common === 0 : ! isset($last[$b]);
+            // Erster Schritt (eines Strangs) ist nie parallel; parallel = gleiche Nummer wie der vorige
+            $position = ($s['parallel'] && ! $first) ? $prev : $prev + 1;
+            if ($b === null) {
+                $common = $position;
+            } else {
+                $last[$b] = $position;
+            }
+            $attrs = ['position' => $position, 'sort_order' => $i, 'title' => $s['title'], 'description' => $s['description'], 'pin_id' => $s['pin_id'], 'branch' => $b];
             $step = $s['id'] ? $existing->get($s['id']) : null;
             if ($step) {
                 $step->update($attrs);

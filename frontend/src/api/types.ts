@@ -204,7 +204,7 @@ export interface Pin {
 }
 
 /** Spur, in der ein Pin als Schritt vorkommt */
-export interface PinTrailRef { trail_id: number; trail_name: string; step_id: number; position: number; step_count: number }
+export interface PinTrailRef { trail_id: number; trail_name: string; step_id: number; position: number; branch?: number | null; step_count: number }
 
 export interface TrailSummary {
   id: number
@@ -212,9 +212,12 @@ export interface TrailSummary {
   description: string | null
   /** höchste Schrittnummer (parallele Schritte zählen einmal) */
   step_count: number
+  /** Schritte eines Wegs (bei Verzweigung: gemeinsamer Teil plus gewählter bzw. längster Strang) */
   steps_total: number
-  /** erledigte Schritte der angemeldeten Person */
+  /** erledigte Schritte der angemeldeten Person auf diesem Weg */
   steps_done: number
+  /** Anzahl Stränge (0 = keine Verzweigung) */
+  branch_count?: number
   /** Namen der Belohnungen (Waffen, Fahrzeuge) */
   rewards: string[]
   pin_ids: number[]
@@ -228,6 +231,8 @@ export interface TrailStepPin { id: number; title: string; kind: PinKind; poi_ty
 export interface TrailStep {
   id: number
   position: number
+  /** Strang (0 = A, 1 = B …), null = gemeinsamer Teil vor der Verzweigung */
+  branch: number | null
   title: string
   description: string | null
   pin: TrailStepPin | null
@@ -240,6 +245,8 @@ export interface Trail extends TrailSummary {
   created_at: string | null
   weapons: WeaponSummary[]
   vehicles: VehicleSummary[]
+  /** Namen der Stränge, leer = keine Verzweigung */
+  branches: string[]
   steps: TrailStep[]
 }
 

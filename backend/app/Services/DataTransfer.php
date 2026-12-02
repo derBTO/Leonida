@@ -105,9 +105,10 @@ class DataTransfer
                 'uuid' => $t->uuid,
                 'name' => $t->name,
                 'description' => $t->description,
+                'branches' => array_values($t->branches ?? []),
                 'weapons' => $t->weapons->pluck('uuid')->all(),
                 'vehicles' => $t->vehicles->pluck('uuid')->all(),
-                'steps' => $t->steps->map(fn ($s) => ['position' => $s->position, 'title' => $s->title,
+                'steps' => $t->steps->map(fn ($s) => ['position' => $s->position, 'branch' => $s->branch, 'title' => $s->title,
                     'description' => $s->description, 'pin' => $s->pin?->uuid])->all(),
                 'created_at' => $t->created_at?->toIso8601String(),
                 'updated_at' => $t->updated_at?->toIso8601String(),
@@ -309,7 +310,7 @@ class DataTransfer
                 $trail = Trail::query()->where('uuid', $row['uuid'])->first();
                 $trail ? $count['updated']++ : $count['created']++;
                 $trail ??= new Trail(['uuid' => $row['uuid']]);
-                $trail->fill(['name' => $row['name'], 'description' => $row['description'] ?? null,
+                $trail->fill(['name' => $row['name'], 'description' => $row['description'] ?? null, 'branches' => array_values($row['branches'] ?? []),
                     'created_by' => $userId($row['created_by'] ?? null), 'updated_by' => $userId($row['updated_by'] ?? null)]);
                 $trail->created_at = $row['created_at'] ?? now();
                 $trail->updated_at = $row['updated_at'] ?? now();
@@ -322,7 +323,8 @@ class DataTransfer
                 $trail->steps()->delete();
                 foreach (array_values($row['steps'] ?? []) as $i => $step) {
                     $pinId = $step['pin'] ?? null;
-                    $trail->steps()->create(['position' => max(1, (int) ($step['position'] ?? $i + 1)), 'sort_order' => $i,
+                    $branch = isset($step['branch']) && $step['branch'] !== null && $step['branch'] < count($row['branches'] ?? []) ? (int) $step['branch'] : null;
+                    $trail->steps()->create(['position' => max(1, (int) ($step['position'] ?? $i + 1)), 'sort_order' => $i, 'branch' => $branch,
                         'title' => $step['title'], 'description' => $step['description'] ?? null,
                         'pin_id' => $pinId ? ($pinIds[$pinId] ?? Pin::query()->where('uuid', $pinId)->value('id')) : null]);
                 }

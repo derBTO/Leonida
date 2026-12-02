@@ -62,8 +62,10 @@
 .trail-focus .leaflet-marker-pane > .leaflet-marker-icon:not(.trail-badge-wrap):not(.trail-pin) { opacity: 0.3; }
 .trail-focus .leaflet-marker-pane > .leaflet-marker-icon.trail-pin { opacity: 1; }
 .trail-badge-wrap { background: none; border: 0; }
+/* Breite wächst mit der Bezeichnung (z. B. „A4b“), bleibt über dem Pin zentriert */
+.trail-badge-wrap { display: flex; justify-content: center; }
 .trail-badge {
-  width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  min-width: 26px; width: max-content; padding: 0 4px; box-sizing: border-box; height: 26px; border-radius: 13px; display: flex; align-items: center; justify-content: center;
   background: var(--grad, #ff3d8b); color: #160b12; font: 800 13px var(--font); border: 2px solid #fff;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.7); cursor: pointer;
 }

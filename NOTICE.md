@@ -10,9 +10,9 @@
 - Änderungen durch Leonida: Die Kacheln der Stufen 0–6 werden unverändert übernommen. Hinzugefügt wird eine `manifest.json` mit Kachelbereichen und Prüfsummen. Optional werden die Stufen 7 und 8 per KI aus Stufe 6 hochgerechnet (siehe „Kartenschärfung“); diese Kacheln sind eine Bearbeitung und werden auf der Karte gekennzeichnet. Die Zuordnung der Kachelbereiche stammt aus `maps/maps.js` von gtadb.org (Code unter MIT-Lizenz, Copyright (C) 2025-2026 GTADB.ORG); Leonida übernimmt daraus nur die Umrechnungsformel, keinen Code.
 - Die Lizenzdatei von gtadb.org (`LICENSE-DATA`) liegt jeder importierten Kartenversion bei.
 
-## Orte (POIs) – gtadb.org-Landmarken
+## Orte (POIs) – gtadb.org-Landmarken (bis v1.6.0)
 
-Ein Teil der Orte wurde aus `map/data/6/landmarks.json` von gtadb.org übernommen (CC BY 4.0, „GTA VI Landmarks Data (CC BY 4.0) — https://map.gtadb.org“). Übernommen werden Name, Position und reales Vorbild; jede Beschreibung verlinkt auf den Originaleintrag. Kategorien wurden aus den gtadb-Tags abgeleitet.
+Bis Version 1.6.0 waren Orte aus `map/data/6/landmarks.json` von gtadb.org übernommen (CC BY 4.0, „GTA VI Landmarks Data (CC BY 4.0) — https://map.gtadb.org“). Seit Version 1.7.0 sind sie entfernt. Orte, die danach von Hand bearbeitet oder mit Hinweisen verknüpft waren, blieben als eigene Einträge erhalten; ihre Position und ihr Name können auf diese Daten zurückgehen.
 
 ## Waffen- und Fahrzeugdaten – NiaDB
 

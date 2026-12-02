@@ -10,6 +10,7 @@ import { load, save } from '../lib/storage'
 import { usePins } from '../stores/pins'
 import { useSession } from '../stores/session'
 import { useTrails } from '../stores/trails'
+import { pathSteps, stepLabels } from '../lib/trailSteps'
 import { useUi } from '../stores/ui'
 import { fromLatLng, LeonidaCRS, toLatLng } from './crs'
 import './map.css'
@@ -237,30 +238,37 @@ function drawTrail() {
   el.value?.classList.toggle('trail-focus', !!trail)
   if (!trail) return
   const shown = trail.steps.filter((s) => s.pin && !trails.isHidden(trail, s.id))
-  const groups = new Map<number, typeof shown>()
-  for (const s of shown) groups.set(s.position, [...(groups.get(s.position) ?? []), s])
-  const ordered = [...groups.entries()].sort((a, b) => a[0] - b[0]).map(([, g]) => g)
-  for (let i = 0; i + 1 < ordered.length; i++) {
-    for (const a of ordered[i]) for (const b of ordered[i + 1]) {
-      L.polyline([toLatLng(a.pin!.x, a.pin!.y), toLatLng(b.pin!.x, b.pin!.y)], {
-        color: a.done && b.done ? '#4ade80' : '#ff3d8b', weight: 3, opacity: 0.9, className: 'trail-line', interactive: false,
-      }).addTo(trailLayer)
+  // Linien je Weg (gemeinsamer Teil, bei Verzweigung plus je ein Strang); gemeinsame Abschnitte nur einmal
+  const drawn = new Set<string>()
+  const branchIds = trail.branches.length ? trail.branches.map((_, b) => b) : [null]
+  for (const branch of branchIds) {
+    const groups = new Map<number, typeof shown>()
+    for (const s of pathSteps(shown, branch)) groups.set(s.position, [...(groups.get(s.position) ?? []), s])
+    const ordered = [...groups.entries()].sort((a, b) => a[0] - b[0]).map(([, g]) => g)
+    for (let i = 0; i + 1 < ordered.length; i++) {
+      for (const a of ordered[i]) for (const b of ordered[i + 1]) {
+        const key = `${a.id}-${b.id}`
+        if (drawn.has(key)) continue
+        drawn.add(key)
+        L.polyline([toLatLng(a.pin!.x, a.pin!.y), toLatLng(b.pin!.x, b.pin!.y)], {
+          color: a.done && b.done ? '#4ade80' : '#ff3d8b', weight: 3, opacity: 0.9, className: 'trail-line', interactive: false,
+        }).addTo(trailLayer)
+      }
     }
   }
   const current = trail.steps[trails.stepIndex]?.id
-  for (const g of ordered) {
-    g.forEach((s, i) => {
-      const label = g.length > 1 ? `${s.position}${String.fromCharCode(97 + i)}` : String(s.position)
-      const badge = L.marker(toLatLng(s.pin!.x, s.pin!.y), {
-        icon: stepBadgeIcon(label, s.id === current ? 'current' : s.done ? 'done' : 'open'),
-        zIndexOffset: 2000, keyboard: false, title: `Schritt ${label}: ${s.title}`,
-      })
-      badge.on('click', () => {
-        trails.stepIndex = trail.steps.findIndex((x) => x.id === s.id)
-        emit('select', s.pin!.id)
-      })
-      badge.addTo(trailLayer!)
+  const labels = stepLabels(trail.steps)
+  for (const s of shown) {
+    const label = labels[trail.steps.indexOf(s)]
+    const badge = L.marker(toLatLng(s.pin!.x, s.pin!.y), {
+      icon: stepBadgeIcon(label, s.id === current ? 'current' : s.done ? 'done' : 'open'),
+      zIndexOffset: 2000, keyboard: false, title: `Schritt ${label}: ${s.title}`,
     })
+    badge.on('click', () => {
+      trails.stepIndex = trail.steps.findIndex((x) => x.id === s.id)
+      emit('select', s.pin!.id)
+    })
+    badge.addTo(trailLayer!)
   }
 }
 watch(() => [trails.active, trails.stepIndex, trails.spoiler, trails.revealed], drawTrail)

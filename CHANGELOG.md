@@ -1,5 +1,13 @@
 # Änderungsprotokoll
 
+## v1.7.0 – Eigene Symbole, Hinweis-Filter und Puzzle-Verzweigung (02.12.2026)
+
+- **Eigene Ort-Symbole** von BTO auf Karte, Liste und Filter: Ammu-Nation, Haltestelle, Restaurant, Friseur, Kleidung, Lebensmittel, Hafen, Pay 'n' Spray, Tankstelle, Bar, Tuning, Wohnung und das Easteregg.
+- **Acht neue Ort-Kategorien** mit eigenem Symbol: Fast Food, Fitnessstudio, Elektronik, Pfandleihhaus, Schuhe, Spirituosen, Krankenhaus, Motorrad-Tuning.
+- **gtadb-Orte entfernt:** Beim Deploy löscht eine Migration die übernommenen gtadb.org-Orte, die nie bearbeitet wurden. Bearbeitete oder mit Hinweisen und Puzzlen verknüpfte bleiben als eigene Orte erhalten. Der Schalter „Orte von gtadb.org zeigen“ und der Import-Befehl entfallen.
+- **Hinweise als Filter-Chip** in der Reihe mit Autos, Drogen usw. statt eigenem Schalter: nur „Hinweise“ gewählt zeigt nur Hinweise, zusammen mit anderen Chips das Gewählte.
+- **Puzzle-Verzweigung:** Nach den gemeinsamen Schritten kann sich ein Puzzle in 2–4 benannte Stränge teilen (z. B. Entscheidung A oder B). Schritte darin heißen A4, B4 …; Fortschritt und Spoiler-Schutz gelten entlang eines Wegs; auf der Karte führt von der Verzweigung aus je eine Linie in jeden Strang. Export und Import übernehmen die Stränge.
+
 ## v1.6.0 – Logo und GitHub-Link (27.11.2026)
 
 - **BTO-Logo** unten rechts auf der Karte neben den Zoom-Knöpfen (72 px hoch, auf dem Handy 50 px), verlinkt auf das GitHub-Repository. Das Logo ist von der MIT-Lizenz ausgenommen (`LICENSE`, `NOTICE.md`).

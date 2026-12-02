@@ -2,13 +2,14 @@
 
 Interaktive Karte für GTA VI mit eigener Loot-, Waffen- und Fahrzeugdatenbank. Fanprojekt ohne Verbindung zu Rockstar Games; die Instanz des Autors läuft unter https://leonida.derbto.de. Lizenz: MIT (Code), Daten Dritter siehe [NOTICE.md](NOTICE.md).
 
-Aktuelle Version: **1.6.0**. Änderungen stehen in [CHANGELOG.md](CHANGELOG.md), Entscheidungen in [docs/ENTSCHEIDUNGEN.md](docs/ENTSCHEIDUNGEN.md).
+Aktuelle Version: **1.7.0**. Änderungen stehen in [CHANGELOG.md](CHANGELOG.md), Entscheidungen in [docs/ENTSCHEIDUNGEN.md](docs/ENTSCHEIDUNGEN.md).
 
 ## Funktionen
 
 - Vollbild-Karte von Leonida (Kacheln von [gtadb.org](https://map.gtadb.org), lokal gehostet) mit zoomabhängigen Ortsnamen nach der offiziellen Karte
 - Drei Pin-Arten: **Loot-Fundorte**, **Orte (POIs)** in 21 Kategorien und **Hinweise** (Zwischenstationen mit Codes); jeder Pin kann zusätzlich **Easteregg** sein (eigenes Ei-Symbol)
-- Übernommene gtadb.org-Orte, per Schalter ein- und ausblendbar (Standard aus)
+- Eigene Symbole für Orte wie Ammu-Nation, Tankstelle, Restaurant oder Krankenhaus
+- Puzzle mit Belohnung, auf Wunsch mit Verzweigung in bis zu vier Stränge
 - **Puzzle**: Hinweise in fester Reihenfolge bis zur Belohnung (Waffen, Fahrzeuge), parallele Schritte, Anzeige mit Linie auf der Karte, Spoiler-Schutz, Fortschritt pro Person
 - **Hinweise** mit verknüpftem Ort, Fahrzeugen und Waffen (der Ort wird dort automatisch Fundort) und Schritt-für-Schritt-Anleitung aus Text und Bildern
 - Pins mit Loottypen (Fahrzeuge, Waffen, Drogen, Schmuck, Geld), Beträgen, Codes, Bildergalerie, Status und Respawn
@@ -61,7 +62,7 @@ docker compose up                  # http://localhost:5173, Anmeldung BTO / entw
 
 ## Quellen und Lizenzen
 
-Die Kartenkacheln und übernommenen Orte stammen von gtadb.org (CC BY 4.0), der Waffen- und Fahrzeug-Grundbestand von NiaDB (mit Quellenlink je Eintrag). Alle Hinweise: [NOTICE.md](NOTICE.md).
+Die Kartenkacheln stammen von gtadb.org (CC BY 4.0), der Waffen- und Fahrzeug-Grundbestand von NiaDB (mit Quellenlink je Eintrag). Alle Hinweise: [NOTICE.md](NOTICE.md).
 
 ## Mitmachen
 

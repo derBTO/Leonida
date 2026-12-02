@@ -3,11 +3,12 @@ import { computed, ref } from 'vue'
 import { api } from '../api/client'
 import type { Trail, VehicleSummary, WeaponSummary } from '../api/types'
 import { load, save } from '../lib/storage'
+import { pathSteps } from '../lib/trailSteps'
 import { useSession } from './session'
 import { useUi } from './ui'
 
 /** Schritt im Spur-Editor (auch Entwurf beim Pin-Setzen) */
-export interface TrailDraftStep { key: number; id: number | null; title: string; description: string; pin_id: number | null; parallel: boolean }
+export interface TrailDraftStep { key: number; id: number | null; title: string; description: string; pin_id: number | null; parallel: boolean; branch: number | null }
 
 /**
  * Entwurf einer Spur, während für einen Schritt ein neuer Pin auf der Karte gesetzt wird.
@@ -19,6 +20,7 @@ export interface TrailDraft {
   description: string
   weapons: WeaponSummary[]
   vehicles: VehicleSummary[]
+  branches: string[]
   steps: TrailDraftStep[]
   stepKey: number
   returnPath: string
@@ -65,17 +67,17 @@ export const useTrails = defineStore('trails', () => {
     return ids
   })
 
-  /** Höchste Schrittnummer, die ohne Spoiler sichtbar ist: alle erledigten plus die nächste offene. */
-  const openUpTo = computed(() => {
-    const steps = active.value?.steps ?? []
-    const firstOpen = steps.find((s) => !s.done)
-    return firstOpen ? firstOpen.position : Infinity
-  })
+  /**
+   * Spoiler-Schutz: verdeckt sind offene Schritte hinter dem ersten offenen Schritt ihres Wegs
+   * (gemeinsamer Teil bzw. gemeinsamer Teil plus eigener Strang). So bleibt nach der Verzweigung
+   * in jedem Strang der nächste Schritt sichtbar.
+   */
   function isHidden(trail: Trail, stepId: number): boolean {
     if (!spoiler.value || revealed.value.has(stepId)) return false
-    const firstOpen = trail.steps.find((s) => !s.done)
     const step = trail.steps.find((s) => s.id === stepId)
-    return !!firstOpen && !!step && !step.done && step.position > firstOpen.position
+    if (!step || step.done) return false
+    const firstOpen = pathSteps(trail.steps, step.branch).find((s) => !s.done)
+    return !!firstOpen && step.position > firstOpen.position
   }
 
   async function activate(id: number, stepId?: number) {
@@ -134,5 +136,5 @@ export const useTrails = defineStore('trails', () => {
     version.value++
   }
 
-  return { draft, draftStep, fitRequest, focusRequest, active, activeId, stepIndex, spoiler, revealed, version, pinIds, openUpTo, isHidden, activate, restore, clear, setSpoiler, reveal, setDone, reload }
+  return { draft, draftStep, fitRequest, focusRequest, active, activeId, stepIndex, spoiler, revealed, version, pinIds, isHidden, activate, restore, clear, setSpoiler, reveal, setDone, reload }
 })

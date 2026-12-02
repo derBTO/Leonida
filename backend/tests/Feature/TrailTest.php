@@ -58,7 +58,7 @@ class TrailTest extends TestCase
         $this->assertSame('hint', $trail['steps'][1]['pin']['kind']);
 
         $pin = $this->getJson("/api/pins/$c")->json('pin');
-        $this->assertSame([['trail_id' => $trail['id'], 'trail_name' => 'Das Erbe', 'step_id' => $trail['steps'][2]['id'], 'position' => 2, 'step_count' => 4]], $pin['trails']);
+        $this->assertSame([['trail_id' => $trail['id'], 'trail_name' => 'Das Erbe', 'step_id' => $trail['steps'][2]['id'], 'position' => 2, 'branch' => null, 'step_count' => 4]], $pin['trails']);
         $this->assertSame(4, $this->getJson("/api/pins/$d")->json('pin.trails.0.position'));
     }
 

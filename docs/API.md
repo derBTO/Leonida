@@ -24,7 +24,7 @@ cd backend && php artisan scramble:export --path=../docs/openapi.json
 | POST | `/api/auth/login` · `/api/auth/logout` | Anmelden / Abmelden | öffentlich |
 | POST | `/api/auth/password` | eigenes Passwort ändern | angemeldet |
 | GET | `/api/pins` | kompakte Liste aller Pins für die Karte (mit ETag) | öffentlich |
-| GET | `/api/pins/search?q=&kind=&loot[]=&poi[]=&bbox=&author=&egg=` | IDs passender Pins (gleiche Regeln wie im Browser: ohne `kind` schränken gewählte `poi[]`/`loot[]` auf das Gewählte ein); `egg=1` nur Eastereggs, `egg=0` ohne | öffentlich |
+| GET | `/api/pins/search?q=&kind=&loot[]=&poi[]=&bbox=&author=&egg=&hints=` | IDs passender Pins (gleiche Regeln wie im Browser: ohne `kind` schränken gewählte `poi[]`/`loot[]`/`hints=1` auf das Gewählte ein); `egg=1` nur Eastereggs, `egg=0` ohne | öffentlich |
 | GET | `/api/pins/{id}` | Pin mit Waffen, Fahrzeugen, Codes, Bildern | öffentlich |
 | POST / PUT / DELETE | `/api/pins` · `/api/pins/{id}` | Pin anlegen / ändern / löschen | angemeldet; ändern nur Ersteller oder Admin |
 | PATCH | `/api/pins/{id}/position` | Pin verschieben | angemeldet; ändern nur Ersteller oder Admin |
@@ -44,9 +44,9 @@ cd backend && php artisan scramble:export --path=../docs/openapi.json
 | POST | `/api/admin/import` | ZIP-Import (`file`, `mode=merge|replace`, `dry_run`) | Admin |
 | POST | `/api/admin/catalog-import/{weapons|vehicles}` | CSV-Import (`file`, `dry_run`, `overwrite`), siehe [KATALOG-IMPORT.md](KATALOG-IMPORT.md) | Admin |
 | GET | `/api/admin/catalog-template/{weapons|vehicles}` | CSV-Vorlage | Admin |
-| GET | `/api/trails` | Puzzle (`q`, `author`); mit eigenem Fortschritt und Belohnungsnamen (`rewards`) | öffentlich |
-| GET | `/api/trails/{id}` | Puzzle mit Belohnung (`weapons`, `vehicles`) und Schritten | öffentlich |
-| POST / PUT / DELETE | `/api/trails…` | Puzzle anlegen, ändern (`weapon_ids`, `vehicle_ids`; Schritte als Ganzes, `id` behält Fortschritt, `parallel`, `pin_id` nur Hinweise), löschen | angemeldet; ändern nur Ersteller oder Admin |
+| GET | `/api/trails` | Puzzle (`q`, `author`); mit eigenem Fortschritt (`steps_done`/`steps_total` entlang eines Wegs), `branch_count` und Belohnungsnamen (`rewards`) | öffentlich |
+| GET | `/api/trails/{id}` | Puzzle mit Belohnung (`weapons`, `vehicles`), Strangnamen (`branches`) und Schritten (`branch`: null = gemeinsam, 0–3 = Strang A–D) | öffentlich |
+| POST / PUT / DELETE | `/api/trails…` | Puzzle anlegen, ändern (`weapon_ids`, `vehicle_ids`; Schritte als Ganzes, `id` behält Fortschritt, `parallel`, `pin_id` nur Hinweise; Verzweigung: `branches` mit 2–4 Namen, Schritte mit `branch`, gemeinsame Schritte zuerst, jeder Strang mit mindestens einem Schritt), löschen | angemeldet; ändern nur Ersteller oder Admin |
 | PUT | `/api/trails/{id}/steps/{step}/progress` | eigenen Fortschritt setzen (`done`) | angemeldet |
 | DELETE | `/api/trails/{id}/progress` | eigenen Fortschritt zurücksetzen | angemeldet |
 | POST | `/api/media` | Bild vorab hochladen (`file`), z. B. für Hinweis-Schritte; nie verwendete Bilder löscht `leonida:media-cleanup` nach 24 h | angemeldet |

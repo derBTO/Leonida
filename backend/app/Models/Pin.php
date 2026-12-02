@@ -136,10 +136,10 @@ class Pin extends Model
         return DB::table('trail_steps')->join('trails', 'trails.id', '=', 'trail_steps.trail_id')
             ->where('trail_steps.pin_id', $this->id)
             ->orderByRaw('lower(trails.name)')->orderBy('trail_steps.sort_order')
-            ->get(['trails.id as trail_id', 'trails.name as trail_name', 'trail_steps.id as step_id', 'trail_steps.position',
+            ->get(['trails.id as trail_id', 'trails.name as trail_name', 'trail_steps.id as step_id', 'trail_steps.position', 'trail_steps.branch',
                 DB::raw('(SELECT max(position) FROM trail_steps s2 WHERE s2.trail_id = trails.id) AS step_count')])
             ->map(fn ($r) => ['trail_id' => (int) $r->trail_id, 'trail_name' => $r->trail_name, 'step_id' => (int) $r->step_id,
-                'position' => (int) $r->position, 'step_count' => (int) $r->step_count])
+                'position' => (int) $r->position, 'branch' => $r->branch === null ? null : (int) $r->branch, 'step_count' => (int) $r->step_count])
             ->all();
     }
 }

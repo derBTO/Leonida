@@ -8,6 +8,7 @@ import { EGG } from '../lib/easteregg'
 import { formatDate, formatUsd } from '../lib/format'
 import { LOOT, sortLoot } from '../lib/lootTypes'
 import { HINT } from '../lib/hint'
+import { branchLetter } from '../lib/trailSteps'
 import { POI, poiStyle } from '../lib/poiTypes'
 import { usePins } from '../stores/pins'
 import { useSession } from '../stores/session'
@@ -109,7 +110,7 @@ defineExpose({ reload: load })
             <div v-for="t in pin.trails" :key="t.step_id" class="trail" :class="{ active: trails.activeId === t.trail_id }">
               <Puzzle :size="16" />
               <span class="t-text">
-                <small class="faint">Schritt {{ t.position }} von {{ t.step_count }}</small>
+                <small class="faint">Schritt {{ branchLetter(t.branch) }}{{ t.position }}<template v-if="t.branch == null"> von {{ t.step_count }}</template><template v-else> (Strang {{ branchLetter(t.branch) }})</template></small>
                 <RouterLink :to="`/puzzle/${t.trail_id}`">{{ t.trail_name }}</RouterLink>
               </span>
               <button v-if="trails.activeId !== t.trail_id" class="btn sm" type="button" @click="showTrail(t.trail_id, t.step_id)">Auf Karte</button>
@@ -166,7 +167,7 @@ defineExpose({ reload: load })
           <div v-for="t in pin.trails" :key="t.step_id" class="trail" :class="{ active: trails.activeId === t.trail_id }">
             <Puzzle :size="16" />
             <span class="t-text">
-              <small class="faint">Schritt {{ t.position }} von {{ t.step_count }}</small>
+              <small class="faint">Schritt {{ branchLetter(t.branch) }}{{ t.position }}<template v-if="t.branch == null"> von {{ t.step_count }}</template><template v-else> (Strang {{ branchLetter(t.branch) }})</template></small>
               <RouterLink :to="`/puzzle/${t.trail_id}`">{{ t.trail_name }}</RouterLink>
             </span>
             <button v-if="trails.activeId !== t.trail_id" class="btn sm" type="button" @click="showTrail(t.trail_id, t.step_id)">Auf Karte</button>

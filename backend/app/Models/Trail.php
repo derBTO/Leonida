@@ -13,6 +13,11 @@ class Trail extends Model
 {
     protected $guarded = ['id'];
 
+    protected function casts(): array
+    {
+        return ['branches' => 'array'];
+    }
+
     public function steps(): HasMany
     {
         return $this->hasMany(TrailStep::class)->orderBy('sort_order')->orderBy('id');
@@ -55,6 +60,25 @@ class Trail extends Model
         return (int) $this->steps->max('position');
     }
 
+    /**
+     * Fortschritt [erledigt, gesamt]. Bei Verzweigung zählt nur ein Weg: die gemeinsamen Schritte plus
+     * der Strang mit den meisten erledigten Schritten; solange keiner begonnen ist, der längste Strang.
+     *
+     * @return array{0: int, 1: int}
+     */
+    public function progress(array $done): array
+    {
+        $isDone = fn ($s) => isset($done[$s->id]);
+        $common = $this->steps->whereNull('branch');
+        $branches = $this->steps->whereNotNull('branch')->groupBy('branch');
+        if ($branches->isEmpty()) {
+            return [$this->steps->filter($isDone)->count(), $this->steps->count()];
+        }
+        $best = $branches->sortByDesc(fn ($steps) => [$steps->filter($isDone)->count(), $steps->count()])->first();
+
+        return [$common->filter($isDone)->count() + $best->filter($isDone)->count(), $common->count() + $best->count()];
+    }
+
     public function toSummary(array $done = []): array
     {
         return [
@@ -62,8 +86,9 @@ class Trail extends Model
             'name' => $this->name,
             'description' => $this->description,
             'step_count' => $this->stepCount(),
-            'steps_total' => $this->steps->count(),
-            'steps_done' => $this->steps->filter(fn ($s) => isset($done[$s->id]))->count(),
+            'steps_total' => $this->progress($done)[1],
+            'steps_done' => $this->progress($done)[0],
+            'branch_count' => count($this->branches ?? []),
             'rewards' => $this->relationLoaded('weapons') && $this->relationLoaded('vehicles')
                 ? [...$this->weapons->pluck('name')->all(), ...$this->vehicles->pluck('name')->all()] : [],
             'pin_ids' => $this->steps->pluck('pin_id')->filter()->unique()->values()->map(fn ($id) => (int) $id)->all(),
@@ -85,9 +110,11 @@ class Trail extends Model
             'created_at' => $this->created_at?->toIso8601String(),
             'weapons' => $this->weapons->map->toSummary()->all(),
             'vehicles' => $this->vehicles->map->toSummary()->all(),
+            'branches' => array_values($this->branches ?? []),
             'steps' => $this->steps->map(fn (TrailStep $s) => [
                 'id' => $s->id,
                 'position' => $s->position,
+                'branch' => $s->branch,
                 'title' => $s->title,
                 'description' => $s->description,
                 'pin' => $s->pin ? [

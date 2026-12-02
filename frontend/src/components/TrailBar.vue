@@ -2,6 +2,7 @@
 import { ChevronLeft, ChevronRight, Eye, Maximize2, Puzzle, X } from 'lucide-vue-next'
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
+import { branchLetter, stepLabels } from '../lib/trailSteps'
 import { useTrails } from '../stores/trails'
 import { useUi } from '../stores/ui'
 
@@ -11,11 +12,10 @@ const ui = useUi()
 const trail = computed(() => trails.active!)
 const step = computed(() => trail.value.steps[trails.stepIndex])
 const hidden = computed(() => (step.value ? trails.isHidden(trail.value, step.value.id) : false))
-const label = computed(() => {
-  if (!step.value) return ''
-  const same = trail.value.steps.filter((s) => s.position === step.value!.position)
-  return same.length > 1 ? `${step.value.position}${String.fromCharCode(97 + same.indexOf(step.value))}` : String(step.value.position)
-})
+const labels = computed(() => stepLabels(trail.value.steps))
+const label = computed(() => labels.value[trails.stepIndex] ?? '')
+/** Strang des Schritts, z. B. „Strang A · Polizei rufen“ */
+const branchName = computed(() => (step.value?.branch != null ? `${branchLetter(step.value.branch)} · ${trail.value.branches[step.value.branch] ?? ''}` : ''))
 
 function go(delta: number) {
   const next = trails.stepIndex + delta
@@ -41,7 +41,7 @@ function close() {
     <div class="head">
       <Puzzle :size="16" class="icon" />
       <RouterLink :to="`/puzzle/${trail.id}`" class="name">{{ trail.name }}</RouterLink>
-      <span class="faint progress">{{ trail.steps.filter((s) => s.done).length }}/{{ trail.steps.length }}</span>
+      <span class="faint progress">{{ trail.steps_done }}/{{ trail.steps_total }}</span>
       <button class="btn ghost sm icon" type="button" title="Ganzes Puzzle zeigen" aria-label="Ganzes Puzzle zeigen" @click="trails.fitRequest++"><Maximize2 :size="15" /></button>
       <button class="btn ghost sm icon" type="button" title="Puzzle ausblenden" aria-label="Puzzle ausblenden" @click="close"><X :size="16" /></button>
     </div>
@@ -49,11 +49,11 @@ function close() {
       <button class="btn sm icon" type="button" aria-label="Vorheriger Schritt" :disabled="trails.stepIndex === 0" @click="go(-1)"><ChevronLeft :size="16" /></button>
       <div class="text">
         <template v-if="hidden">
-          <span class="faint">Schritt {{ label }} von {{ trail.step_count }} – verdeckt</span>
+          <span class="faint">Schritt {{ label }}<template v-if="branchName"> · {{ branchName }}</template> – verdeckt</span>
           <button class="btn ghost sm" type="button" @click="trails.reveal(step.id)"><Eye :size="14" /> Aufdecken</button>
         </template>
         <template v-else>
-          <span class="faint">Schritt {{ label }} von {{ trail.step_count }}<template v-if="!step.pin"> · ohne Ort</template></span>
+          <span class="faint">Schritt {{ label }}<template v-if="branchName"> · {{ branchName }}</template><template v-else> von {{ trail.step_count }}</template><template v-if="!step.pin"> · ohne Ort</template></span>
           <strong>{{ step.title }}</strong>
         </template>
       </div>
