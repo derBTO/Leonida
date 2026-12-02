@@ -22,7 +22,7 @@ Fehlt eine Waffe oder ein Fahrzeug im Katalog, bitte den Administrator fragen.
 
 | Art | Wofür | Symbol |
 |---|---|---|
-| **Loot-Fundort** | Fahrzeuge, Waffen, Drogen, Schmuck, Geld, mit Beträgen, Codes, Status und Respawn | runder Marker mit farbigem Ring |
+| **Loot-Fundort** | Fahrzeuge, Waffen, Drogen, Schmuck, Geld, mit Beträgen, Codes, Status und Respawn | runder Marker mit farbigem Ring und Symbol: Auto, Pistole (Waffen), Pille (Drogen), Diamant (Schmuck), $ (Geld) |
 | **Ort (POI)** | feste Orte wie Tankstelle, Restaurant, Ammu-Nation, Krankenhaus, Wohnung | eigenes Symbol (Ammu-Nation, Tankstelle, Bar, Friseur, Fast Food, Fitnessstudio, Elektronik, Pfandleihhaus, Schuhe, Spirituosen, Krankenhaus, Motorrad-Tuning u. a.); sonst farbiges Quadrat, ohne eigene Farbe rosé mit schwarzem Symbol wie im Spiel |
 | **Hinweis** | Station eines Puzzles: Treffpunkt, Zettel, Code an einer Tür, mit Schritt-für-Schritt-Anleitung | türkise Raute mit Lupe |
 

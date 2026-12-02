@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ArrowLeft, Car, Crosshair, EyeOff, GitFork, Map as MapIcon, Pencil, RotateCcw, Trash2, Trophy } from 'lucide-vue-next'
+import { ArrowLeft, Car, EyeOff, GitFork, Map as MapIcon, Pencil, RotateCcw, Trash2, Trophy } from 'lucide-vue-next'
+import PistolIcon from '../components/PistolIcon.vue'
 import { computed, ref, watch } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import { api } from '../api/client'
@@ -108,7 +109,7 @@ async function saved(t: Trail) {
             <span class="label"><Trophy :size="15" /> Belohnung</span>
             <RouterLink v-for="v in trail.vehicles" :key="`v${v.id}`" :to="`/fahrzeuge/${v.id}`" class="reward"><Car :size="14" />{{ v.name }}</RouterLink>
             <RouterLink v-for="w in trail.weapons" :key="`w${w.id}`" :to="`/waffen/${w.id}`" class="reward" :class="{ 'legendary-name': w.is_legendary }">
-              <Crosshair :size="14" />{{ w.name }}<LegendaryStar v-if="w.is_legendary" :size="13" />
+              <PistolIcon :size="14" />{{ w.name }}<LegendaryStar v-if="w.is_legendary" :size="13" />
             </RouterLink>
           </div>
           <div class="toolbar">

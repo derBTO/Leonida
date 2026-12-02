@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { Car, Check, Copy, Crosshair, Link2, Move, Pencil, Puzzle, Trash2 } from 'lucide-vue-next'
+import { Car, Check, Copy, Link2, Move, Pencil, Puzzle, Trash2 } from 'lucide-vue-next'
+import PistolIcon from './PistolIcon.vue'
 import { ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import { api } from '../api/client'
@@ -133,7 +134,7 @@ defineExpose({ reload: load })
             </RouterLink>
             <RouterLink v-for="v in pin.vehicles" :key="`v${v.id}`" :to="`/fahrzeuge/${v.id}`" class="link-chip"><Car :size="14" />{{ v.name }}</RouterLink>
             <RouterLink v-for="w in pin.weapons" :key="`w${w.id}`" :to="`/waffen/${w.id}`" class="link-chip" :class="{ 'legendary-name': w.is_legendary }">
-              <Crosshair :size="14" />{{ w.name }}<LegendaryStar v-if="w.is_legendary" :size="13" />
+              <PistolIcon :size="14" />{{ w.name }}<LegendaryStar v-if="w.is_legendary" :size="13" />
             </RouterLink>
           </div>
         </div>

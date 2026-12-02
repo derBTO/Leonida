@@ -1,9 +1,13 @@
 import type { LootType } from '../api/types'
 
-// Symbole für Kartenmarker als SVG-Strings (Pfade aus Lucide, ISC-Lizenz), damit sie in
-// Leaflet-DivIcons ohne Vue gerendert werden können.
+// Symbole für Kartenmarker als SVG-Strings (Fahrzeug, Schmuck: Pfade aus Lucide, ISC-Lizenz;
+// Pille, Dollar, Pistole: eigene Formen), damit sie in Leaflet-DivIcons ohne Vue gerendert werden können.
 const svg = (inner: string) =>
   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`
+
+/** Pistolen-Silhouette (gefüllt), auch für Waffenlisten über PistolIcon.vue */
+export const PISTOL_PATH =
+  'M2 6h1.3v-.9h1.5v.9h15v-.9h1.1v.9H22v5h-9v2.1c0 .8-.6 1.4-1.4 1.4H9.6l-1.3 5.5H3.6l1.6-7.3L2 11Z M9.9 11h2v1.9H9.6Z'
 
 export const LOOT: Record<LootType, { label: string; color: string; svg: string; icon: string }> = {
   vehicles: {
@@ -15,14 +19,14 @@ export const LOOT: Record<LootType, { label: string; color: string; svg: string;
   weapons: {
     label: 'Waffen',
     color: '#ff4d8d',
-    icon: 'Crosshair',
-    svg: svg('<circle cx="12" cy="12" r="10"/><line x1="22" x2="18" y1="12" y2="12"/><line x1="6" x2="2" y1="12" y2="12"/><line x1="12" x2="12" y1="6" y2="2"/><line x1="12" x2="12" y1="22" y2="18"/>'),
+    icon: 'Pistol',
+    svg: svg(`<path d="${PISTOL_PATH}" fill="currentColor" fill-rule="evenodd" stroke="none"/>`),
   },
   drugs: {
     label: 'Drogen',
     color: '#4ade80',
-    icon: 'Leaf',
-    svg: svg('<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>'),
+    icon: 'Pill',
+    svg: svg('<g transform="rotate(-45 12 12)"><rect x="3" y="8" width="18" height="8" rx="4" stroke-width="2"/><path d="M12 8H7a4 4 0 0 0 0 8h5Z" fill="currentColor" stroke="none"/></g>'),
   },
   jewelry: {
     label: 'Schmuck',
@@ -33,8 +37,8 @@ export const LOOT: Record<LootType, { label: string; color: string; svg: string;
   cash: {
     label: 'Geld',
     color: '#fbbf24',
-    icon: 'Banknote',
-    svg: svg('<rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/>'),
+    icon: 'DollarSign',
+    svg: svg('<path d="M12 2.5v19M16.5 6.5H10a3 3 0 0 0 0 6h4a3 3 0 0 1 0 6H7" stroke-width="2.8"/>'),
   },
 }
 

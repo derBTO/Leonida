@@ -1,5 +1,9 @@
 # Änderungsprotokoll
 
+## v1.7.1 – Neue Loot-Symbole (02.12.2026)
+
+- Loot-Pins zeigen bei **Waffen** eine Pistole (angelehnt an das Ammu-Nation-Symbol) statt des Fadenkreuzes, bei **Drogen** eine Pille statt des Blatts und bei **Geld** ein $-Zeichen statt des Geldscheins. Auch die Waffenlisten in Pin- und Puzzle-Details nutzen die Pistole.
+
 ## v1.7.0 – Eigene Symbole, Hinweis-Filter und Puzzle-Verzweigung (02.12.2026)
 
 - **Eigene Ort-Symbole** von BTO auf Karte, Liste und Filter: Ammu-Nation, Haltestelle, Restaurant, Friseur, Kleidung, Lebensmittel, Hafen, Pay 'n' Spray, Tankstelle, Bar, Tuning, Wohnung und das Easteregg.
