@@ -23,7 +23,8 @@ const yesNo = (v: boolean | null) => (v === null ? '–' : v ? 'Ja' : 'Nein')
       <div><dt>Klasse</dt><dd>{{ name(vehicle.vehicle_class) }}</dd></div>
       <div><dt>Stil</dt><dd>{{ name(vehicle.style) }}</dd></div>
       <div><dt>Antrieb</dt><dd>{{ vehicle.drivetrain ?? '–' }}</dd></div>
-      <div><dt>Sitze</dt><dd>{{ vehicle.seats ?? '–' }}</dd></div>
+      <div><dt>Sitzplätze</dt><dd>{{ vehicle.seats ?? '–' }}</dd></div>
+      <div><dt>Lagerplätze</dt><dd>{{ vehicle.storage_slots ?? '–' }}</dd></div>
       <div><dt>Sicherheit</dt><dd>{{ session.label('security', vehicle.security) }}</dd></div>
       <div><dt>Tracker</dt><dd>{{ session.label('tracker', vehicle.tracker) }}</dd></div>
       <div><dt>Zugang</dt><dd>{{ session.label('access', vehicle.access) }}</dd></div>

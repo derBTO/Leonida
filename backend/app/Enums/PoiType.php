@@ -36,6 +36,7 @@ enum PoiType: string
     case Liquor = 'liquor';
     case Hospital = 'hospital';
     case BikeTuning = 'bike_tuning';
+    case Jeweler = 'jeweler';
 
     public function label(): string
     {
@@ -69,6 +70,7 @@ enum PoiType: string
             self::Liquor => 'Spirituosen',
             self::Hospital => 'Krankenhaus',
             self::BikeTuning => 'Motorrad-Tuning',
+            self::Jeweler => 'Juwelier',
         };
     }
 }

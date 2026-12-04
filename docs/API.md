@@ -24,14 +24,14 @@ cd backend && php artisan scramble:export --path=../docs/openapi.json
 | POST | `/api/auth/login` · `/api/auth/logout` | Anmelden / Abmelden | öffentlich |
 | POST | `/api/auth/password` | eigenes Passwort ändern | angemeldet |
 | GET | `/api/pins` | kompakte Liste aller Pins für die Karte (mit ETag) | öffentlich |
-| GET | `/api/pins/search?q=&kind=&loot[]=&poi[]=&bbox=&author=&egg=&hints=` | IDs passender Pins (gleiche Regeln wie im Browser: ohne `kind` schränken gewählte `poi[]`/`loot[]`/`hints=1` auf das Gewählte ein); `egg=1` nur Eastereggs, `egg=0` ohne | öffentlich |
+| GET | `/api/pins/search?q=&kind=&loot[]=&poi[]=&bbox=&author=&egg=&hints=` | IDs passender Pins (gleiche Regeln wie im Browser: ohne `kind` schränken gewählte `poi[]`/`loot[]`/`hints=1` auf das Gewählte ein; `kind=loot` und `loot[]` umfassen auch Orte mit passender Beute); `egg=1` nur Eastereggs, `egg=0` ohne | öffentlich |
 | GET | `/api/pins/{id}` | Pin mit Waffen, Fahrzeugen, Codes, Bildern | öffentlich |
 | POST / PUT / DELETE | `/api/pins` · `/api/pins/{id}` | Pin anlegen / ändern / löschen | angemeldet; ändern nur Ersteller oder Admin |
 | PATCH | `/api/pins/{id}/position` | Pin verschieben | angemeldet; ändern nur Ersteller oder Admin |
 | POST | `/api/pins/{id}/images` | Bild hochladen (`multipart/form-data`: `file`, `caption`) | angemeldet; ändern nur Ersteller oder Admin |
 | PUT | `/api/pins/{id}/images/order` | Reihenfolge (`ids`) | angemeldet; ändern nur Ersteller oder Admin |
 | PATCH / DELETE | `/api/pin-images/{id}` | Beschreibung ändern / Bild löschen | angemeldet; ändern nur Ersteller oder Admin |
-| GET | `/api/weapons` · `/api/vehicles` | Übersicht mit Anzahl Fundorte und `editor_ids` (angelegt/bearbeitet von), Filter `q`, Lookup-IDs, `author` (angelegt oder bearbeitet) | öffentlich |
+| GET | `/api/weapons` · `/api/vehicles` | Übersicht mit Anzahl Fundorte (Fahrzeuge zusätzlich `seats` und `storage_slots`) und `editor_ids` (angelegt/bearbeitet von), Filter `q`, Lookup-IDs, `author` (angelegt oder bearbeitet) | öffentlich |
 | GET | `/api/weapons/{id}` · `/api/vehicles/{id}` | Detail inkl. Fundorte | öffentlich |
 | POST / PUT / DELETE | `/api/weapons…` · `/api/vehicles…` | anlegen / ändern / löschen (`?force=1`, wenn Fundorte zugeordnet sind) | Admin |
 | POST / DELETE | `/api/weapons/{id}/image` · `/api/vehicles/{id}/image` | Hauptbild setzen / entfernen | Admin |
@@ -61,8 +61,8 @@ Kategorien der Auswahllisten: `weapon_type`, `fire_mode`, `weapon_brand`, `calib
 | Waffen- und Fahrzeugwerte (`stats.*`) | 0–10, höchstens eine Nachkommastelle, oder `null` |
 | `rating_on_road`, `rating_off_road` | ganze Zahl 0–1000 oder `null` |
 | `drugs_value_usd`, `jewelry_value_usd`, `cash_usd` | ganze Zahl ≥ 0 oder `null`; wird geleert, wenn der Loottyp nicht gewählt ist |
-| `kind` | `loot` (Standard) oder `poi`. Orte haben nur `title`, `description`, Bilder und Position; Loot-Felder, Codes und Status werden ignoriert |
-| `poi_type` | Pflicht bei `kind=poi`: `poi`, `photo`, `ammunation`, `bar`, `gas_station`, `groceries`, `clothing`, `tattoo`, `garage`, `tuning`, `barber`, `pay_and_spray`, `workshop`, `airport`, `harbor`, `military`, `restaurant`, `apartment`, `race`, `bus_stop`, `train_stop` |
+| `kind` | `loot` (Standard), `poi` oder `hint`. Orte ohne `loot_types` haben nur `title`, `description`, Bilder und Position; mit `loot_types` (Ort mit Beute) zusätzlich Beträge, `requirements`, `respawn`, Codes und Waffen/Fahrzeuge wie Loot-Pins. Der Status von Orten ist immer `confirmed` |
+| `poi_type` | Pflicht bei `kind=poi`: `poi`, `photo`, `ammunation`, `bar`, `gas_station`, `groceries`, `clothing`, `tattoo`, `garage`, `tuning`, `barber`, `pay_and_spray`, `workshop`, `airport`, `harbor`, `military`, `restaurant`, `apartment`, `race`, `bus_stop`, `train_stop`, `fast_food`, `gym`, `electronics`, `pawn_shop`, `shoes`, `liquor`, `hospital`, `bike_tuning`, `jeweler` |
 | `loot_types` | `vehicles`, `weapons`, `drugs`, `jewelry`, `cash` |
 | `respawn` | `unknown`, `once`, `recurring` |
 | `status` | `unconfirmed`, `confirmed`, `gone` |

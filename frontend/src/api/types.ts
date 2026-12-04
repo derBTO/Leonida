@@ -31,7 +31,7 @@ export type PoiType =
   | 'shoes'
   | 'liquor'
   | 'hospital'
-  | 'bike_tuning'
+  | 'bike_tuning' | 'jeweler'
 export type LookupCategory =
   | 'weapon_type' | 'fire_mode' | 'weapon_brand' | 'caliber'
   | 'vehicle_manufacturer' | 'vehicle_class' | 'vehicle_style'
@@ -143,6 +143,9 @@ export interface VehicleSummary {
   manufacturer: LookupValue | null
   vehicle_class: LookupValue | null
   stats: VehicleStats
+  seats: number | null
+  /** Lagerplätze (Inventar im Fahrzeug) */
+  storage_slots: number | null
   rating_on_road: number | null
   rating_off_road: number | null
   location_count?: number
@@ -152,7 +155,6 @@ export interface Vehicle extends VehicleSummary {
   uuid: string
   style: LookupValue | null
   drivetrain: 'FWD' | 'RWD' | 'AWD' | null
-  seats: number | null
   security: 'not_specified' | 'basic' | 'modern' | 'advanced' | null
   tracker: 'none' | 'standard' | 'advanced' | 'military' | null
   access: 'none' | 'key' | 'keyless' | null

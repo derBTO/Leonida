@@ -116,7 +116,7 @@ const heading = computed(() => (props.pinId ? `${noun.value} bearbeiten` : isPoi
 
 async function save() {
   if (isPoi.value && !form.poi_type) return ui.error('Bitte eine Kategorie für den Ort wählen.')
-  if (form.kind === 'loot') for (const [k, v] of [['drugs', form.drugs], ['jewelry', form.jewelry], ['cash', form.cash]] as const) {
+  if (!isHint.value) for (const [k, v] of [['drugs', form.drugs], ['jewelry', form.jewelry], ['cash', form.cash]] as const) {
     if (usdError(v)) return ui.error(`Ungültiger Betrag bei ${LOOT[k].label}.`)
   }
   busy.value = true
@@ -202,6 +202,8 @@ async function save() {
           <CatalogPicker kind="weapons" v-model="form.weapons" />
           <p class="faint hint-info">Nur Waffen, die es ausschließlich in diesem Laden gibt, nicht das ganze Sortiment. Der Laden erscheint bei diesen Waffen als Fundort.</p>
         </div>
+        <div class="section-title">Beute <span class="opt">optional</span></div>
+        <p class="faint hint-info">Gibt es hier etwas zu holen, etwa Geld und Schmuck beim Überfall auf einen Juwelier? Dann zeigt die Karte um das Symbol einen Ring in den Loot-Farben.</p>
       </template>
       <template v-else-if="isHint">
         <div class="field block">
@@ -235,8 +237,8 @@ async function save() {
         <div class="section-title">Schritte</div>
         <HintStepsEditor v-model="form.steps" :errors="errors" />
       </template>
-      <template v-else>
-      <div class="section-title">Loottypen</div>
+      <template v-if="!isHint">
+      <div v-if="!isPoi" class="section-title">Loottypen</div>
       <div class="chips">
         <button v-for="t in LOOT_ORDER" :key="t" type="button" class="chip" :class="{ on: has(t) }" :style="{ '--c': LOOT[t].color }" :aria-pressed="has(t)" @click="toggle(t)">
           <span class="dot" /> {{ LOOT[t].label }}
@@ -247,7 +249,7 @@ async function save() {
         <div class="label">Fahrzeuge</div>
         <CatalogPicker kind="vehicles" v-model="form.vehicles" />
       </div>
-      <div v-if="has('weapons')" class="block">
+      <div v-if="has('weapons') && !(isPoi && form.poi_type === 'ammunation')" class="block">
         <div class="label">Waffen</div>
         <CatalogPicker kind="weapons" v-model="form.weapons" />
       </div>
@@ -269,21 +271,23 @@ async function save() {
         </div>
       </div>
 
-      <div class="field block">
+      <div v-if="!isPoi" class="field block">
         <label for="pe-desc">Beschreibung</label>
         <textarea id="pe-desc" class="input" v-model="form.description" maxlength="20000" />
       </div>
+      <template v-if="!isPoi || form.loot_types.length">
       <div class="field block">
         <label for="pe-req">Voraussetzungen / Hinweise</label>
         <textarea id="pe-req" class="input small" v-model="form.requirements" maxlength="5000" placeholder="z. B. nur nachts, Brecheisen nötig" />
       </div>
       <div class="grid-2 block">
-        <EnumSelect label="Status" :options="session.meta!.enums.pin_status" v-model="form.status as any" required />
+        <EnumSelect v-if="!isPoi" label="Status" :options="session.meta!.enums.pin_status" v-model="form.status as any" required />
         <EnumSelect label="Respawn" :options="session.meta!.enums.respawn" v-model="form.respawn as any" required />
       </div>
 
       <div class="section-title">Codes</div>
       <CodesEditor v-model="form.codes" :errors="errors" />
+      </template>
       </template>
 
       <template v-if="!isHint">
@@ -313,6 +317,7 @@ textarea.small { min-height: 60px; }
 .new-place { margin-top: 6px; }
 .new-res { display: flex; align-items: center; gap: 8px; width: 100%; padding: 7px 8px; margin-top: 2px; border: 0; border-top: 1px solid var(--line); background: none; cursor: pointer; text-align: left; color: var(--orange); }
 .new-res:hover { background: var(--panel-hover); }
+.opt { font-size: 12px; font-weight: 500; letter-spacing: 0.04em; color: var(--faint); text-transform: none; margin-left: 6px; }
 .kind-note { font-size: 13px; margin: 0 0 10px; }
 .hint-info { font-size: 13px; margin: 10px 0 0; }
 .kinds { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px; padding: 3px; margin-bottom: 14px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: rgba(0,0,0,0.25); }

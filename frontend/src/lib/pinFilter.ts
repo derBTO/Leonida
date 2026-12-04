@@ -5,8 +5,9 @@ import type { LootType, PinIndexItem, PoiType } from '../api/types'
  * (backend/app/Services/PinIndex.php):
  * - Groß-/Kleinschreibung egal, alle Suchwörter müssen vorkommen.
  * - Durchsucht Titel, Beschreibung, Waffen-, Fahrzeugnamen, Codes und Code-Bezeichnungen.
- * - Loottypen: mindestens einer der gewählten (ODER); 'none' = Pins ohne Loottyp. Nur für Loot-Pins.
- * - Art: alles, Loot, Orte oder Hinweise; POI-Kategorien (ODER) gelten nur für Orte.
+ * - Loottypen: mindestens einer der gewählten (ODER); 'none' = Loot-Pins ohne Loottyp.
+ *   Orte mit passender Beute zählen ebenfalls (z. B. Juwelier mit Schmuck).
+ * - Art: alles, Loot (inkl. Orte mit Beute), Orte oder Hinweise; POI-Kategorien (ODER) gelten nur für Orte.
  * - Unter „Alles“ sind Loottypen, Ort-Kategorien und der Chip „Hinweise“ eine gemeinsame Auswahl:
  *   ist nichts gewählt, wird alles gezeigt, sonst nur das Gewählte.
  * - author: nur Pins dieses Erstellers (null = alle).
@@ -55,9 +56,14 @@ export function matches(p: PinIndexItem, f: FilterState): boolean {
   } else if (f.mode === 'hint') {
     return false
   } else if (p.k === 'poi') {
-    if (f.mode === 'loot') return false
-    if (selecting && f.poi.length === 0) return false
-    if (f.poi.length > 0 && (!p.p || !f.poi.includes(p.p))) return false
+    // Orte mit Beute zählen auch als Loot: unter „Loot“ und bei gewählten Loottypen
+    const lootOk = f.loot.length === 0 ? p.l.length > 0 : f.loot.some((t) => t !== 'none' && p.l.includes(t))
+    const catOk = f.poi.length > 0 && !!p.p && f.poi.includes(p.p)
+    if (f.mode === 'loot') {
+      if (!lootOk) return false
+    } else if (selecting) {
+      if (!(f.loot.length > 0 && lootOk) && !catOk) return false
+    } else if (f.poi.length > 0 && !catOk) return false
   } else {
     if (f.mode === 'poi') return false
     if (selecting && f.loot.length === 0) return false

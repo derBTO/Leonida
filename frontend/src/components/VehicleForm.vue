@@ -24,6 +24,7 @@ const form = reactive({
   style: (v?.style ?? null) as LookupValue | null,
   drivetrain: v?.drivetrain ?? null as string | null,
   seats: v?.seats?.toString() ?? '',
+  storage_slots: v?.storage_slots?.toString() ?? '',
   security: v?.security ?? null as string | null,
   tracker: v?.tracker ?? null as string | null,
   access: v?.access ?? null as string | null,
@@ -52,6 +53,7 @@ async function save() {
     style_id: form.style?.id ?? null,
     drivetrain: form.drivetrain,
     seats: intOrNull(form.seats),
+    storage_slots: intOrNull(form.storage_slots),
     security: form.security,
     tracker: form.tracker,
     access: form.access,
@@ -105,9 +107,14 @@ async function removeImage() {
         <LookupSelect category="vehicle_style" label="Stil" v-model="form.style" :error="err('style_id')" />
         <EnumSelect label="Antriebsart" :options="enums.drivetrain" v-model="form.drivetrain" />
         <div class="field">
-          <label for="vf-seats">Sitze</label>
+          <label for="vf-seats">Sitzplätze</label>
           <input id="vf-seats" class="input" inputmode="numeric" placeholder="unbekannt" v-model="form.seats" />
           <div v-if="err('seats')" class="error-text">{{ err('seats') }}</div>
+        </div>
+        <div class="field">
+          <label for="vf-storage">Lagerplätze</label>
+          <input id="vf-storage" class="input" inputmode="numeric" placeholder="unbekannt" v-model="form.storage_slots" />
+          <div v-if="err('storage_slots')" class="error-text">{{ err('storage_slots') }}</div>
         </div>
         <EnumSelect label="Sicherheit" :options="enums.security" v-model="form.security" />
         <EnumSelect label="Tracker" :options="enums.tracker" v-model="form.tracker" />

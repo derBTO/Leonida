@@ -13,12 +13,12 @@ class PoiTest extends TestCase
         return $o + ['kind' => 'poi', 'poi_type' => 'gas_station', 'title' => 'Tankstelle Hafen', 'x' => 10, 'y' => 20];
     }
 
-    public function test_poi_has_only_name_description_images(): void
+    public function test_poi_without_loot_has_no_loot_fields(): void
     {
         $this->actingAs($this->editor());
         $pin = $this->postJson('/api/pins', $this->poi([
-            'description' => '24/7', 'loot_types' => ['cash'], 'cash_usd' => 500,
-            'codes' => [['code' => '1234']], 'requirements' => 'nachts', 'status' => 'gone',
+            'description' => '24/7', 'cash_usd' => 500,
+            'codes' => [['code' => '1234']], 'requirements' => 'nachts', 'status' => 'gone', 'respawn' => 'recurring',
         ]))->assertCreated()->json('pin');
         $this->assertSame('poi', $pin['kind']);
         $this->assertSame('gas_station', $pin['poi_type']);
@@ -27,6 +27,7 @@ class PoiTest extends TestCase
         $this->assertNull($pin['cash_usd']);
         $this->assertSame([], $pin['codes']);
         $this->assertNull($pin['requirements']);
+        $this->assertSame('unknown', $pin['respawn']);
         $this->assertSame('confirmed', $pin['status']);
     }
 

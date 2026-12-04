@@ -1,5 +1,12 @@
 # Änderungsprotokoll
 
+## v1.8.0 – Orte mit Beute, Lagerplätze (04.12.2026)
+
+- **Orte mit Beute:** Ein Ort kann jetzt auch Loot haben, z. B. Geld beim Spirituosenladen oder Geld und Schmuck beim Juwelier. Im Ort-Editor gibt es dafür den Abschnitt **Beute** mit Loottypen, Beträgen, Voraussetzungen, Respawn und Codes. Auf der Karte liegt das Ort-Symbol dann in einem Ring in den Loot-Farben, in der Liste ebenso. Solche Orte zählen unter „Loot“ und bei den Loottyp-Chips mit. Loot-Pins lassen sich in Orte umwandeln, die Beute bleibt erhalten.
+- **Neue Ort-Kategorie Juwelier** mit Diamant-Symbol.
+- **Lagerplätze** bei Fahrzeugen (Formular, Detail, CSV-Import).
+- **Fahrzeug-Kacheln** zeigen zusätzlich On-Road- (Straße) und Off-Road-Handling (Berg) sowie Sitz- und Lagerplätze.
+
 ## v1.7.1 – Neue Loot-Symbole (02.12.2026)
 
 - Loot-Pins zeigen bei **Waffen** eine Pistole (angelehnt an das Ammu-Nation-Symbol) statt des Fadenkreuzes, bei **Drogen** eine Pille statt des Blatts und bei **Geld** ein $-Zeichen statt des Geldscheins. Auch die Waffenlisten in Pin- und Puzzle-Details nutzen die Pistole.

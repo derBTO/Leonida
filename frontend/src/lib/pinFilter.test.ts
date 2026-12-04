@@ -77,6 +77,21 @@ describe('Pin-Filter', () => {
     expect([hint, loot].map((p) => matches(p, f({ author: 2 })))).toEqual([true, false])
   })
 
+  it('zählt Orte mit Beute auch als Loot', () => {
+    const jeweler = pin({ k: 'poi', p: 'jeweler', l: ['cash', 'jewelry'] })
+    const bar = pin({ k: 'poi', p: 'bar' })
+    const loot = pin({ l: ['cash'] })
+    const all = [jeweler, bar, loot]
+    expect(all.map((p) => matches(p, f({ mode: 'loot' })))).toEqual([true, false, true])
+    expect(all.map((p) => matches(p, f({ mode: 'loot', loot: ['jewelry'] })))).toEqual([true, false, false])
+    expect(all.map((p) => matches(p, f({ loot: ['cash'] })))).toEqual([true, false, true])
+    expect(all.map((p) => matches(p, f({ loot: ['none'] })))).toEqual([false, false, false])
+    expect(all.map((p) => matches(p, f({ poi: ['bar'] })))).toEqual([false, true, false])
+    expect(all.map((p) => matches(p, f({ poi: ['bar'], loot: ['jewelry'] })))).toEqual([true, true, false])
+    expect(all.map((p) => matches(p, f({ mode: 'poi' })))).toEqual([true, true, false])
+    expect(all.map((p) => matches(p, f({ mode: 'poi', poi: ['bar'] })))).toEqual([false, true, false])
+  })
+
   it('filtert Eastereggs: alle oder nur diese', () => {
     const egg = pin({ e: true })
     const normal = pin({})

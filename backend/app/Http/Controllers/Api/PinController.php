@@ -197,48 +197,34 @@ class PinController extends Controller
 
     /**
      * Felder, die zu einem nicht gewählten Loottyp gehören, werden geleert. So bleibt der Datensatz
-     * konsistent mit dem, was die Oberfläche anzeigt.
+     * konsistent mit dem, was die Oberfläche anzeigt. Orte ohne Beute haben keine Loot-Felder.
      */
     private function attributes(array $data): array
     {
         $blank = fn ($v) => is_string($v) && trim($v) === '' ? null : $v;
         $kind = $data['kind'] ?? PinKind::Loot->value;
-        if ($kind === PinKind::Poi->value || $kind === PinKind::Hint->value) {
-            // Orte und Hinweise haben nur Name, Beschreibung, Bilder und Position (Hinweise zusätzlich Codes)
-            return [
-                'kind' => $kind,
-                'is_easteregg' => (bool) ($data['is_easteregg'] ?? false),
-                'poi_type' => $kind === PinKind::Poi->value ? $data['poi_type'] : null,
-                'place_pin_id' => $kind === PinKind::Hint->value ? ($data['place_pin_id'] ?? null) : null,
-                'title' => trim($data['title']),
-                'description' => $blank($data['description'] ?? null),
-                'x' => round((float) $data['x'], 2),
-                'y' => round((float) $data['y'], 2),
-                'requirements' => null,
-                'drugs_value_usd' => null,
-                'jewelry_value_usd' => null,
-                'cash_usd' => null,
-                'respawn' => RespawnStatus::Unknown->value,
-                'status' => PinStatus::Confirmed->value,
-            ];
-        }
-        $types = $data['loot_types'] ?? [];
+        $isPoi = $kind === PinKind::Poi->value;
+        $isHint = $kind === PinKind::Hint->value;
+        // Hinweise haben keine Beute; Orte können Beute haben (z. B. Geld beim Überfall auf einen Laden)
+        $types = $isHint ? [] : ($data['loot_types'] ?? []);
+        $hasLoot = ! $isPoi || $types !== [];
 
         return [
-            'kind' => PinKind::Loot->value,
+            'kind' => $kind,
             'is_easteregg' => (bool) ($data['is_easteregg'] ?? false),
-            'poi_type' => null,
-            'place_pin_id' => null,
+            'poi_type' => $isPoi ? $data['poi_type'] : null,
+            'place_pin_id' => $isHint ? ($data['place_pin_id'] ?? null) : null,
             'title' => trim($data['title']),
             'description' => $blank($data['description'] ?? null),
             'x' => round((float) $data['x'], 2),
             'y' => round((float) $data['y'], 2),
-            'requirements' => $blank($data['requirements'] ?? null),
+            'requirements' => ! $isHint && $hasLoot ? $blank($data['requirements'] ?? null) : null,
             'drugs_value_usd' => in_array('drugs', $types, true) ? ($data['drugs_value_usd'] ?? null) : null,
             'jewelry_value_usd' => in_array('jewelry', $types, true) ? ($data['jewelry_value_usd'] ?? null) : null,
             'cash_usd' => in_array('cash', $types, true) ? ($data['cash_usd'] ?? null) : null,
-            'respawn' => $data['respawn'] ?? RespawnStatus::Unknown->value,
-            'status' => $data['status'] ?? PinStatus::Unconfirmed->value,
+            'respawn' => ! $isHint && $hasLoot ? ($data['respawn'] ?? RespawnStatus::Unknown->value) : RespawnStatus::Unknown->value,
+            // Orte und Hinweise sind immer bestätigt; der Status gilt nur für Loot-Fundorte
+            'status' => $kind === PinKind::Loot->value ? ($data['status'] ?? PinStatus::Unconfirmed->value) : PinStatus::Confirmed->value,
         ];
     }
 
@@ -246,15 +232,16 @@ class PinController extends Controller
     {
         $kind = $data['kind'] ?? PinKind::Loot->value;
         $isPoi = $kind === PinKind::Poi->value;
-        $types = $kind === PinKind::Loot->value ? ($data['loot_types'] ?? []) : [];
-        if ($isPoi) {
+        $types = $kind === PinKind::Hint->value ? [] : ($data['loot_types'] ?? []);
+        if ($isPoi && $types === []) {
+            // Codes gehören zur Beute (Tresor, Kasse); Orte ohne Beute haben keine
             $data['codes'] = [];
         }
         $pin->syncLootTypes($types);
         $order = fn (array $ids) => collect($ids)->values()->mapWithKeys(fn ($id, $i) => [$id => ['sort_order' => $i]])->all();
         $isHint = $kind === PinKind::Hint->value;
-        // Loot: Waffen/Fahrzeuge je nach Loottyp; Hinweis: frei verknüpfbar;
-        // Ort: nur Ammu-Nation führt Waffen (Sortiment des Ladens), sonst keine
+        // Loot und Orte mit Beute: Waffen/Fahrzeuge je nach Loottyp; Hinweis: frei verknüpfbar;
+        // Ammu-Nation führt zusätzlich exklusive Waffen
         $isShop = $isPoi && ($data['poi_type'] ?? null) === PoiType::AmmuNation->value;
         $pin->weapons()->sync($isHint || $isShop || in_array('weapons', $types, true) ? $order($data['weapon_ids'] ?? []) : []);
         $pin->vehicles()->sync($isHint || in_array('vehicles', $types, true) ? $order($data['vehicle_ids'] ?? []) : []);

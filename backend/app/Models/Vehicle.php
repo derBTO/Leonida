@@ -35,6 +35,7 @@ class Vehicle extends Model
     {
         return array_fill_keys(self::STATS, 'float') + [
             'seats' => 'integer',
+            'storage_slots' => 'integer',
             'rating_on_road' => 'integer',
             'rating_off_road' => 'integer',
             'registrable' => 'boolean',
@@ -92,6 +93,8 @@ class Vehicle extends Model
             'manufacturer' => $this->manufacturer?->toApi(),
             'vehicle_class' => $this->vehicleClass?->toApi(),
             'stats' => $this->only(self::STATS),
+            'seats' => $this->seats,
+            'storage_slots' => $this->storage_slots,
             'rating_on_road' => $this->rating_on_road,
             'rating_off_road' => $this->rating_off_road,
         ];
@@ -109,6 +112,7 @@ class Vehicle extends Model
             'style' => $this->style?->toApi(),
             'drivetrain' => $this->drivetrain?->value,
             'seats' => $this->seats,
+            'storage_slots' => $this->storage_slots,
             'security' => $this->security?->value,
             'tracker' => $this->tracker?->value,
             'access' => $this->access?->value,

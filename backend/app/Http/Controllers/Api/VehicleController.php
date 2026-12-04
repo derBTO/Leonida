@@ -36,6 +36,7 @@ class VehicleController extends CatalogController
         return [
             'drivetrain' => ['nullable', Rule::enum(Drivetrain::class)],
             'seats' => ['nullable', 'integer', 'min:0', 'max:100'],
+            'storage_slots' => ['nullable', 'integer', 'min:0', 'max:100'],
             'security' => ['nullable', Rule::enum(VehicleSecurity::class)],
             'tracker' => ['nullable', Rule::enum(Tracker::class)],
             'access' => ['nullable', Rule::enum(VehicleAccess::class)],

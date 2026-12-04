@@ -89,6 +89,7 @@ defineExpose({ reload: load })
       <span v-if="pin?.is_easteregg" class="type egg" :style="{ '--c': EGG.color }"><span v-html="EGG.svg" />{{ EGG.label }}</span>
       <div v-if="pin && pin.kind === 'poi'" class="types">
         <span class="type" :style="poiStyle(pin.poi_type ?? 'poi')"><span class="sq" v-html="POI[pin.poi_type ?? 'poi'].svg" />{{ POI[pin.poi_type ?? 'poi'].label }}</span>
+        <span v-for="t in sortLoot(pin.loot_types)" :key="t" class="type" :style="{ '--c': LOOT[t].color }"><span v-html="LOOT[t].svg" />{{ LOOT[t].label }}</span>
       </div>
       <div v-else-if="pin && pin.kind === 'hint'" class="types">
         <span class="type" :style="{ '--c': HINT.color }"><span v-html="HINT.svg" />{{ HINT.label }}</span>
@@ -153,8 +154,8 @@ defineExpose({ reload: load })
         </div>
       </div>
       <template v-else>
-        <div v-if="pin.kind === 'loot'" class="badges">
-          <span class="badge" :class="statusClass[pin.status]">{{ session.label('pin_status', pin.status) }}</span>
+        <div v-if="pin.kind === 'loot' || pin.loot_types.length" class="badges">
+          <span v-if="pin.kind === 'loot'" class="badge" :class="statusClass[pin.status]">{{ session.label('pin_status', pin.status) }}</span>
           <span class="badge">Respawn: {{ session.label('respawn', pin.respawn) }}</span>
         </div>
 
@@ -200,7 +201,7 @@ defineExpose({ reload: load })
           </RouterLink>
         </template>
         <template v-if="pin.weapons.length">
-          <div class="section-title">{{ pin.kind === 'poi' ? 'Exklusive Waffen' : 'Waffen' }}</div>
+          <div class="section-title">{{ pin.poi_type === 'ammunation' ? 'Exklusive Waffen' : 'Waffen' }}</div>
           <RouterLink v-for="w in pin.weapons" :key="w.id" :to="`/waffen/${w.id}`" class="item">
             <MediaImage :media="w.image" thumb :alt="w.name" class="thumb" />
             <span><strong :class="{ 'legendary-name': w.is_legendary }">{{ w.name }}<LegendaryStar v-if="w.is_legendary" :size="14" /></strong><small class="muted">{{ w.weapon_type?.name }}</small></span>

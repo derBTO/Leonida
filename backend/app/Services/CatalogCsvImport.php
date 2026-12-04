@@ -68,6 +68,7 @@ class CatalogCsvImport
                 'style' => ['lookup', 'style_id', LookupCategory::VehicleStyle],
                 'drivetrain' => ['enum', 'drivetrain', Drivetrain::class],
                 'seats' => ['int', 'seats', [0, 100]],
+                'storage_slots' => ['int', 'storage_slots', [0, 100]],
                 'security' => ['enum', 'security', VehicleSecurity::class],
                 'tracker' => ['enum', 'tracker', Tracker::class],
                 'access' => ['enum', 'access', VehicleAccess::class],
@@ -91,7 +92,7 @@ class CatalogCsvImport
             'weapons' => ['name' => 'Beispielpistole', 'weapon_type' => 'Pistole', 'magazine_size' => '12', 'damage' => '4.2',
                 'accuracy' => '5.2', 'handling' => '8.4', 'range' => '4.4', 'is_legendary' => 'nein', 'notes' => 'Freitext'],
             default => ['name' => 'Beispielwagen', 'manufacturer' => 'Grotti', 'vehicle_class' => 'Auto', 'drivetrain' => 'RWD',
-                'seats' => '2', 'speed' => '6.6', 'acceleration' => '5.9', 'rating_on_road' => '633', 'rating_off_road' => '350'],
+                'seats' => '2', 'storage_slots' => '4', 'speed' => '6.6', 'acceleration' => '5.9', 'rating_on_road' => '633', 'rating_off_road' => '350'],
         };
         $header = array_keys(self::columns($kind));
         $out = fopen('php://temp', 'w+');

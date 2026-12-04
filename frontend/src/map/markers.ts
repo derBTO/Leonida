@@ -5,25 +5,26 @@ import { EGG } from '../lib/easteregg'
 import { DONE_COLOR, HINT } from '../lib/hint'
 import { hasIcon, isProminent, POI, POI_STANDARD } from '../lib/poiTypes'
 
-/** Ort (POI): eigenes Icon (30 px, bringt Rahmen mit) oder abgerundetes Quadrat in der Kategoriefarbe. */
+/**
+ * Ort (POI): eigenes Icon (30 px, bringt Rahmen mit) oder abgerundetes Quadrat in der Kategoriefarbe.
+ * Hat der Ort Beute (z. B. Geld und Schmuck beim Juwelier), liegt das Symbol in einem Ring in den
+ * Loottyp-Farben wie bei Loot-Pins.
+ */
 export function poiIcon(p: PinIndexItem, selected = false): L.DivIcon {
   const type = p.p ?? 'poi'
-  if (hasIcon(type)) {
-    const s = 30
-    return L.divIcon({
-      className: 'pin-marker-wrap',
-      html: `<div class="poi-marker icon${selected ? ' selected' : ''}" style="--c:${POI[type].color};width:${s}px;height:${s}px">${POI[type].svg}</div>`,
-      iconSize: [s, s],
-      iconAnchor: [s / 2, s / 2],
-    })
-  }
-  const big = isProminent(type)
-  const size = big ? 26 : 22
+  const types = sortLoot(p.l)
+  const ring = types.length > 0
+  const icon = hasIcon(type)
+  const big = ring || isProminent(type)
+  const size = ring ? (icon ? 24 : 22) : icon ? 30 : big ? 26 : 22
+  const cls = ['poi-marker', icon ? 'icon' : isProminent(type) ? 'big' : 'light', !ring && selected ? 'selected' : ''].filter(Boolean).join(' ')
+  const inner = `<div class="${cls}" style="--c:${POI[type].color};width:${size}px;height:${size}px">${POI[type].svg}</div>`
+  const outer = ring ? 38 : size
   return L.divIcon({
     className: 'pin-marker-wrap',
-    html: `<div class="poi-marker${big ? ' big' : ' light'}${selected ? ' selected' : ''}" style="--c:${POI[type].color};width:${size}px;height:${size}px">${POI[type].svg}</div>`,
-    iconSize: [size, size],
-    iconAnchor: [size / 2, size / 2],
+    html: ring ? `<div class="poi-ring${selected ? ' selected' : ''}" style="--ring:${ringGradient(types)}">${inner}</div>` : inner,
+    iconSize: [outer, outer],
+    iconAnchor: [outer / 2, outer / 2],
   })
 }
 

@@ -23,7 +23,7 @@ Fehlt eine Waffe oder ein Fahrzeug im Katalog, bitte den Administrator fragen.
 | Art | Wofür | Symbol |
 |---|---|---|
 | **Loot-Fundort** | Fahrzeuge, Waffen, Drogen, Schmuck, Geld, mit Beträgen, Codes, Status und Respawn | runder Marker mit farbigem Ring und Symbol: Auto, Pistole (Waffen), Pille (Drogen), Diamant (Schmuck), $ (Geld) |
-| **Ort (POI)** | feste Orte wie Tankstelle, Restaurant, Ammu-Nation, Krankenhaus, Wohnung | eigenes Symbol (Ammu-Nation, Tankstelle, Bar, Friseur, Fast Food, Fitnessstudio, Elektronik, Pfandleihhaus, Schuhe, Spirituosen, Krankenhaus, Motorrad-Tuning u. a.); sonst farbiges Quadrat, ohne eigene Farbe rosé mit schwarzem Symbol wie im Spiel |
+| **Ort (POI)** | feste Orte wie Tankstelle, Restaurant, Ammu-Nation, Krankenhaus, Wohnung | eigenes Symbol (Ammu-Nation, Tankstelle, Bar, Friseur, Fast Food, Fitnessstudio, Elektronik, Pfandleihhaus, Schuhe, Spirituosen, Krankenhaus, Motorrad-Tuning u. a.); sonst farbiges Quadrat, ohne eigene Farbe rosé mit schwarzem Symbol wie im Spiel; mit Beute zusätzlich ein Ring in den Loot-Farben |
 | **Hinweis** | Station eines Puzzles: Treffpunkt, Zettel, Code an einer Tür, mit Schritt-für-Schritt-Anleitung | türkise Raute mit Lupe |
 
 ## Pin anlegen
@@ -36,6 +36,8 @@ Beim Anlegen lässt sich die Art oben noch umschalten. Später nicht mehr bei Hi
 **Bilder:** Dateien in das Bildfeld ziehen, auswählen oder einen Screenshot direkt mit Strg/⌘+V einfügen. Die Reihenfolge lässt sich per Ziehen ändern.
 
 **Ammu-Nation:** Bei Orten der Kategorie Ammu-Nation lassen sich unter **Exklusive Waffen** die Waffen eintragen, die es nur in diesem Laden gibt. Das normale Sortiment, das jeder Laden führt, wird nicht erfasst. Der Laden erscheint dann bei diesen Waffen als Fundort.
+
+**Orte mit Beute:** Gibt es an einem Ort etwas zu holen, etwa Geld beim Überfall auf einen Spirituosenladen oder Geld und Schmuck beim Juwelier, unter **Beute** die Loottypen wählen. Dann lassen sich wie bei Loot-Pins Beträge, Voraussetzungen, Respawn und Codes eintragen. Auf der Karte liegt das Ort-Symbol dann in einem Ring in den Loot-Farben. Solche Orte erscheinen auch unter „Loot“ und bei den Loottyp-Chips. Einen bestehenden Loot-Pin machst du zum Ort, indem du ihn bearbeitest, oben auf **Ort (POI)** umschaltest und eine Kategorie wählst; die Beute bleibt erhalten.
 
 **Verschieben:** Pin öffnen, „Verschieben“, Marker an die richtige Stelle ziehen, „Position speichern“.
 
@@ -72,7 +74,7 @@ Der Fortschritt zählt entlang eines Wegs: gemeinsame Schritte plus der Strang, 
 
 - **Suche** in der Seitenleiste: findet Titel, Beschreibungen, Waffen, Fahrzeuge und Codes.
 - **Alles / Loot / Orte / Hinweise:** welche Pin-Arten gezeigt werden.
-- **Loottypen**, **Hinweise** und **Ort-Kategorien:** einzeln an- und abwählen. Unter „Alles“ zeigt eine Auswahl nur noch das Gewählte: nur „Ammu-Nation“ angeklickt → nur Ammu-Nation-Läden, keine Loot-Pins; nur „Hinweise“ → nur Hinweise; „Hinweise“ und „Autos“ → beides. Ist nichts gewählt, wird alles gezeigt.
+- **Loottypen**, **Hinweise** und **Ort-Kategorien:** einzeln an- und abwählen. Unter „Alles“ zeigt eine Auswahl nur noch das Gewählte: nur „Ammu-Nation“ angeklickt → nur Ammu-Nation-Läden, keine Loot-Pins; nur „Hinweise“ → nur Hinweise; „Hinweise“ und „Autos“ → beides. Orte mit Beute zählen bei den Loottypen mit: „Schmuck“ zeigt auch den Juwelier, bei dem es Schmuck gibt. Ist nichts gewählt, wird alles gezeigt.
 - **Easteregg:** Der Filter-Chip zeigt nur Eastereggs. Sonst erscheinen sie ganz normal mit ihrem Ei-Symbol in Karte und Liste.
 - **Ersteller:** nur eigene Einträge („Meine“) oder die einer bestimmten Person zeigen. Bei Waffen und Fahrzeugen zählen auch Einträge, die die Person bearbeitet hat.
 - **Nur im Kartenausschnitt:** Liste auf den sichtbaren Bereich beschränken.

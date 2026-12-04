@@ -31,7 +31,7 @@ Der CSV-Import füllt oder ergänzt die Waffen- und Fahrzeugdatenbank in einem S
 | `name` | `name` | Pflicht |
 | `weapon_type`, `fire_mode`, `brand`, `caliber` | `manufacturer`, `vehicle_class`, `style` | Listenwert als Text |
 | `damage`, `accuracy`, `handling`, `range` | `speed`, `acceleration`, `handling_on_road`, `handling_off_road`, `durability` | 0–10, eine Nachkommastelle |
-| `magazine_size` | `seats` | ganze Zahl |
+| `magazine_size` | `seats` (Sitzplätze), `storage_slots` (Lagerplätze) | ganze Zahl |
 | | `rating_on_road`, `rating_off_road` | ganze Zahl 0–1000 |
 | `is_legendary` | `registrable` | ja/nein (auch true/false, 1/0) |
 | | `drivetrain` | FWD, RWD, AWD |

@@ -11,8 +11,8 @@ use Illuminate\Support\Facades\DB;
  * - Groß-/Kleinschreibung egal, alle Suchwörter müssen vorkommen (UND).
  * - Durchsucht Titel, Beschreibung, Waffen- und Fahrzeugnamen, Codes und Code-Bezeichnungen.
  * - Loottyp-Filter: Pin muss mindestens einen der gewählten Typen haben (ODER);
- *   „none“ steht für Pins ohne Loottyp. Gilt nur für Loot-Pins.
- * - Art (kind) filtert Loot, Orte oder Hinweise; POI-Kategorien (ODER) gelten nur für Orte.
+ *   „none“ steht für Loot-Pins ohne Loottyp. Orte mit passender Beute zählen ebenfalls.
+ * - Art (kind) filtert Loot (inkl. Orte mit Beute), Orte oder Hinweise; POI-Kategorien (ODER) gelten nur für Orte.
  * - author: nur Pins dieses Erstellers („Nur meine“).
  * - egg: true = nur Eastereggs, false = ohne Eastereggs.
  */
@@ -65,39 +65,58 @@ class PinIndex
                         ->where(fn ($c) => $c->whereRaw('lower(pin_codes.code) LIKE ?', [$like])->orWhereRaw('lower(pin_codes.label) LIKE ?', [$like])));
             });
         }
-        if ($kind) {
-            $query->where('pins.kind', $kind);
-        }
         if ($author) {
             $query->where('pins.created_by', $author);
         }
         if ($egg !== null) {
             $query->where('pins.is_easteregg', $egg);
         }
-        // Loottyp-Filter gilt nur für Loot-Pins, POI-Filter nur für Orte. Ohne Art („Alles“) zählt
-        // nur die Auswahl: nur Kategorien gewählt → keine Loot-Pins, nur Loottypen → keine Orte.
-        // Ohne Art („Alles“) sind Loottypen, Kategorien und „Hinweise“ eine gemeinsame Auswahl:
-        // ist etwas gewählt, fallen die nicht gewählten Arten weg.
-        if (! $kind && ($poi || $loot || $hints)) {
-            $excluded = array_keys(array_filter(['loot' => ! $loot, 'poi' => ! $poi, 'hint' => ! $hints]));
-            if ($excluded) {
-                $query->whereNotIn('pins.kind', $excluded);
-            }
-        }
-        if ($poi) {
-            $query->where(fn ($w) => $w->where('pins.kind', '!=', 'poi')->orWhereIn('pins.poi_type', $poi));
-        }
-        if ($loot) {
-            $types = array_values(array_diff($loot, ['none']));
-            $query->where(function ($outer) use ($types, $loot) {
-                $outer->where('pins.kind', '!=', 'loot')->orWhere(function ($w) use ($types, $loot) {
-                    if ($types) {
-                        $w->whereExists(fn ($s) => $s->from('pin_loot_types')->whereColumn('pin_loot_types.pin_id', 'pins.id')->whereIn('loot_type', $types));
-                    }
-                    if (in_array('none', $loot, true)) {
-                        $w->orWhereNotExists(fn ($s) => $s->from('pin_loot_types')->whereColumn('pin_loot_types.pin_id', 'pins.id'));
-                    }
-                });
+        $types = array_values(array_diff($loot, ['none']));
+        $withTypes = fn ($list) => fn ($s) => $s->from('pin_loot_types')->whereColumn('pin_loot_types.pin_id', 'pins.id')
+            ->when($list !== null, fn ($q) => $q->whereIn('loot_type', $list));
+        // Loot-Auswahl: Loot-Pins mit einem der Typen („none“ = ohne Typ) und Orte mit passender Beute.
+        // Ohne gewählte Typen: alle Loot-Pins und alle Orte mit Beute.
+        $lootMatch = function ($q) use ($loot, $types, $withTypes) {
+            $q->where(function ($w) use ($loot, $types, $withTypes) {
+                $w->where('pins.kind', 'loot');
+                if ($loot) {
+                    $w->where(function ($x) use ($loot, $types, $withTypes) {
+                        if ($types) {
+                            $x->whereExists($withTypes($types));
+                        }
+                        if (in_array('none', $loot, true)) {
+                            $x->orWhereNotExists($withTypes(null));
+                        }
+                    });
+                }
+            })->orWhere(function ($w) use ($loot, $types, $withTypes) {
+                $w->where('pins.kind', 'poi');
+                if ($loot && ! $types) {
+                    $w->whereRaw('false');
+                } else {
+                    $w->whereExists($withTypes($types ?: null));
+                }
+            });
+        };
+        $placeMatch = fn ($q) => $q->where('pins.kind', 'poi')->when($poi, fn ($w) => $w->whereIn('pins.poi_type', $poi));
+        if ($kind === 'loot') {
+            $query->where($lootMatch);
+        } elseif ($kind === 'poi') {
+            $query->where($placeMatch);
+        } elseif ($kind) {
+            $query->where('pins.kind', $kind);
+        } elseif ($poi || $loot || $hints) {
+            // „Alles“ mit Auswahl: Loottypen, Kategorien und „Hinweise“ sind eine gemeinsame Auswahl (ODER)
+            $query->where(function ($w) use ($poi, $loot, $hints, $lootMatch, $placeMatch) {
+                if ($loot) {
+                    $w->orWhere($lootMatch);
+                }
+                if ($poi) {
+                    $w->orWhere($placeMatch);
+                }
+                if ($hints) {
+                    $w->orWhere('pins.kind', 'hint');
+                }
             });
         }
         if ($bbox) {

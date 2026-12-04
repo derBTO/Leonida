@@ -35,7 +35,7 @@ const poiCounts = computed(() => {
 })
 const eggCount = computed(() => pins.items.filter((p) => p.e).length)
 const subKind = (p: PinIndexItem) =>
-  p.k === 'hint' ? (p.c.length ? `Hinweis · ${p.c.length} Code${p.c.length > 1 ? 's' : ''}` : 'Hinweis') : p.k === 'poi' ? POI[p.p ?? 'poi'].label : sortLoot(p.l).map((t) => LOOT[t].label).join(' · ') || 'Ohne Loottyp'
+  p.k === 'hint' ? (p.c.length ? `Hinweis · ${p.c.length} Code${p.c.length > 1 ? 's' : ''}` : 'Hinweis') : p.k === 'poi' ? [POI[p.p ?? 'poi'].label, ...sortLoot(p.l).map((t) => LOOT[t].label)].join(' · ') : sortLoot(p.l).map((t) => LOOT[t].label).join(' · ') || 'Ohne Loottyp'
 const sub = (p: PinIndexItem) => (p.e ? `Easteregg · ${subKind(p)}` : subKind(p))
 
 // Virtuelle Liste: nur sichtbare Zeilen rendern, damit auch tausende Pins flüssig bleiben.
@@ -122,6 +122,7 @@ const filtersActive = computed(() => f.q !== '' || f.loot.length > 0 || f.poi.le
         >
           <span v-if="p.e" class="egg-row" :style="{ '--c': EGG.color }" v-html="EGG.svg" />
           <span v-else-if="p.k === 'hint'" class="hint-icon" :style="{ '--c': HINT.color }" v-html="HINT.svg" />
+          <span v-else-if="p.k === 'poi' && p.l.length" class="ring place-ring" :style="{ background: ringGradient(sortLoot(p.l)) }"><span><span class="sq" :style="poiStyle(p.p ?? 'poi')" v-html="POI[p.p ?? 'poi'].svg" /></span></span>
           <span v-else-if="p.k === 'poi'" class="sq big" :style="poiStyle(p.p ?? 'poi')" v-html="POI[p.p ?? 'poi'].svg" />
           <span v-else class="ring" :style="{ background: ringGradient(sortLoot(p.l)) }"><span /></span>
           <span class="text">
@@ -185,7 +186,9 @@ const filtersActive = computed(() => f.q !== '' || f.loot.length > 0 || f.poi.le
 .hint-icon { width: 16px; height: 16px; margin: 3px; flex: none; display: flex; align-items: center; justify-content: center; transform: rotate(45deg); border: 1.5px solid var(--c); border-radius: 3px; color: var(--c); background: #0d2a28; }
 .hint-icon :deep(svg) { width: 10px; height: 10px; transform: rotate(-45deg); }
 .ring { width: 22px; height: 22px; border-radius: 50%; padding: 3px; flex: none; }
-.ring span { display: block; width: 100%; height: 100%; border-radius: 50%; background: var(--panel-solid); }
+.ring > span { display: block; width: 100%; height: 100%; border-radius: 50%; background: var(--panel-solid); }
+.ring.place-ring { width: 26px; height: 26px; margin: -2px; padding: 2.5px; }
+.ring.place-ring > span { display: flex; align-items: center; justify-content: center; }
 .text { display: flex; flex-direction: column; min-width: 0; }
 .name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
 .sub { font-size: 12px; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

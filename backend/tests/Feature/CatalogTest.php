@@ -38,6 +38,19 @@ class CatalogTest extends TestCase
         $this->assertSame('not_specified', $item['security']);
     }
 
+    public function test_vehicle_has_seats_and_storage_slots(): void
+    {
+        $this->actingAs($this->admin());
+        $item = $this->postJson('/api/vehicles', ['name' => 'Stanier', 'seats' => 4, 'storage_slots' => 6])->assertCreated()->json('item');
+        $this->assertSame(4, $item['seats']);
+        $this->assertSame(6, $item['storage_slots']);
+        $summary = collect($this->getJson('/api/vehicles')->json('items'))->firstWhere('id', $item['id']);
+        $this->assertSame(4, $summary['seats']);
+        $this->assertSame(6, $summary['storage_slots']);
+        $this->assertArrayHasKey('handling_off_road', $summary['stats']);
+        $this->postJson('/api/vehicles', ['name' => 'X', 'storage_slots' => 101])->assertJsonValidationErrors('storage_slots');
+    }
+
     public function test_stat_and_rating_ranges_are_enforced(): void
     {
         $this->actingAs($this->admin());
