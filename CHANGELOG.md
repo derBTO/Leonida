@@ -1,5 +1,9 @@
 # Änderungsprotokoll
 
+## v1.8.1 – Handling als Zahl (04.12.2026)
+
+- Fahrzeug-Kacheln zeigen On- und Off-Road-Handling als Zahl mit Straßen- bzw. Berg-Symbol in der Fußzeile zwischen Sitz-/Lagerplätzen und Fundorten statt als Balken. Ist die Kachel schmal, rutschen die Fundorte in eine zweite Zeile.
+
 ## v1.8.0 – Orte mit Beute, Lagerplätze (04.12.2026)
 
 - **Orte mit Beute:** Ein Ort kann jetzt auch Loot haben, z. B. Geld beim Spirituosenladen oder Geld und Schmuck beim Juwelier. Im Ort-Editor gibt es dafür den Abschnitt **Beute** mit Loottypen, Beträgen, Voraussetzungen, Respawn und Codes. Auf der Karte liegt das Ort-Symbol dann in einem Ring in den Loot-Farben, in der Liste ebenso. Solche Orte zählen unter „Loot“ und bei den Loottyp-Chips mit. Loot-Pins lassen sich in Orte umwandeln, die Beute bleibt erhalten.

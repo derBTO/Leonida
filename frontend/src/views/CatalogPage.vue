@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Backpack, MapPin, Mountain, Plus, Search, User } from 'lucide-vue-next'
-import { computed, onMounted, ref, watch, type Component } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import type { LookupCategory, Vehicle, VehicleSummary, Weapon, WeaponSummary } from '../api/types'
 import AuthorSelect from '../components/AuthorSelect.vue'
@@ -55,15 +55,13 @@ const items = computed<(WeaponSummary | VehicleSummary)[]>(() => {
 })
 const sub = (i: WeaponSummary | VehicleSummary) =>
   'weapon_type' in i ? i.weapon_type?.name ?? 'Typ unbekannt' : [(i as VehicleSummary).manufacturer?.name, (i as VehicleSummary).vehicle_class?.name].filter(Boolean).join(' · ') || 'Hersteller unbekannt'
-/** Kurzwerte der Kachel; icon: Straße/Berg für On-/Offroad-Handling */
-const mainStats = (i: WeaponSummary | VehicleSummary): { label: string; title?: string; icon?: Component; v: number | null }[] =>
+/** Kurzwerte der Kachel als Balken; On-/Offroad-Handling steht als Zahl in der Fußzeile */
+const mainStats = (i: WeaponSummary | VehicleSummary): { label: string; title?: string; v: number | null }[] =>
   'weapon_type' in i
     ? [{ label: 'Schaden', v: i.stats.damage }, { label: 'Genauigkeit', v: i.stats.accuracy }, { label: 'Reichweite', v: i.stats.range }]
     : [
         { label: 'Tempo', v: (i as VehicleSummary).stats.speed },
         { label: 'Beschl.', v: (i as VehicleSummary).stats.acceleration },
-        { label: 'Straße', title: 'On Road Handling', icon: RoadIcon, v: (i as VehicleSummary).stats.handling_on_road },
-        { label: 'Gelände', title: 'Off Road Handling', icon: Mountain, v: (i as VehicleSummary).stats.handling_off_road },
         { label: 'Belastb.', v: (i as VehicleSummary).stats.durability },
       ]
 
@@ -96,12 +94,14 @@ function created(item: Weapon | Vehicle) {
           <h3 :class="{ 'legendary-name': 'is_legendary' in i && i.is_legendary }">{{ i.name }}<LegendaryStar v-if="'is_legendary' in i && i.is_legendary" :size="16" /></h3>
           <div class="sub">{{ sub(i) }}</div>
           <div class="mini">
-            <div v-for="s in mainStats(i)" :key="s.label" :title="s.title"><span><component :is="s.icon" v-if="s.icon" :size="12" />{{ s.label }}</span><b>{{ formatStat(s.v) }}</b><i><em :style="{ width: `${(s.v ?? 0) * 10}%` }" /></i></div>
+            <div v-for="s in mainStats(i)" :key="s.label" :title="s.title"><span>{{ s.label }}</span><b>{{ formatStat(s.v) }}</b><i><em :style="{ width: `${(s.v ?? 0) * 10}%` }" /></i></div>
           </div>
           <div class="loc faint">
             <template v-if="!('weapon_type' in i)">
               <span title="Sitzplätze"><User :size="13" /> {{ (i as VehicleSummary).seats ?? '–' }}</span>
               <span title="Lagerplätze"><Backpack :size="13" /> {{ (i as VehicleSummary).storage_slots ?? '–' }}</span>
+              <span title="On Road Handling"><RoadIcon :size="13" /> {{ formatStat((i as VehicleSummary).stats.handling_on_road) }}</span>
+              <span title="Off Road Handling"><Mountain :size="13" /> {{ formatStat((i as VehicleSummary).stats.handling_off_road) }}</span>
             </template>
             <span><MapPin :size="13" /> {{ i.location_count ?? 0 }} Fundorte</span>
           </div>
@@ -139,7 +139,7 @@ function created(item: Weapon | Vehicle) {
 .mini b { text-align: right; font-variant-numeric: tabular-nums; }
 .mini i { height: 3px; background: rgba(255,255,255,0.12); }
 .mini em { display: block; height: 100%; background: #eee; }
-.loc { margin-top: 8px; font-size: 12px; display: flex; align-items: center; gap: 14px; }
-.loc span { display: flex; align-items: center; gap: 4px; }
+.loc { margin-top: 8px; font-size: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.loc span { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
 .loc span:last-child:not(:first-child) { margin-left: auto; }
 </style>
