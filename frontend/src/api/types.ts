@@ -114,7 +114,15 @@ export interface WeaponSummary {
   image: MediaRef | null
   weapon_type: LookupValue | null
   stats: WeaponStats
+  /** Werte des Basismodells (Referenzstriche auf den Balken), falls hinterlegt */
+  base_stats?: WeaponStats | null
   location_count?: number
+}
+
+export interface WeaponRef {
+  id: number
+  name: string
+  is_legendary?: boolean | null
 }
 
 export interface Weapon extends WeaponSummary {
@@ -131,6 +139,10 @@ export interface Weapon extends WeaponSummary {
   updated_by: string | null
   locations: Location[]
   puzzles: PuzzleRef[]
+  /** Basismodell, von dem diese Waffe eine Variante ist (z. B. legendäre Ausführung) */
+  base: (WeaponRef & { stats: WeaponStats }) | null
+  /** Waffen, die diese als Basismodell haben */
+  variants: WeaponRef[]
 }
 
 export interface VehicleSummary {

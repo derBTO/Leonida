@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Models\Weapon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 class WeaponController extends CatalogController
 {
@@ -41,6 +42,25 @@ class WeaponController extends CatalogController
         return [
             'magazine_size' => ['nullable', 'integer', 'min:0', 'max:10000'],
             'is_legendary' => ['nullable', 'boolean'],
+            'base_weapon_id' => ['nullable', 'integer', 'exists:weapons,id'],
         ];
+    }
+
+    /** Basismodell: nicht die Waffe selbst und keine Kette, deren Basis wieder auf diese Waffe zeigt */
+    protected function validated(Request $request): array
+    {
+        $data = parent::validated($request);
+        $id = (int) $request->route('id');
+        $base = $data['base_weapon_id'] ?? null;
+        $seen = [];
+        while ($base !== null && ! isset($seen[$base])) {
+            if ($id && (int) $base === $id) {
+                throw ValidationException::withMessages(['base_weapon_id' => 'Eine Waffe kann nicht ihr eigenes Basismodell sein.']);
+            }
+            $seen[$base] = true;
+            $base = Weapon::query()->whereKey($base)->value('base_weapon_id');
+        }
+
+        return $data;
     }
 }

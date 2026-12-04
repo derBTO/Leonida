@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed, reactive, ref } from 'vue'
 import { api, ApiError } from '../api/client'
-import type { LookupValue, Weapon, WeaponStats } from '../api/types'
+import type { LookupValue, Weapon, WeaponStats, WeaponSummary } from '../api/types'
 import { useCatalog } from '../stores/catalog'
 import { useUi } from '../stores/ui'
+import CatalogPicker from './CatalogPicker.vue'
 import EnumSelect from './EnumSelect.vue'
 import ImageField from './ImageField.vue'
 import LookupSelect from './LookupSelect.vue'
@@ -25,6 +26,8 @@ const form = reactive({
   legendary: (w?.is_legendary === null || w?.is_legendary === undefined ? null : w.is_legendary ? 'yes' : 'no') as string | null,
   stats: { ...(w?.stats ?? { damage: null, accuracy: null, handling: null, range: null }) } as WeaponStats,
   notes: w?.notes ?? '',
+  /** Basismodell als Liste mit höchstens einem Eintrag (CatalogPicker) */
+  base: (w?.base ? [{ id: w.base.id, name: w.base.name, is_legendary: null, image: null, weapon_type: null, stats: w.base.stats }] : []) as WeaponSummary[],
 })
 const initial = JSON.stringify(form)
 const image = ref<File | null>(null)
@@ -32,6 +35,14 @@ const errors = ref<Record<string, string[]>>({})
 const busy = ref(false)
 const dirty = computed(() => JSON.stringify(form) !== initial || image.value !== null)
 const err = (k: string) => errors.value[k]?.[0]
+/** Werte des gewählten Basismodells (aus der Übersicht, dort aktuell) */
+const baseStats = computed(() => {
+  const b = form.base[0]
+  return b ? (catalog.weapons?.find((x) => x.id === b.id)?.stats ?? b.stats) : null
+})
+function takeBaseStats() {
+  if (baseStats.value) form.stats = { ...baseStats.value }
+}
 
 async function save() {
   busy.value = true
@@ -46,6 +57,7 @@ async function save() {
     is_legendary: form.legendary === null ? null : form.legendary === 'yes',
     stats: form.stats,
     notes: form.notes,
+    base_weapon_id: form.base[0]?.id ?? null,
   }
   try {
     let item = w
@@ -97,7 +109,12 @@ async function removeImage() {
         </div>
         <EnumSelect label="Legendär / Unique" :options="[{ value: 'yes', label: 'Ja ★' }, { value: 'no', label: 'Nein' }]" v-model="form.legendary" />
       </div>
+      <div class="section-title">Basismodell <span class="opt">optional</span></div>
+      <p class="faint hint-info">Ist diese Waffe eine Variante, z. B. eine legendäre Ausführung? Dann hier die normale Waffe wählen. Ihre Werte erscheinen als Striche auf den Balken.</p>
+      <CatalogPicker kind="weapons" v-model="form.base" :max="1" :exclude="w ? [w.id] : []" no-create placeholder="Basismodell suchen …" />
+      <div v-if="err('base_weapon_id')" class="error-text">{{ err('base_weapon_id') }}</div>
       <div class="section-title">Werte (0–10, leer = unbekannt)</div>
+      <button v-if="baseStats" type="button" class="btn ghost sm take" @click="takeBaseStats">Werte vom Basismodell übernehmen</button>
       <StatEditor label="Schaden" v-model="form.stats.damage" :error="err('stats.damage')" />
       <StatEditor label="Treffgenauigkeit" v-model="form.stats.accuracy" :error="err('stats.accuracy')" />
       <StatEditor label="Handling" v-model="form.stats.handling" :error="err('stats.handling')" />
@@ -116,4 +133,7 @@ async function removeImage() {
 
 <style scoped>
 .mt { margin-top: 12px; }
+.opt { font-size: 12px; font-weight: 500; letter-spacing: 0.04em; color: var(--faint); text-transform: none; margin-left: 6px; }
+.hint-info { margin: 0 0 8px; font-size: 13px; }
+.take { margin-bottom: 6px; }
 </style>

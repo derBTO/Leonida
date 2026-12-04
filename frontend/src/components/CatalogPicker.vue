@@ -13,7 +13,17 @@ import WeaponForm from './WeaponForm.vue'
 type Item = WeaponSummary | VehicleSummary
 /** Mehrfachauswahl aus dem Waffen- oder Fahrzeugkatalog, mit Neuanlage direkt im Dialog. */
 const session = useSession()
-const props = defineProps<{ kind: 'weapons' | 'vehicles'; modelValue: Item[] }>()
+const props = defineProps<{
+  kind: 'weapons' | 'vehicles'
+  modelValue: Item[]
+  /** höchstens so viele Einträge (z. B. 1 für das Basismodell) */
+  max?: number
+  /** diese IDs nicht anbieten (z. B. die Waffe selbst) */
+  exclude?: number[]
+  /** keine Neuanlage aus dem Suchfeld */
+  noCreate?: boolean
+  placeholder?: string
+}>()
 const emit = defineEmits<{ 'update:modelValue': [Item[]] }>()
 const catalog = useCatalog()
 const ui = useUi()
@@ -28,7 +38,8 @@ const all = computed<Item[]>(() => (props.kind === 'weapons' ? catalog.weapons :
 const chosen = computed(() => new Set(props.modelValue.map((i) => i.id)))
 const options = computed(() => {
   const q = query.value.trim().toLowerCase()
-  return all.value.filter((i) => !chosen.value.has(i.id) && (!q || i.name.toLowerCase().includes(q))).slice(0, 50)
+  const skip = new Set(props.exclude ?? [])
+  return all.value.filter((i) => !chosen.value.has(i.id) && !skip.has(i.id) && (!q || i.name.toLowerCase().includes(q))).slice(0, 50)
 })
 const exact = computed(() => all.value.some((i) => i.name.toLowerCase() === query.value.trim().toLowerCase()))
 
@@ -58,13 +69,13 @@ async function created(item: Weapon | Vehicle) {
         <button type="button" class="btn ghost sm icon" :aria-label="`${item.name} entfernen`" @click="remove(item.id)"><X :size="14" /></button>
       </li>
     </ul>
-    <div class="search">
-      <input class="input" :placeholder="session.canEditCatalog ? `${label} suchen oder neu anlegen …` : `${label} suchen …`" v-model="query" @focus="open = true" @blur="closeLater" />
-      <ul v-if="open && (options.length || query.trim())" class="menu panel scroll">
+    <div v-if="!max || modelValue.length < max" class="search">
+      <input class="input" :placeholder="placeholder ?? (session.canEditCatalog && !noCreate ? `${label} suchen oder neu anlegen …` : `${label} suchen …`)" v-model="query" @focus="open = true" @blur="closeLater" />
+      <ul v-if="open && (options.length || (query.trim() && !noCreate))" class="menu panel scroll">
         <li v-for="item in options" :key="item.id" @mousedown.prevent="add(item)">
           <MediaImage :media="item.image" thumb :alt="item.name" class="thumb" /> <span :class="{ 'legendary-name': 'is_legendary' in item && item.is_legendary }">{{ item.name }}</span><LegendaryStar v-if="'is_legendary' in item && item.is_legendary" :size="13" />
         </li>
-        <li v-if="query.trim() && !exact && session.canEditCatalog" class="create" @mousedown.prevent="creating = query.trim()">
+        <li v-if="query.trim() && !exact && session.canEditCatalog && !noCreate" class="create" @mousedown.prevent="creating = query.trim()">
           <Plus :size="14" /> „{{ query.trim() }}“ als neue {{ kind === 'weapons' ? 'Waffe' : 'Fahrzeug' }} anlegen
         </li>
       </ul>

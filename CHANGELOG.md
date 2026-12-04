@@ -1,5 +1,11 @@
 # Änderungsprotokoll
 
+## v1.10.0 – Basismodell für Waffen (04.12.2026)
+
+- Waffen können ein **Basismodell** aus dem Katalog bekommen, z. B. legendäre Varianten wie Longshot „Woodhatch“ → Sportflinte. Wie im Spiel zeigt ein senkrechter Strich auf jedem Balken den Wert des Basismodells, darunter die Abweichung. Die Waffenkachel in der Übersicht zeigt die Striche ebenfalls.
+- Beim Basismodell stehen seine **Varianten** als Links; „Werte vom Basismodell übernehmen“ im Formular füllt die Werte als Startpunkt.
+- Eine Waffe kann nicht ihr eigenes Basismodell sein (auch nicht über Umwege). Wird ein Basismodell gelöscht, bleiben die Varianten erhalten. Export und Import übernehmen die Verknüpfung.
+
 ## v1.9.0 – Handy-Ansicht (04.12.2026)
 
 - **„+ Neu“ im Menü** statt des runden Plus-Buttons: Loot-Pin, Ort oder Hinweis wählen, dann mit dem Fadenkreuz auf der Karte setzen. Funktioniert von jeder Seite aus und am Handy wie am Computer. Das BTO-Logo unten rechts ist dadurch frei sichtbar.

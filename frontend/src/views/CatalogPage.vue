@@ -56,9 +56,13 @@ const items = computed<(WeaponSummary | VehicleSummary)[]>(() => {
 const sub = (i: WeaponSummary | VehicleSummary) =>
   'weapon_type' in i ? i.weapon_type?.name ?? 'Typ unbekannt' : [(i as VehicleSummary).manufacturer?.name, (i as VehicleSummary).vehicle_class?.name].filter(Boolean).join(' · ') || 'Hersteller unbekannt'
 /** Kurzwerte der Kachel als Balken; On-/Offroad-Rating steht als Zahl in der Fußzeile */
-const mainStats = (i: WeaponSummary | VehicleSummary): { label: string; title?: string; v: number | null }[] =>
+const mainStats = (i: WeaponSummary | VehicleSummary): { label: string; title?: string; v: number | null; b?: number | null }[] =>
   'weapon_type' in i
-    ? [{ label: 'Schaden', v: i.stats.damage }, { label: 'Genauigkeit', v: i.stats.accuracy }, { label: 'Reichweite', v: i.stats.range }]
+    ? [
+        { label: 'Schaden', v: i.stats.damage, b: i.base_stats?.damage },
+        { label: 'Genauigkeit', v: i.stats.accuracy, b: i.base_stats?.accuracy },
+        { label: 'Reichweite', v: i.stats.range, b: i.base_stats?.range },
+      ]
     : [
         { label: 'Tempo', v: (i as VehicleSummary).stats.speed },
         { label: 'Beschl.', v: (i as VehicleSummary).stats.acceleration },
@@ -94,7 +98,7 @@ function created(item: Weapon | Vehicle) {
           <h3 :class="{ 'legendary-name': 'is_legendary' in i && i.is_legendary }">{{ i.name }}<LegendaryStar v-if="'is_legendary' in i && i.is_legendary" :size="16" /></h3>
           <div class="sub">{{ sub(i) }}</div>
           <div class="mini">
-            <div v-for="s in mainStats(i)" :key="s.label" :title="s.title"><span>{{ s.label }}</span><b>{{ formatStat(s.v) }}</b><i><em :style="{ width: `${(s.v ?? 0) * 10}%` }" /></i></div>
+            <div v-for="s in mainStats(i)" :key="s.label" :title="s.title"><span>{{ s.label }}</span><b>{{ formatStat(s.v) }}</b><i><em :style="{ width: `${(s.v ?? 0) * 10}%` }" /><u v-if="s.b !== null && s.b !== undefined" :style="{ left: `${s.b * 10}%` }" /></i></div>
           </div>
           <div class="loc faint">
             <template v-if="!('weapon_type' in i)">
@@ -142,7 +146,9 @@ function created(item: Weapon | Vehicle) {
 .mini div { display: grid; grid-template-columns: 82px 30px 1fr; align-items: center; gap: 6px; font-size: 11.5px; }
 .mini span { display: flex; align-items: center; gap: 4px; font-family: var(--font-display); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--faint); }
 .mini b { text-align: right; font-variant-numeric: tabular-nums; }
-.mini i { height: 3px; background: rgba(255,255,255,0.12); }
+.mini i { position: relative; height: 3px; background: rgba(255,255,255,0.12); }
+/* Wert des Basismodells */
+.mini u { position: absolute; top: -3px; width: 3px; height: 9px; margin-left: -1.5px; background: #eee; outline: 1px solid #0b0a12; }
 .mini em { display: block; height: 100%; background: #eee; }
 .loc { margin-top: 8px; font-size: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
 .loc span { display: flex; align-items: center; gap: 4px; white-space: nowrap; }

@@ -18,6 +18,8 @@ Oben rechts auf **Anmelden** klicken. Beim ersten Mal muss das Startpasswort ge�
 
 Fehlt eine Waffe oder ein Fahrzeug im Katalog, bitte den Administrator fragen.
 
+**Basismodell (Administrator):** Viele legendäre Waffen sind Varianten einer normalen Waffe mit anderen Werten. Im Waffen-Formular unter **Basismodell** die normale Waffe wählen; „Werte vom Basismodell übernehmen“ füllt die Werte als Startpunkt. In der Waffenansicht zeigt dann ein senkrechter Strich auf jedem Balken den Wert des Basismodells, darunter steht die Abweichung (z. B. „+0,8 zum Basismodell“), auch die Kacheln der Übersicht zeigen die Striche. Beim Basismodell stehen umgekehrt alle seine Varianten.
+
 ## Die drei Pin-Arten
 
 | Art | Wofür | Symbol |

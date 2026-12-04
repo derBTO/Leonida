@@ -362,6 +362,42 @@ test('„Neu“ im Menü: Art wählen, Fadenkreuz, Editor mit dieser Art', async
   await expect(page.locator('.fab')).toHaveCount(0)
 })
 
+test('Waffe mit Basismodell: Striche auf den Balken, Varianten am Basismodell', async ({ page }) => {
+  await login(page, 'e2e-admin')
+  await page.goto('/waffen')
+  await page.getByRole('button', { name: 'Neue Waffe' }).click()
+  await page.locator('#wf-name').fill('E2E Sportflinte')
+  await page.getByLabel('Schaden', { exact: true }).fill('7,2')
+  await page.getByLabel('Treffgenauigkeit', { exact: true }).fill('4,8')
+  await page.locator('button[type=submit][form=weapon-form]').click()
+  await expect(page.locator('h1')).toContainText('E2E Sportflinte')
+
+  await page.goto('/waffen')
+  await page.getByRole('button', { name: 'Neue Waffe' }).click()
+  await page.locator('#wf-name').fill('E2E Woodhatch')
+  await page.getByPlaceholder('Basismodell suchen …').fill('E2E Sport')
+  await page.locator('.menu li', { hasText: 'E2E Sportflinte' }).click()
+  await expect(page.getByPlaceholder('Basismodell suchen …')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Werte vom Basismodell übernehmen' }).click()
+  await expect(page.getByLabel('Treffgenauigkeit', { exact: true })).toHaveValue('4,8')
+  await page.getByLabel('Schaden', { exact: true }).fill('8')
+  await page.getByLabel('Treffgenauigkeit', { exact: true }).fill('4,4')
+  await page.locator('button[type=submit][form=weapon-form]').click()
+
+  await expect(page.locator('h1')).toContainText('E2E Woodhatch')
+  await expect(page.locator('.props')).toContainText('Basismodell')
+  await expect(page.locator('.stats .base')).toHaveCount(2)
+  await expect(page.locator('.stats')).toContainText('+0,8 zum Basismodell')
+  await expect(page.locator('.stats')).toContainText('−0,4 zum Basismodell')
+  await page.locator('.card').screenshot({ path: test.info().outputPath('variante.png') })
+  await page.locator('.props a', { hasText: 'E2E Sportflinte' }).click()
+  await expect(page.locator('h1')).toContainText('E2E Sportflinte')
+  await expect(page.locator('.variants')).toContainText('E2E Woodhatch')
+  await expect(page.locator('.stats .base')).toHaveCount(0)
+  await page.goto('/waffen')
+  await expect(page.locator('.tile', { hasText: 'E2E Woodhatch' }).locator('.mini u')).toHaveCount(2)
+})
+
 test.describe('Handy (iPhone-Größe)', () => {
   test.use({ viewport: { width: 402, height: 874 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 })
 

@@ -6,6 +6,7 @@ use App\Models\Concerns\HasPinLocations;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Weapon extends Model
 {
@@ -68,12 +69,24 @@ class Weapon extends Model
         return $this->belongsTo(User::class, 'updated_by');
     }
 
+    /** Basismodell, von dem diese Waffe eine Variante ist (z. B. legendäre Ausführung) */
+    public function base(): BelongsTo
+    {
+        return $this->belongsTo(Weapon::class, 'base_weapon_id');
+    }
+
+    /** Varianten, die diese Waffe als Basismodell haben */
+    public function variants(): HasMany
+    {
+        return $this->hasMany(Weapon::class, 'base_weapon_id')->orderBy('name');
+    }
+
     public function pins(): BelongsToMany
     {
         return $this->belongsToMany(Pin::class, 'pin_weapons')->withPivot('sort_order');
     }
 
-    public const WITH = ['image', 'weaponType', 'fireMode', 'brand', 'caliber'];
+    public const WITH = ['image', 'weaponType', 'fireMode', 'brand', 'caliber', 'base'];
 
     public function toSummary(): array
     {
@@ -85,6 +98,7 @@ class Weapon extends Model
             'image' => $this->image?->toApi(),
             'weapon_type' => $this->weaponType?->toApi(),
             'stats' => $this->only(self::STATS),
+            'base_stats' => $this->base?->only(self::STATS),
         ];
     }
 
@@ -102,6 +116,9 @@ class Weapon extends Model
             'caliber' => $this->caliber?->toApi(),
             'magazine_size' => $this->magazine_size,
             'stats' => $this->only(self::STATS),
+            // Basismodell mit seinen Werten (Striche auf den Balken) und Varianten dieser Waffe
+            'base' => $this->base ? ['id' => $this->base->id, 'name' => $this->base->name, 'stats' => $this->base->only(self::STATS)] : null,
+            'variants' => $this->variants->map(fn (Weapon $v) => ['id' => $v->id, 'name' => $v->name, 'is_legendary' => $v->is_legendary])->all(),
             'notes' => $this->notes,
             'source' => $this->source_name ? ['name' => $this->source_name, 'url' => $this->source_url] : null,
             'created_at' => $this->created_at?->toIso8601String(),

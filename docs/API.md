@@ -31,8 +31,8 @@ cd backend && php artisan scramble:export --path=../docs/openapi.json
 | POST | `/api/pins/{id}/images` | Bild hochladen (`multipart/form-data`: `file`, `caption`) | angemeldet; ändern nur Ersteller oder Admin |
 | PUT | `/api/pins/{id}/images/order` | Reihenfolge (`ids`) | angemeldet; ändern nur Ersteller oder Admin |
 | PATCH / DELETE | `/api/pin-images/{id}` | Beschreibung ändern / Bild löschen | angemeldet; ändern nur Ersteller oder Admin |
-| GET | `/api/weapons` · `/api/vehicles` | Übersicht mit Anzahl Fundorte (Fahrzeuge zusätzlich `seats` und `storage_slots`) und `editor_ids` (angelegt/bearbeitet von), Filter `q`, Lookup-IDs, `author` (angelegt oder bearbeitet) | öffentlich |
-| GET | `/api/weapons/{id}` · `/api/vehicles/{id}` | Detail inkl. Fundorte | öffentlich |
+| GET | `/api/weapons` · `/api/vehicles` | Übersicht mit Anzahl Fundorte (Waffen zusätzlich `base_stats` des Basismodells, Fahrzeuge `seats` und `storage_slots`) und `editor_ids` (angelegt/bearbeitet von), Filter `q`, Lookup-IDs, `author` (angelegt oder bearbeitet) | öffentlich |
+| GET | `/api/weapons/{id}` · `/api/vehicles/{id}` | Detail inkl. Fundorte; Waffen mit `base` (id, name, stats) und `variants` | öffentlich |
 | POST / PUT / DELETE | `/api/weapons…` · `/api/vehicles…` | anlegen / ändern / löschen (`?force=1`, wenn Fundorte zugeordnet sind) | Admin |
 | POST / DELETE | `/api/weapons/{id}/image` · `/api/vehicles/{id}/image` | Hauptbild setzen / entfernen | Admin |
 | GET | `/api/lookups/{kategorie}` | Werte einer Auswahlliste (`?usage=1` mit Verwendungszahl) | öffentlich |

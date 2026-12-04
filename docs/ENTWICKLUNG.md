@@ -57,6 +57,7 @@ Die Backend-Tests brauchen eine PostgreSQL-Datenbank `leonida_test` (Zugang in `
 - Puzzle mit Verzweigung: gemeinsamer Schritt, zwei Stränge, Nummern A2/B2/B3, Fortschritt entlang eines Wegs
 - Ort mit Beute (Juwelier), Fahrzeug mit Sitz-/Lagerplätzen
 - „+ Neu“ im Menü startet das Fadenkreuz mit der gewählten Art
+- Waffe mit Basismodell: Striche und Abweichung auf den Balken, Varianten am Basismodell
 - Handy (402 × 874): nichts ragt seitlich heraus, Steuerung/Logo/Quellenzeile/Suchfeld überlappen nicht, Menü ☰ und Liste auf-/zuklappen
 - Administrator: Ersteller-Filter, Benutzer über das Menü anlegen, fremde Pins bearbeiten
 

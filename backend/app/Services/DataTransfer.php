@@ -44,7 +44,11 @@ class DataTransfer
                 foreach ($class::STATS as $stat) {
                     $row[$stat] = $item->$stat;
                 }
-                foreach (array_diff(array_keys($item->getAttributes()), array_keys($row), ['id', 'created_by', 'updated_by', 'created_at', 'updated_at']) as $key) {
+                // Basismodell über die UUID, IDs unterscheiden sich zwischen Installationen
+                if ($class === Weapon::class) {
+                    $row['base_weapon_uuid'] = $item->base_weapon_id ? $class::query()->whereKey($item->base_weapon_id)->value('uuid') : null;
+                }
+                foreach (array_diff(array_keys($item->getAttributes()), array_keys($row), ['id', 'base_weapon_id', 'created_by', 'updated_by', 'created_at', 'updated_at']) as $key) {
                     if (! str_ends_with($key, '_cat')) {
                         $value = $item->$key;
                         $row[$key] = $value instanceof \BackedEnum ? $value->value : $value;
@@ -238,7 +242,7 @@ class DataTransfer
                         $attrs[$column] = $lookup($row[$column] ?? null);
                     }
                     foreach ($row as $field => $value) {
-                        if (! array_key_exists($field, $attrs) && ! in_array($field, ['uuid', 'created_at', 'updated_at', 'created_by', 'updated_by'], true)) {
+                        if (! array_key_exists($field, $attrs) && ! in_array($field, ['uuid', 'created_at', 'updated_at', 'created_by', 'updated_by', 'base_weapon_uuid', 'base_weapon_id'], true)) {
                             $attrs[$field] = $value;
                         }
                     }
@@ -253,6 +257,13 @@ class DataTransfer
                     $catalogIds[$key][$row['uuid']] = $item->id;
                 }
                 $report[$key] = $count;
+            }
+            // Basismodelle erst setzen, wenn alle Waffen angelegt sind
+            foreach ($data['weapons'] ?? [] as $row) {
+                if (array_key_exists('base_weapon_uuid', $row)) {
+                    $base = $row['base_weapon_uuid'] ? ($catalogIds['weapons'][$row['base_weapon_uuid']] ?? Weapon::query()->where('uuid', $row['base_weapon_uuid'])->value('id')) : null;
+                    Weapon::query()->whereKey($catalogIds['weapons'][$row['uuid']])->update(['base_weapon_id' => $base]);
+                }
             }
 
             // Pins
