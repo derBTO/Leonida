@@ -55,7 +55,7 @@ const items = computed<(WeaponSummary | VehicleSummary)[]>(() => {
 })
 const sub = (i: WeaponSummary | VehicleSummary) =>
   'weapon_type' in i ? i.weapon_type?.name ?? 'Typ unbekannt' : [(i as VehicleSummary).manufacturer?.name, (i as VehicleSummary).vehicle_class?.name].filter(Boolean).join(' · ') || 'Hersteller unbekannt'
-/** Kurzwerte der Kachel als Balken; On-/Offroad-Handling steht als Zahl in der Fußzeile */
+/** Kurzwerte der Kachel als Balken; On-/Offroad-Rating steht als Zahl in der Fußzeile */
 const mainStats = (i: WeaponSummary | VehicleSummary): { label: string; title?: string; v: number | null }[] =>
   'weapon_type' in i
     ? [{ label: 'Schaden', v: i.stats.damage }, { label: 'Genauigkeit', v: i.stats.accuracy }, { label: 'Reichweite', v: i.stats.range }]
@@ -100,8 +100,8 @@ function created(item: Weapon | Vehicle) {
             <template v-if="!('weapon_type' in i)">
               <span title="Sitzplätze"><User :size="13" /> {{ (i as VehicleSummary).seats ?? '–' }}</span>
               <span title="Lagerplätze"><Backpack :size="13" /> {{ (i as VehicleSummary).storage_slots ?? '–' }}</span>
-              <span title="On Road Handling"><RoadIcon :size="13" /> {{ formatStat((i as VehicleSummary).stats.handling_on_road) }}</span>
-              <span title="Off Road Handling"><Mountain :size="13" /> {{ formatStat((i as VehicleSummary).stats.handling_off_road) }}</span>
+              <span title="On Road Rating"><RoadIcon :size="13" /> {{ (i as VehicleSummary).rating_on_road ?? '–' }}</span>
+              <span title="Off Road Rating"><Mountain :size="13" /> {{ (i as VehicleSummary).rating_off_road ?? '–' }}</span>
             </template>
             <span><MapPin :size="13" /> {{ i.location_count ?? 0 }} Fundorte</span>
           </div>

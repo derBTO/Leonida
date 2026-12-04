@@ -1,5 +1,9 @@
 # Änderungsprotokoll
 
+## v1.8.2 – Rating statt Handling in der Kachel (04.12.2026)
+
+- Die Zahlen mit Straßen- und Berg-Symbol in der Fahrzeug-Kachel sind jetzt das On- und Off-Road-**Rating** (0–1000) statt des Handlings.
+
 ## v1.8.1 – Handling als Zahl (04.12.2026)
 
 - Fahrzeug-Kacheln zeigen On- und Off-Road-Handling als Zahl mit Straßen- bzw. Berg-Symbol in der Fußzeile zwischen Sitz-/Lagerplätzen und Fundorten statt als Balken. Ist die Kachel schmal, rutschen die Fundorte in eine zweite Zeile.
