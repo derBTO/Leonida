@@ -17,8 +17,8 @@ use RuntimeException;
 use ZipArchive;
 
 /**
- * Export und Import aller eigenen Daten (Pins, Spuren, Waffen, Fahrzeuge, Auswahllisten, Bilder) als ZIP.
- * Der persönliche Fortschritt in Spuren gehört zu den Benutzerkonten und wird nicht exportiert.
+ * Export und Import aller eigenen Daten (Pins, Puzzle, Waffen, Fahrzeuge, Auswahllisten, Bilder) als ZIP.
+ * Der persönliche Fortschritt in Puzzlen gehört zu den Benutzerkonten und wird nicht exportiert.
  * Benutzerkonten und Passwörter werden nicht exportiert; Autoren stehen als Benutzername drin.
  * Abgleich beim Import über UUIDs, Auswahllisten über den normalisierten Namen.
  */
@@ -304,7 +304,7 @@ class DataTransfer
             }
             $report['pins'] = $count;
 
-            // Spuren (Schritte werden ersetzt; Fortschritt der ersetzten Schritte entfällt)
+            // Puzzle (Schritte werden ersetzt; Fortschritt der ersetzten Schritte entfällt)
             $count = ['created' => 0, 'updated' => 0];
             foreach ($data['trails'] ?? [] as $row) {
                 $trail = Trail::query()->where('uuid', $row['uuid'])->first();

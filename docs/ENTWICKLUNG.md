@@ -55,6 +55,9 @@ Die Backend-Tests brauchen eine PostgreSQL-Datenbank `leonida_test` (Zugang in `
 - Puzzle mit Belohnung anlegen, Hinweis direkt aus dem Editor auf der Karte setzen, Fortschritt pro Person
 - Hinweis mit Ort, Waffe und Text-/Bild-Schritten; der Ort erscheint als Fundort der Waffe
 - Puzzle mit Verzweigung: gemeinsamer Schritt, zwei Stränge, Nummern A2/B2/B3, Fortschritt entlang eines Wegs
+- Ort mit Beute (Juwelier), Fahrzeug mit Sitz-/Lagerplätzen
+- „+ Neu“ im Menü startet das Fadenkreuz mit der gewählten Art
+- Handy (402 × 874): nichts ragt seitlich heraus, Steuerung/Logo/Quellenzeile/Suchfeld überlappen nicht, Menü ☰ und Liste auf-/zuklappen
 - Administrator: Ersteller-Filter, Benutzer über das Menü anlegen, fremde Pins bearbeiten
 
 Einmalig den Browser holen: `npx playwright install chromium` (oder vorhandenes Chrome: `E2E_CHROME=/Pfad/zu/chrome npm run e2e`). Benötigt lokales PHP und PostgreSQL wie unter „Ohne Docker“; die Datenbank-Zugangsdaten kommen aus `backend/.env`. Testbenutzer: `e2e-admin`, `e2e-alice`, `e2e-bob`, Passwort `e2e-passwort-123` (nur in der Testdatenbank).

@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\DB;
 
-/** Spur: geordnete Schritte von A nach D, jeder Schritt optional an einem Pin. */
+/** Puzzle (intern „Trail“, früher „Spur“): geordnete Schritte von A nach D, jeder Schritt optional an einem Pin. */
 class Trail extends Model
 {
     protected $guarded = ['id'];

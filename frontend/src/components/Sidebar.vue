@@ -38,6 +38,29 @@ const subKind = (p: PinIndexItem) =>
   p.k === 'hint' ? (p.c.length ? `Hinweis · ${p.c.length} Code${p.c.length > 1 ? 's' : ''}` : 'Hinweis') : p.k === 'poi' ? [POI[p.p ?? 'poi'].label, ...sortLoot(p.l).map((t) => LOOT[t].label)].join(' · ') : sortLoot(p.l).map((t) => LOOT[t].label).join(' · ') || 'Ohne Loottyp'
 const sub = (p: PinIndexItem) => (p.e ? `Easteregg · ${subKind(p)}` : subKind(p))
 
+/** Handy: Tippen ins Suchfeld klappt die Liste auf; am Griff nach oben/unten wischen klappt auf/zu */
+const phone = () => window.innerWidth <= 760
+function openOnPhone() {
+  if (phone() && !ui.sidebarOpen) ui.toggleSidebar(true)
+}
+let gripY: number | null = null
+let gripSwiped = false
+function gripDown(e: PointerEvent) {
+  gripY = e.clientY
+  gripSwiped = false
+}
+function gripUp(e: PointerEvent) {
+  if (gripY === null) return
+  const dy = e.clientY - gripY
+  gripY = null
+  if (Math.abs(dy) > 24) {
+    gripSwiped = true
+    ui.toggleSidebar(dy < 0)
+    // der folgende click soll nicht noch einmal umschalten
+    window.setTimeout(() => (gripSwiped = false), 350)
+  }
+}
+
 // Virtuelle Liste: nur sichtbare Zeilen rendern, damit auch tausende Pins flüssig bleiben.
 const ROW = 52
 const scroller = ref<HTMLElement | null>(null)
@@ -58,10 +81,13 @@ const filtersActive = computed(() => f.q !== '' || f.loot.length > 0 || f.poi.le
 
 <template>
   <aside class="sidebar panel" :class="{ closed: !ui.sidebarOpen }" aria-label="Pins">
+    <!-- Handy: Griff zum Auf- und Zuklappen der Liste (Tippen oder Ziehen) -->
+    <button type="button" class="grip" :aria-label="ui.sidebarOpen ? 'Liste einklappen' : 'Liste ausklappen'" :aria-expanded="ui.sidebarOpen"
+      @click="!gripSwiped && ui.toggleSidebar()" @pointerdown="gripDown" @pointerup="gripUp"><span /></button>
     <div class="top">
       <div class="search">
         <Search :size="16" class="icon" />
-        <input class="input" type="search" placeholder="Suche: Titel, Waffe, Fahrzeug, Code …" v-model="f.q" aria-label="Pins durchsuchen" />
+        <input class="input" type="search" placeholder="Suche: Titel, Waffe, Fahrzeug, Code …" v-model="f.q" aria-label="Pins durchsuchen" @focus="openOnPhone" />
         <button v-if="f.q" type="button" class="btn ghost sm icon clear" aria-label="Suche leeren" @click="f.q = ''"><X :size="14" /></button>
       </div>
       <div class="modes" role="radiogroup" aria-label="Art der Pins">
@@ -194,12 +220,21 @@ const filtersActive = computed(() => f.q !== '' || f.loot.length > 0 || f.poi.le
 .sub { font-size: 12px; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .collapse { position: absolute; top: 12px; right: -44px; width: 34px; height: 34px; border: 0; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--text); }
 .flip { transform: rotate(180deg); }
+.grip { display: none; }
 @media (max-width: 760px) {
-  .sidebar { top: auto; left: 0; right: 0; bottom: 0; width: auto; height: 62vh; border-radius: 16px 16px 0 0; }
-  .sidebar.closed { transform: translateY(calc(100% - 64px)); }
-  .collapse { top: -44px; right: 12px; }
-  .collapse svg { transform: rotate(90deg); }
-  .collapse .flip { transform: rotate(-90deg); }
+  /* Bottom Sheet: eingeklappt bleiben Griff und Suchfeld sichtbar, über der Home-Leiste */
+  .sidebar {
+    top: auto; left: 0; right: 0; bottom: 0; width: auto; height: min(64dvh, 600px);
+    border-radius: 16px 16px 0 0; padding-bottom: var(--safe-b); padding-left: var(--safe-l); padding-right: var(--safe-r);
+  }
+  .sidebar.closed { transform: translateY(calc(100% - var(--sheet-peek) - var(--safe-b))); }
+  .collapse { display: none; }
+  .grip { display: flex; align-items: center; justify-content: center; flex: none; height: 22px; border: 0; background: none; cursor: grab; touch-action: none; padding: 0; }
+  .grip span { width: 42px; height: 5px; border-radius: 3px; background: var(--line-strong); }
+  .top { padding-top: 2px; }
+  .search .input { height: 42px; font-size: 16px; }
+  .search .icon { top: 13px; }
+  .search .clear { top: 6px; }
 }
 /* eigene Icons (Bild statt Symbol): Rahmen ist im Bild, kein Farbquadrat */
 .sq:has(img) { background: none; border-radius: 0; }

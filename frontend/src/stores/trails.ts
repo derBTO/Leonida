@@ -7,11 +7,11 @@ import { pathSteps } from '../lib/trailSteps'
 import { useSession } from './session'
 import { useUi } from './ui'
 
-/** Schritt im Spur-Editor (auch Entwurf beim Pin-Setzen) */
+/** Schritt im Puzzle-Editor (auch Entwurf beim Pin-Setzen) */
 export interface TrailDraftStep { key: number; id: number | null; title: string; description: string; pin_id: number | null; parallel: boolean; branch: number | null }
 
 /**
- * Entwurf einer Spur, während für einen Schritt ein neuer Pin auf der Karte gesetzt wird.
+ * Entwurf eines Puzzles, während für einen Schritt ein neuer Pin auf der Karte gesetzt wird.
  * resume = false: Karte zeigt das Fadenkreuz; true: zurück im Editor, dort wieder öffnen.
  */
 export interface TrailDraft {
@@ -28,7 +28,7 @@ export interface TrailDraft {
 }
 
 /**
- * Aktive Spur auf der Karte: nummerierte Schritte, Verbindungslinie und Schritt-Navigation.
+ * Aktives Puzzle auf der Karte: nummerierte Schritte, Verbindungslinie und Schritt-Navigation.
  * Die Auswahl bleibt im Browser gespeichert; der Fortschritt liegt auf dem Server (pro Person).
  */
 export const useTrails = defineStore('trails', () => {
@@ -44,11 +44,11 @@ export const useTrails = defineStore('trails', () => {
   const revealed = ref(new Set<number>())
   /** Version zum Neuladen anderer Ansichten nach Änderungen */
   const version = ref(0)
-  /** Wunsch an die Karte, den Ausschnitt auf die Spur zu setzen (Zähler) */
+  /** Wunsch an die Karte, den Ausschnitt auf das Puzzle zu setzen (Zähler) */
   const fitRequest = ref(0)
   /** Wunsch an die Karte, zum aktuellen Schritt zu fliegen (Zähler) */
   const focusRequest = ref(0)
-  /** Spur-Entwurf beim Setzen eines neuen Pins für einen Schritt */
+  /** Puzzle-Entwurf beim Setzen eines neuen Pins für einen Schritt */
   const draft = ref<TrailDraft | null>(null)
   const draftStep = computed(() => draft.value?.steps.find((s) => s.key === draft.value!.stepKey) ?? null)
 

@@ -48,7 +48,7 @@ class Check extends Command
             $this->add($admins ? 'ok' : 'fail', 'Administrator', $admins ? "$admins aktiv" : 'kein aktiver Administrator');
             $map = MapVersion::active();
             $this->add($map ? 'ok' : 'warn', 'Kartenversion', $map ? $map->version : 'keine aktiv (scripts/map-upload.sh)');
-            $this->add('ok', 'Datenbestand', sprintf('%d Pins, %d Spuren, %d Waffen, %d Fahrzeuge, %d Benutzer',
+            $this->add('ok', 'Datenbestand', sprintf('%d Pins, %d Puzzle, %d Waffen, %d Fahrzeuge, %d Benutzer',
                 DB::table('pins')->count(), DB::table('trails')->count(), DB::table('weapons')->count(), DB::table('vehicles')->count(), DB::table('users')->count()));
         } catch (\Throwable $e) {
             $this->add('fail', 'Datenbank', 'keine Verbindung: '.$e->getMessage());

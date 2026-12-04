@@ -2,7 +2,7 @@
 
 namespace App\Enums;
 
-/** Art eines Pins: Fundort mit Loot, Ort (POI) oder Hinweis (Zwischenstation einer Spur) */
+/** Art eines Pins: Fundort mit Loot, Ort (POI) oder Hinweis (Zwischenstation eines Puzzles) */
 enum PinKind: string
 {
     use EnumHelpers;

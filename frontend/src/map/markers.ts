@@ -54,7 +54,7 @@ export function markerIcon(p: PinIndexItem, selected = false): L.DivIcon {
   return p.k === 'poi' ? poiIcon(p, selected) : pinIcon(p, selected)
 }
 
-/** Schrittnummer einer aktiven Spur über dem Pin; erledigt = grün mit Haken, verdeckt = „?“. */
+/** Schrittnummer eines aktiven Puzzles über dem Pin; erledigt = grün mit Haken, verdeckt = „?“. */
 export function stepBadgeIcon(label: string, state: 'open' | 'done' | 'current' | 'hidden'): L.DivIcon {
   const text = state === 'done' ? '✓' : state === 'hidden' ? '?' : label
   return L.divIcon({

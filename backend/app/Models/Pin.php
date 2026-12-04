@@ -130,7 +130,7 @@ class Pin extends Model
         ];
     }
 
-    /** Spuren, in denen dieser Pin als Schritt vorkommt (für „Schritt 2 von 4“). */
+    /** Puzzle, in denen dieser Pin als Schritt vorkommt (für „Schritt 2 von 4“). */
     public function trailSteps(): array
     {
         return DB::table('trail_steps')->join('trails', 'trails.id', '=', 'trail_steps.trail_id')

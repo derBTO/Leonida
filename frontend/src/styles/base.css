@@ -34,11 +34,22 @@
   --font-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
   --header-h: 52px;
   --sidebar-w: 340px;
+  /* Ränder für Notch, Home-Leiste und schwebende Browserleisten (viewport-fit=cover) */
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+  /* Handy: sichtbarer Teil der eingeklappten Seitenleiste (Griff + Suchfeld) */
+  --sheet-peek: 78px;
   color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
+/* WebKit (iOS) vergrößert Text sonst eigenmächtig („Text Autosizing“) */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 html, body, #app { height: 100%; margin: 0; }
+/* nichts darf die Seite seitlich verschiebbar machen */
+html, body { overflow-x: hidden; }
 body {
   background: var(--bg);
   color: var(--text);
@@ -140,3 +151,8 @@ textarea.input { height: auto; min-height: 84px; padding: 9px 11px; resize: vert
 
 /* Name legendärer / einzigartiger Waffen in der Farbe des Sterns */
 .legendary-name { color: var(--legendary) !important; }
+
+/* iOS zoomt beim Antippen in Felder mit Schrift unter 16 px hinein */
+@media (max-width: 760px) {
+  input, select, textarea { font-size: 16px; }
+}

@@ -12,7 +12,7 @@ import { useSession } from '../stores/session'
 import { useTrails } from '../stores/trails'
 import { useUi } from '../stores/ui'
 
-/** Übersicht aller Spuren mit eigenem Fortschritt. */
+/** Übersicht aller Puzzle mit eigenem Fortschritt. */
 const session = useSession()
 const trails = useTrails()
 const ui = useUi()

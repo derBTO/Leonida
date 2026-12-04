@@ -29,7 +29,7 @@ Fehlt eine Waffe oder ein Fahrzeug im Katalog, bitte den Administrator fragen.
 ## Pin anlegen
 
 - **Am Computer:** mit der rechten Maustaste auf die Karte klicken und „Neuer Loot-Pin hier“, „Neuer Ort (POI) hier“ oder „Neuer Hinweis hier“ wählen.
-- **Am Handy:** auf das runde **+** tippen, die Karte unter das Fadenkreuz schieben, „Hier setzen“.
+- **Über das Menü (auch am Handy):** oben auf **+ Neu** (am Handy im Menü ☰ unter „Neu auf der Karte setzen“) und Loot-Pin, Ort oder Hinweis wählen. Die Karte unter das Fadenkreuz schieben, „Hier setzen“.
 
 Beim Anlegen lässt sich die Art oben noch umschalten. Später nicht mehr bei Hinweisen und bei Orten, auf die Hinweise verweisen. Mit **Easteregg** markierte Pins erscheinen auf der Karte immer mit dem grünen Ei, egal ob Auto, Ort oder Hinweis. Pflicht ist nur der Titel. Unbekannte Werte einfach leer lassen; „unbekannt“ ist etwas anderes als 0.
 
@@ -79,10 +79,12 @@ Der Fortschritt zählt entlang eines Wegs: gemeinsame Schritte plus der Strang, 
 - **Ersteller:** nur eigene Einträge („Meine“) oder die einer bestimmten Person zeigen. Bei Waffen und Fahrzeugen zählen auch Einträge, die die Person bearbeitet hat.
 - **Nur im Kartenausschnitt:** Liste auf den sichtbaren Bereich beschränken.
 
-Die Schaltfläche zwischen **+** und **−** zeigt die ganze Karte zentriert.
+Die Schaltfläche zwischen **+** und **−** zeigt die ganze Karte zentriert. Am Handy gibt es keine Zoom-Knöpfe (mit zwei Fingern zoomen); Ebenen und „Ganze Karte“ sitzen dort oben rechts unter dem Menü.
+
+**Am Handy** ist die Liste eine Leiste am unteren Rand: Eingeklappt sieht man nur das Suchfeld. Tippen ins Suchfeld oder auf den Griff klappt sie auf, am Griff nach unten wischen klappt sie wieder zu. Karte, Waffen, Fahrzeuge und Puzzle erreichst du über das Menü ☰ oben links.
 
 **Kartenebenen** (Symbol über den Zoom-Knöpfen): Ortsnamen ein/aus und, falls die Karte sie hat, **Schärfere Zoomstufen 7–8**. Diese Stufen sind per KI aus den Originalkacheln hochgerechnet und daher experimentell; ausgeschaltet zeigt die Karte bei starkem Zoom wie früher die vergrößerten Originalbilder. Beide Einstellungen werden im Browser gemerkt.
 
-**Ortsnamen:** Wie bei Kartendiensten stehen weit herausgezoomt die Regionen (Counties), großen Städte und Meere auf der Karte. Beim Hineinzoomen kommen Orte, Buchten, dann Stadtteile, Inseln, kleine Gewässer und Wahrzeichen dazu, die Regionen verschwinden. Überlappen sich Namen, bleibt der wichtigere stehen. Ein- und ausschalten lassen sie sich über das **Ebenen-Symbol** unten rechts über den Zoom-Knöpfen.
+**Ortsnamen:** Wie bei Kartendiensten stehen weit herausgezoomt die Regionen (Counties), großen Städte und Meere auf der Karte. Beim Hineinzoomen kommen Orte, Buchten, dann Stadtteile, Inseln, kleine Gewässer und Wahrzeichen dazu, die Regionen verschwinden. Überlappen sich Namen, bleibt der wichtigere stehen. Ein- und ausschalten lassen sie sich über das **Ebenen-Symbol** unten rechts über den Zoom-Knöpfen (am Handy oben rechts).
 
 Ein Klick auf einen Pin öffnet seine Details in einem Fenster über der Karte; Esc oder das × schließt es. Am Computer lässt sich das Fenster an der Titelleiste verschieben, ein Doppelklick auf die Titelleiste setzt es zurück in die Mitte. Jeder Pin hat eine eigene Adresse; „Link kopieren“ im Pin teilt genau diesen Ort.

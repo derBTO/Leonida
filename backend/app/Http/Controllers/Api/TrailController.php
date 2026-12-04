@@ -108,7 +108,7 @@ class TrailController extends Controller
         return response()->json(['item' => $trail->toApi(Auth::id())]);
     }
 
-    /** Eigenen Fortschritt der Spur löschen. */
+    /** Eigenen Fortschritt im Puzzle löschen. */
     public function resetProgress(int $id): JsonResponse
     {
         $trail = Trail::query()->findOrFail($id);

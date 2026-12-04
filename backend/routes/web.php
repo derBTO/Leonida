@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\Route;
 | Die API liegt im "web"-Middleware-Stack: gleiche Domain, Session-Cookie und CSRF-Schutz
 | (Header X-XSRF-TOKEN aus dem Cookie XSRF-TOKEN). Lesen ist öffentlich, Schreiben braucht
 | Anmeldung, ein aktives Konto und ein geändertes Initialpasswort. Bearbeiter dürfen Pins und
-| Spuren anlegen, aber nur eigene ändern/löschen (Controller::ensureOwner); Katalog nur Admin.
+| Puzzle anlegen, aber nur eigene ändern/löschen (Controller::ensureOwner); Katalog nur Admin.
 */
 Route::prefix('api')->group(function () {
     Route::get('meta', [MetaController::class, 'meta']);

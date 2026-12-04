@@ -42,7 +42,7 @@ async function load() {
 }
 watch(() => [props.pinId, props.reloadKey, trails.version], load, { immediate: true })
 
-/** Spur auf der Karte zeigen, mit diesem Pin als aktuellem Schritt. */
+/** Puzzle auf der Karte zeigen, mit diesem Pin als aktuellem Schritt. */
 async function showTrail(trailId: number, stepId: number) {
   try {
     await trails.activate(trailId, stepId)

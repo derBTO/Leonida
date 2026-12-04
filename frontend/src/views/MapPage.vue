@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Check, Crosshair, Landmark, MapPin, Plus, Search, X } from 'lucide-vue-next'
+import { Check, Crosshair, Landmark, MapPin, Search, X } from 'lucide-vue-next'
 import { computed, onActivated, onBeforeUnmount, onDeactivated, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { api } from '../api/client'
@@ -28,11 +28,13 @@ onActivated(() => (active.value = true))
 onDeactivated(() => (active.value = false))
 const selectedId = computed(() => (active.value && route.name === 'pin' ? Number(route.params.id) : null))
 const menu = ref<{ x: number; y: number; clientX: number; clientY: number } | null>(null)
-const placing = ref(false)
+/** Setzen mit Fadenkreuz (über „Neu“ im Menü); Wert = Art des neuen Pins */
+const placing = ref<PinKind | null>(null)
+const KIND_NOUN: Record<PinKind, string> = { loot: 'Loot-Pin', poi: 'Ort', hint: 'Hinweis' }
 const moving = ref<PinIndexItem | null>(null)
 const moveTarget = ref<{ x: number; y: number } | null>(null)
 const detailKey = ref(0)
-/** Neuer Pin für einen Schritt im Spur-Editor (Fadenkreuz, danach zurück in den Editor) */
+/** Neuer Pin für einen Schritt im Puzzle-Editor (Fadenkreuz, danach zurück in den Editor) */
 const stepPlacing = computed(() => !!trails.draft && !trails.draft.resume)
 function backToTrail() {
   if (!trails.draft) return
@@ -72,7 +74,7 @@ onMounted(() => {
   trails.restore()
 })
 
-/** /?spur=<id>: Spur aktivieren und Ausschnitt anpassen (z. B. von der Spurseite). */
+/** /?spur=<id>: Puzzle aktivieren und Ausschnitt anpassen (z. B. von der Puzzleseite; Parametername bleibt für alte Links). */
 watch(() => route.query.spur, async (id) => {
   if (!id) return
   try {
@@ -120,14 +122,22 @@ function onSaved(pin: Pin) {
   if (selectedId.value !== pin.id) router.push(`/pin/${pin.id}`)
 }
 
-function startPlacing() {
+/** „Neu“ aus dem Menü: Fadenkreuz in der Kartenmitte, „Hier setzen“ öffnet den Editor */
+watch(() => ui.newPin?.n, () => {
+  const req = ui.newPin
+  if (!req) return
   if (!session.canEdit) return openEditor(null)
-  placing.value = true
-}
+  menu.value = null
+  moving.value = null
+  router.push('/')
+  if (window.innerWidth <= 760) ui.toggleSidebar(false)
+  placing.value = req.kind
+})
 function confirmPlacing() {
   const c = mapRef.value!.center()
-  placing.value = false
-  openEditor(null, c.x, c.y)
+  const kind = placing.value ?? 'loot'
+  placing.value = null
+  openEditor(null, c.x, c.y, kind)
 }
 
 function startMove(pin: Pin) {
@@ -154,7 +164,7 @@ async function saveMove() {
 function onKey(e: KeyboardEvent) {
   if (e.key === 'Escape') {
     menu.value = null
-    placing.value = false
+    placing.value = null
   }
 }
 document.addEventListener('keydown', onKey)
@@ -202,8 +212,8 @@ watch(() => ui.sidebarOpen, () => window.setTimeout(() => mapRef.value?.invalida
     <template v-else-if="placing">
       <div class="crosshair" aria-hidden="true"><Crosshair :size="44" /></div>
       <div class="bar panel">
-        <span>Karte unter das Fadenkreuz schieben</span>
-        <button class="btn" type="button" @click="placing = false"><X :size="16" /> Abbrechen</button>
+        <span>Neuer {{ KIND_NOUN[placing] }}: Karte unter das Fadenkreuz schieben</span>
+        <button class="btn" type="button" @click="placing = null"><X :size="16" /> Abbrechen</button>
         <button class="btn primary" type="button" @click="confirmPlacing"><Check :size="16" /> Hier setzen</button>
       </div>
     </template>
@@ -212,7 +222,6 @@ watch(() => ui.sidebarOpen, () => window.setTimeout(() => mapRef.value?.invalida
       <button class="btn" type="button" @click="moving = null">Abbrechen</button>
       <button class="btn primary" type="button" :disabled="!moveTarget" @click="saveMove">Position speichern</button>
     </div>
-    <button v-else-if="session.loggedIn && !stepPlacing" class="fab" type="button" aria-label="Neuen Pin anlegen" title="Neuer Pin (Touch)" @click="startPlacing"><Plus :size="26" /></button>
 
     <TrailBar v-if="trails.active && !placing && !moving && !stepPlacing && !placePlacing" />
     <PinEditor v-if="active && ui.pinEditor" :key="editorSeq" :pin-id="ui.pinEditor.pinId" :x="ui.pinEditor.x" :y="ui.pinEditor.y" :kind="ui.pinEditor.kind" :title="ui.pinEditor.title" :lock-kind="ui.pinEditor.lockKind" :draft="ui.pinEditor.draft" @close="ui.pinEditor = null" @saved="onSaved" />
@@ -226,10 +235,10 @@ watch(() => ui.sidebarOpen, () => window.setTimeout(() => mapRef.value?.invalida
 .ctx button:hover { background: var(--panel-hover); }
 .ctx .small { padding: 4px 10px 6px; font-size: 11.5px; }
 .crosshair { position: absolute; z-index: 950; left: 50%; top: 50%; transform: translate(-50%, -50%); color: var(--orange); pointer-events: none; filter: drop-shadow(0 0 6px rgba(0, 0, 0, 0.8)); }
-.bar { position: absolute; z-index: 960; left: 50%; bottom: 24px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 10px 12px; flex-wrap: wrap; justify-content: center; max-width: calc(100vw - 24px); }
-.fab { position: absolute; z-index: 860; right: 64px; bottom: 28px; width: 54px; height: 54px; border-radius: 50%; border: 0; background: var(--grad); color: #160b12; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 8px 24px rgba(255, 61, 139, 0.45); }
+.bar { position: absolute; z-index: 960; left: 50%; bottom: calc(24px + var(--safe-b)); transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 10px 12px; flex-wrap: wrap; justify-content: center; max-width: calc(100vw - 24px); }
 @media (max-width: 760px) {
-  .fab { right: 12px; bottom: 140px; }
-  .bar { bottom: 80px; }
+  /* über der eingeklappten Seitenleiste und der Quellenzeile */
+  .bar { bottom: calc(var(--sheet-peek) + 30px + var(--safe-b)); width: calc(100vw - 24px); }
+  .bar span { width: 100%; text-align: center; }
 }
 </style>

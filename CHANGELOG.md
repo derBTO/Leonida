@@ -1,5 +1,15 @@
 # Änderungsprotokoll
 
+## v1.9.0 – Handy-Ansicht (04.12.2026)
+
+- **„+ Neu“ im Menü** statt des runden Plus-Buttons: Loot-Pin, Ort oder Hinweis wählen, dann mit dem Fadenkreuz auf der Karte setzen. Funktioniert von jeder Seite aus und am Handy wie am Computer. Das BTO-Logo unten rechts ist dadurch frei sichtbar.
+- **Handy-Menü:** Auf schmalen Bildschirmen klappt die Navigation hinter ☰ zusammen, nichts ragt mehr seitlich aus dem Bild (Safari ließ die Seite vorher seitlich verschieben).
+- **Liste als Leiste unten:** eingeklappt nur Griff und Suchfeld; Tippen ins Suchfeld oder auf den Griff klappt auf, Wischen am Griff klappt auf und zu.
+- **Aufgeräumte Kartenecken am Handy:** Ebenen und „Ganze Karte“ oben rechts, Logo oben links, keine Zoom-Knöpfe (Zwei-Finger-Zoom). Quellenzeile kurz und einzeilig über der Liste, Meldungen oben.
+- **iPhone/Safari:** Abstände zu Notch, Home-Leiste und schwebenden Browserleisten, kein automatisches Vergrößern von Text, kein Hineinzoomen beim Tippen in Eingabefelder, feine Linien zwischen den Kartenkacheln entfernt. Vollbild-Dialoge halten Abstand zu Notch und Home-Leiste.
+- Katalogseiten am Handy: Suche und Filter in voller Breite.
+- Prüfbefehl `leonida:check` sagt „Puzzle“ statt „Spuren“; Code-Kommentare ebenso.
+
 ## v1.8.2 – Rating statt Handling in der Kachel (04.12.2026)
 
 - Die Zahlen mit Straßen- und Berg-Symbol in der Fahrzeug-Kachel sind jetzt das On- und Off-Road-**Rating** (0–1000) statt des Handlings.

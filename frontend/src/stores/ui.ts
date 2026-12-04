@@ -22,6 +22,8 @@ export const useUi = defineStore('ui', () => {
   const passwordOpen = ref(false)
   const pinEditor = ref<PinEditorState | null>(null)
   const hintDraft = ref<HintDraft | null>(null)
+  /** „Neu“ aus dem Menü: Kartenseite startet das Setzen mit Fadenkreuz für diese Art (n zählt hoch) */
+  const newPin = ref<{ kind: 'loot' | 'poi' | 'hint'; n: number } | null>(null)
   let seq = 0
 
   function toast(text: string, kind: Toast['kind'] = 'info', ms = 3500) {
@@ -34,6 +36,10 @@ export const useUi = defineStore('ui', () => {
     toast(e instanceof Error ? e.message : String(e), 'error', 6000)
   }
 
+  function requestNewPin(kind: 'loot' | 'poi' | 'hint') {
+    newPin.value = { kind, n: (newPin.value?.n ?? 0) + 1 }
+  }
+
   function toggleSidebar(open?: boolean) {
     sidebarOpen.value = open ?? !sidebarOpen.value
     persist()
@@ -44,5 +50,5 @@ export const useUi = defineStore('ui', () => {
   }
   watch([placeNames, hdTiles], persist)
 
-  return { sidebarOpen, placeNames, hdTiles, toasts, loginOpen, passwordOpen, pinEditor, hintDraft, toast, error, toggleSidebar }
+  return { sidebarOpen, placeNames, hdTiles, toasts, loginOpen, passwordOpen, pinEditor, hintDraft, newPin, toast, error, toggleSidebar, requestNewPin }
 })

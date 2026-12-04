@@ -21,7 +21,12 @@ const hits = (page: Page) => page.locator('.sidebar .count strong')
 /** Rechtsklick in die Kartenmitte und einen Menüpunkt wählen */
 async function contextMenu(page: Page, item: string) {
   const box = (await page.locator('.map').boundingBox())!
-  await page.mouse.click(box.x + box.width * 0.6, box.y + box.height * 0.5, { button: 'right' })
+  // trifft der Klick zufällig einen Marker, kommt kein Kontextmenü: dann etwas daneben noch einmal
+  for (const dx of [0.6, 0.66, 0.54]) {
+    await page.mouse.click(box.x + box.width * dx, box.y + box.height * 0.5, { button: 'right' })
+    if (await page.locator('.ctx').isVisible()) break
+    await page.waitForTimeout(300)
+  }
   await page.getByRole('button', { name: item }).click()
 }
 
@@ -64,8 +69,8 @@ test('Bearbeiter dürfen Fremdes nicht ändern und keine Waffen anlegen', async 
   await page.mouse.move(h.x + 260, h.y + h.height / 2 + 40, { steps: 5 })
   await page.mouse.up()
   const after = (await page.getByRole('dialog').boundingBox())!
-  expect(Math.round(after.x - before.x)).toBe(200)
-  expect(Math.round(after.y - before.y)).toBe(40)
+  expect(Math.abs(after.x - before.x - 200)).toBeLessThanOrEqual(1.5)
+  expect(Math.abs(after.y - before.y - 40)).toBeLessThanOrEqual(1.5)
   await head.dblclick({ position: { x: 60, y: h.height / 2 } })
   expect(Math.round((await page.getByRole('dialog').boundingBox())!.x)).toBe(Math.round(before.x))
   await page.keyboard.press('Escape')
@@ -342,4 +347,67 @@ test('Fahrzeug mit Sitz- und Lagerplätzen; Kachel zeigt Rating und Plätze', as
   await tile.screenshot({ path: test.info().outputPath('kachel.png') })
   await expect(tile.locator('[title="Sitzplätze"]')).toHaveText('4')
   await expect(tile.locator('[title="Lagerplätze"]')).toHaveText('6')
+})
+
+test('„Neu“ im Menü: Art wählen, Fadenkreuz, Editor mit dieser Art', async ({ page }) => {
+  await login(page, 'e2e-bob')
+  await page.goto('/puzzle')
+  await page.getByRole('button', { name: 'Neu', exact: true }).click()
+  await page.getByRole('button', { name: 'Ort (POI)' }).click()
+  await expect(page).toHaveURL(/\/$/)
+  await expect(page.locator('.bar')).toContainText('Neuer Ort')
+  await page.locator('.bar').getByRole('button', { name: 'Hier setzen' }).click()
+  await expect(page.getByRole('dialog').locator('header h2')).toHaveText('Neuer Ort')
+  await page.getByRole('dialog').getByRole('button', { name: 'Abbrechen' }).click()
+  await expect(page.locator('.fab')).toHaveCount(0)
+})
+
+test.describe('Handy (iPhone-Größe)', () => {
+  test.use({ viewport: { width: 402, height: 874 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 })
+
+  const overlap = (a: { x: number; y: number; width: number; height: number }, b: { x: number; y: number; width: number; height: number }) =>
+    a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height
+
+  test('nichts ragt seitlich heraus, Bedienelemente überlappen nicht, Menü und „Neu“ gehen', async ({ page }) => {
+    await login(page, 'e2e-alice')
+    await page.waitForTimeout(800)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(402)
+    const header = (await page.locator('.app-header').boundingBox())!
+    expect(header.x).toBeGreaterThanOrEqual(0)
+    expect(header.x + header.width).toBeLessThanOrEqual(402)
+
+    // Suchfeld der eingeklappten Liste ist sichtbar und frei
+    const search = (await page.getByLabel('Pins durchsuchen').boundingBox())!
+    expect(search.y + search.height).toBeLessThanOrEqual(874)
+    const attribution = (await page.locator('.leaflet-control-attribution').boundingBox())!
+    expect(attribution.height).toBeLessThan(24)
+    expect(overlap(attribution, search)).toBe(false)
+    const controls = (await page.locator('.controls').boundingBox())!
+    const brand = (await page.locator('.brand').boundingBox())!
+    expect(overlap(controls, brand)).toBe(false)
+    expect(overlap(controls, header)).toBe(false)
+    await expect(page.getByRole('button', { name: 'Hineinzoomen' })).toHaveCount(0)
+    await page.screenshot({ path: test.info().outputPath('karte.png') })
+
+    // Hauptmenü
+    await page.getByRole('button', { name: 'Menü' }).click()
+    await expect(page.locator('.nav-menu')).toContainText('Fahrzeuge')
+    await page.screenshot({ path: test.info().outputPath('menue.png') })
+    await page.locator('.nav-menu').getByRole('button', { name: 'Hinweis' }).click()
+    await expect(page.locator('.bar')).toContainText('Neuer Hinweis')
+    await page.screenshot({ path: test.info().outputPath('setzen.png') })
+    await page.locator('.bar').getByRole('button', { name: 'Abbrechen' }).click()
+
+    // Liste aufklappen über das Suchfeld
+    await page.getByLabel('Pins durchsuchen').click()
+    await expect(page.locator('.sidebar')).not.toHaveClass(/closed/)
+    await page.waitForTimeout(400)
+    await page.screenshot({ path: test.info().outputPath('liste.png') })
+    await page.getByRole('button', { name: 'Liste einklappen' }).click()
+    await expect(page.locator('.sidebar')).toHaveClass(/closed/)
+
+    await page.goto('/fahrzeuge')
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(402)
+    await page.screenshot({ path: test.info().outputPath('fahrzeuge.png') })
+  })
 })

@@ -126,6 +126,11 @@ function created(item: Weapon | Vehicle) {
 .legend-toggle { display: flex; align-items: center; gap: 6px; color: var(--muted); cursor: pointer; padding: 0 4px; }
 .legend-toggle input { accent-color: #facc15; }
 .count { margin: 8px 0 14px; }
+@media (max-width: 640px) {
+  .tools { width: 100%; }
+  .search, .search .input, .sel { width: 100%; }
+  .tools > .btn { width: 100%; justify-content: center; }
+}
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
 .tile { text-decoration: none; overflow: hidden; display: flex; flex-direction: column; transition: transform 0.15s, box-shadow 0.15s; }
 .tile:hover { transform: translateY(-2px); box-shadow: 0 18px 48px rgba(0,0,0,0.55), 0 0 0 1px var(--pink); }

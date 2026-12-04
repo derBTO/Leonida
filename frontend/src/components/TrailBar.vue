@@ -6,7 +6,7 @@ import { branchLetter, stepLabels } from '../lib/trailSteps'
 import { useTrails } from '../stores/trails'
 import { useUi } from '../stores/ui'
 
-/** Leiste der aktiven Spur über der Karte: Schritt vor/zurück, abhaken, Übersicht. */
+/** Leiste des aktiven Puzzles über der Karte: Schritt vor/zurück, abhaken, Übersicht. */
 const trails = useTrails()
 const ui = useUi()
 const trail = computed(() => trails.active!)
@@ -79,5 +79,5 @@ function close() {
 .done { display: flex; align-items: center; gap: 5px; font-size: 12.5px; color: var(--muted); cursor: pointer; white-space: nowrap; }
 .done input { accent-color: #4ade80; }
 .empty-steps { margin: 0; font-size: 13px; }
-@media (max-width: 760px) { .trail-bar { left: 12px; right: 12px; width: auto; transform: none; bottom: 124px; } }
+@media (max-width: 760px) { .trail-bar { left: calc(8px + var(--safe-l)); right: calc(8px + var(--safe-r)); width: auto; transform: none; bottom: calc(var(--sheet-peek) + 30px + var(--safe-b)); } }
 </style>

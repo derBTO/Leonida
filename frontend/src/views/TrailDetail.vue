@@ -15,7 +15,7 @@ import { useSession } from '../stores/session'
 import { useTrails } from '../stores/trails'
 import { useUi } from '../stores/ui'
 
-/** Eine Spur mit allen Schritten, eigenem Fortschritt und Spoiler-Schutz. */
+/** Ein Puzzle mit allen Schritten, eigenem Fortschritt und Spoiler-Schutz. */
 const props = defineProps<{ id: string }>()
 const session = useSession()
 const trails = useTrails()

@@ -1,4 +1,4 @@
-/** Darstellung der Pin-Art „Hinweis“ (Zwischenstation einer Spur). Symbol: Lucide „search“ (ISC). */
+/** Darstellung der Pin-Art „Hinweis“ (Zwischenstation eines Puzzles). Symbol: Lucide „search“ (ISC). */
 export const HINT = {
   label: 'Hinweis',
   color: '#2dd4bf',

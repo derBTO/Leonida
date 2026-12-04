@@ -205,7 +205,7 @@ export interface Pin {
   hints: { id: number; title: string }[]
 }
 
-/** Spur, in der ein Pin als Schritt vorkommt */
+/** Puzzle, in dem ein Pin als Schritt vorkommt */
 export interface PinTrailRef { trail_id: number; trail_name: string; step_id: number; position: number; branch?: number | null; step_count: number }
 
 export interface TrailSummary {

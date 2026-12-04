@@ -41,7 +41,7 @@ let poiCluster: L.MarkerClusterGroup | null = null
 // Loot in eigenen Clustern, Orte und Hinweise gemeinsam
 const groupOf = (p: PinIndexItem) => (p.k === 'loot' ? cluster! : poiCluster!)
 let trailLayer: L.LayerGroup | null = null
-/** Marker-Symbol; Pins der aktiven Spur bleiben beim Abdunkeln hell. */
+/** Marker-Symbol; Pins des aktiven Puzzles bleiben beim Abdunkeln hell. */
 function markerIcon(p: PinIndexItem, selected = false): L.DivIcon {
   const icon = baseIcon(p, selected)
   if (trails.pinIds.has(p.id)) icon.options.className += ' trail-pin'
@@ -71,6 +71,14 @@ const layersOpen = ref(false)
 const layersEl = ref<HTMLElement | null>(null)
 /** hat die aktive Kartenversion KI-hochgerechnete Stufen? */
 const hasHd = ref(false)
+/** schmaler Bildschirm (Handy): kurze Quellenzeile, keine Zoom-Knöpfe (Zwei-Finger-Zoom) */
+const compactQuery = window.matchMedia('(max-width: 760px)')
+const compact = ref(compactQuery.matches)
+function onCompact() {
+  compact.value = compactQuery.matches
+  if (manifest.value) buildTiles()
+}
+compactQuery.addEventListener('change', onCompact)
 watch(() => ui.hdTiles, () => buildTiles())
 function onDocClick(e: MouseEvent) {
   if (layersOpen.value && layersEl.value && !layersEl.value.contains(e.target as Node)) layersOpen.value = false
@@ -119,10 +127,14 @@ function buildTiles() {
     bounds: L.latLngBounds(toLatLng(b.west, b.south), toLatLng(b.east, b.north)),
     noWrap: true,
     keepBuffer: 3,
-    // CC BY verlangt einen Hinweis auf Änderungen: KI-hochgerechnete Zusatzstufen kennzeichnen
-    attribution: '<a href="https://map.gtadb.org" target="_blank" rel="noopener">GTA VI Map Tiles (CC BY 4.0) — map.gtadb.org</a> · gtadb.org and all contributors'
-      + (useHd && set.upscaled ? ` · Stufen ${set.upscaled.levels.join('–')} KI-hochgerechnet` : '')
-      + ' · <a href="/quellen">Quellen</a> · <a href="https://github.com/derBTO/Leonida" target="_blank" rel="noopener">GitHub</a>',
+    // CC BY verlangt einen Hinweis auf Änderungen: KI-hochgerechnete Zusatzstufen kennzeichnen.
+    // Am Handy eine Zeile; der volle Text steht auf der Quellenseite.
+    attribution: compact.value
+      ? '<a href="https://map.gtadb.org" target="_blank" rel="noopener">© gtadb.org (CC BY 4.0)</a>'
+        + (useHd && set.upscaled ? ' · KI-Stufen' : '') + ' · <a href="/quellen">Quellen</a>'
+      : '<a href="https://map.gtadb.org" target="_blank" rel="noopener">GTA VI Map Tiles (CC BY 4.0) — map.gtadb.org</a> · gtadb.org and all contributors'
+        + (useHd && set.upscaled ? ` · Stufen ${set.upscaled.levels.join('–')} KI-hochgerechnet` : '')
+        + ' · <a href="/quellen">Quellen</a> · <a href="https://github.com/derBTO/Leonida" target="_blank" rel="noopener">GitHub</a>',
   })
   tiles.addTo(map.value)
   persist()
@@ -226,11 +238,14 @@ onMounted(async () => {
   persist()
 })
 
-onBeforeUnmount(() => map.value?.remove())
+onBeforeUnmount(() => {
+  compactQuery.removeEventListener('change', onCompact)
+  map.value?.remove()
+})
 
 watch(() => pins.visible, syncMarkers)
 
-/** Aktive Spur zeichnen: Linie von Schritt zu Schritt (parallele Schritte verzweigen) und Nummern. */
+/** Aktives Puzzle zeichnen: Linie von Schritt zu Schritt (parallele Schritte verzweigen) und Nummern. */
 function drawTrail() {
   if (!map.value || !trailLayer) return
   trailLayer.clearLayers()
@@ -272,7 +287,7 @@ function drawTrail() {
   }
 }
 watch(() => [trails.active, trails.stepIndex, trails.spoiler, trails.revealed], drawTrail)
-/** Symbole der Spur-Pins auffrischen, wenn sich die Spur ändert (hell vs. abgedunkelt). */
+/** Symbole der Puzzle-Pins auffrischen, wenn sich das Puzzle ändert (hell vs. abgedunkelt). */
 watch(() => trails.pinIds, (now, before) => {
   for (const id of new Set([...now, ...(before ?? [])])) {
     const mk = markers.get(id)
@@ -280,10 +295,10 @@ watch(() => trails.pinIds, (now, before) => {
   }
 })
 
-/** Ausschnitt auf alle sichtbaren Schritte der aktiven Spur setzen. */
+/** Ausschnitt auf alle sichtbaren Schritte des aktiven Puzzles setzen. */
 let fitted = 0
 watch(() => trails.fitRequest, () => fitTrail())
-/** Schritt-Navigation der Spurleiste: zum Pin des aktuellen Schritts fliegen (ohne Detaildialog). */
+/** Schritt-Navigation der Puzzle-Leiste: zum Pin des aktuellen Schritts fliegen (ohne Detaildialog). */
 watch(() => trails.focusRequest, () => {
   const t = trails.active
   const step = t?.steps[trails.stepIndex]
@@ -375,9 +390,9 @@ defineExpose({ flyTo, center, invalidate, fitTrail })
         </div>
       </div>
       <div class="zoom panel">
-        <button type="button" aria-label="Hineinzoomen" @click="map?.zoomIn()"><Plus :size="18" /></button>
+        <button v-if="!compact" type="button" aria-label="Hineinzoomen" @click="map?.zoomIn()"><Plus :size="18" /></button>
         <button type="button" aria-label="Ganze Karte zeigen" title="Ganze Karte zeigen" @click="fitWhole"><Maximize :size="16" /></button>
-        <button type="button" aria-label="Herauszoomen" @click="map?.zoomOut()"><Minus :size="18" /></button>
+        <button v-if="!compact" type="button" aria-label="Herauszoomen" @click="map?.zoomOut()"><Minus :size="18" /></button>
       </div>
     </div>
   </div>
@@ -402,8 +417,12 @@ defineExpose({ flyTo, center, invalidate, fitTrail })
 .brand img { height: 72px; width: auto; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.6)); }
 .brand:hover { opacity: 1; transform: scale(1.04); }
 @media (max-width: 760px) {
-  .controls { bottom: 96px; }
-  .brand { bottom: 96px; right: 58px; }
-  .brand img { height: 50px; }
+  /* Handy: Ebenen und „Ganze Karte“ rechts oben unter dem Menü, Logo links oben – unten bleibt
+     Platz für Seitenleiste, Quellenzeile und Leisten (Puzzle, Fadenkreuz) */
+  .controls { top: calc(var(--header-h) + 18px + var(--safe-t)); bottom: auto; right: calc(8px + var(--safe-r)); flex-direction: row; align-items: flex-start; }
+  .zoom button { width: 42px; height: 42px; }
+  .layers-menu { right: 0; top: 50px; bottom: auto; width: min(260px, calc(100vw - 24px)); }
+  .brand { top: calc(var(--header-h) + 18px + var(--safe-t)); bottom: auto; left: calc(10px + var(--safe-l)); right: auto; }
+  .brand img { height: 46px; }
 }
 </style>
