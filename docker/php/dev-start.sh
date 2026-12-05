@@ -22,6 +22,7 @@ until pg_isready -h db -U leonida >/dev/null 2>&1; do sleep 1; done
 php artisan leonida:restore-latest --dir=/app/data/server-backup || echo "WARNUNG: Server-Sicherung konnte nicht eingespielt werden, starte mit vorhandenen Daten."
 php artisan migrate --force
 php artisan leonida:bootstrap-admin
-php artisan leonida:link
+# Bilder und Kacheln sind per Volume eingebunden (docker-compose.yml); der Link ist nur ein Rückfall
+php artisan leonida:link || echo "WARNUNG: leonida:link fehlgeschlagen – Bilder/Kacheln kommen über die Docker-Volumes."
 php artisan leonida:map-register
 exec php artisan serve --host=0.0.0.0 --port=8000

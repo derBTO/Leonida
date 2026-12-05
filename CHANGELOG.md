@@ -1,5 +1,9 @@
 # Änderungsprotokoll
 
+## v1.10.3 – Docker-Start bricht nicht mehr an leonida:link ab (05.12.2026)
+
+- In der lokalen Testumgebung ist ein Fehler bei `leonida:link` nur noch eine Warnung; Bilder und Kacheln kommen dort über die Docker-Volumes.
+
 ## v1.10.2 – Docker ohne Symlinks (05.12.2026)
 
 - Die lokale Testumgebung bindet `data/uploads` und `data/map` direkt als Volumes unter `backend/public/media` und `backend/public/map` ein, statt Symlinks anzulegen. Auf dem MacBook lehnte Docker Desktop Symlinks im eingebundenen Ordner ganz ab (auch relative), der App-Container startete nicht. `leonida:link` erkennt eingebundene Verzeichnisse und lässt sie in Ruhe; auf dem Server ändert sich nichts.
