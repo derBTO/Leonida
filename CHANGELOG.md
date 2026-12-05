@@ -1,5 +1,10 @@
 # Änderungsprotokoll
 
+## v1.10.2 – Docker ohne Symlinks (05.12.2026)
+
+- Die lokale Testumgebung bindet `data/uploads` und `data/map` direkt als Volumes unter `backend/public/media` und `backend/public/map` ein, statt Symlinks anzulegen. Auf dem MacBook lehnte Docker Desktop Symlinks im eingebundenen Ordner ganz ab (auch relative), der App-Container startete nicht. `leonida:link` erkennt eingebundene Verzeichnisse und lässt sie in Ruhe; auf dem Server ändert sich nichts.
+- Wer die Testumgebung schon einmal gestartet hat, löscht vorher einmalig die alten Symlinks: `rm backend/public/media backend/public/map`.
+
 ## v1.10.1 – Docker-Start auf weiteren Macs (05.12.2026)
 
 - `leonida:link` verlinkt `public/media` und `public/map` relativ, wenn Docker Desktop das absolute Ziel (`/app/data/…`) ablehnt. Vorher brach der Start der lokalen Testumgebung auf manchen Macs mit „symlink(): No such file or directory“ ab. Auf dem Server bleibt es beim absoluten Link.

@@ -22,6 +22,10 @@ services:
     command: /app/docker/php/dev-start.sh
     volumes:
       - .:/app
+      # Bilder und Kacheln direkt unter public/ einbinden statt per Symlink: Docker Desktop lehnt
+      # Symlinks im eingebundenen Ordner je nach Einstellung ab (MacBook, v1.10.1)
+      - ./data/uploads:/app/backend/public/media
+      - ./data/map:/app/backend/public/map
     ports:
       - "127.0.0.1:8000:8000"
     depends_on:

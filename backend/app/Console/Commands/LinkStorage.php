@@ -26,6 +26,12 @@ class LinkStorage extends Command
 
                 continue;
             }
+            // Docker-Testumgebung: das Datenverzeichnis ist direkt als Volume unter public/ eingebunden
+            if (! is_link($link) && is_dir($link) && $this->isMountPoint($link)) {
+                $this->info("public/$name ist direkt eingebunden (Docker-Volume)");
+
+                continue;
+            }
             if (is_link($link)) {
                 unlink($link);
             } elseif (file_exists($link)) {
@@ -48,6 +54,25 @@ class LinkStorage extends Command
         }
 
         return self::SUCCESS;
+    }
+
+    /** Ist $path ein eigener Einhängepunkt? (Linux: /proc/self/mountinfo, sonst nein) */
+    private function isMountPoint(string $path): bool
+    {
+        $info = @file_get_contents('/proc/self/mountinfo');
+        if ($info === false) {
+            return false;
+        }
+        $path = rtrim(realpath($path) ?: $path, '/');
+        foreach (explode("\n", $info) as $line) {
+            $parts = explode(' ', $line);
+            // Feld 5 ist der Einhängepunkt, Leerzeichen sind als \040 kodiert
+            if (isset($parts[4]) && str_replace('\\040', ' ', $parts[4]) === $path) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /** Relativer Pfad von Verzeichnis $from zu $to (beide absolut), z. B. ../../data/map */
