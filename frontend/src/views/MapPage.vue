@@ -62,11 +62,22 @@ function confirmPlacePlacing() {
 const editorSeq = ref(0)
 watch(() => ui.pinEditor, () => editorSeq.value++)
 
-function confirmStepPlacing() {
-  const c = mapRef.value!.center()
-  openEditor(null, c.x, c.y, 'hint')
+/** roaming: Hinweis ohne festen Ort (Haken im Editor schon gesetzt) */
+function confirmStepPlacing(roaming = false) {
+  const c = mapRef.value?.center() ?? { x: 0, y: 0 }
+  openEditor(null, c.x, c.y, 'hint', roaming)
   // Puzzle-Schritte zeigen immer auf einen Hinweis
   if (ui.pinEditor) Object.assign(ui.pinEditor, { title: trails.draftStep?.title ?? '', lockKind: true })
+}
+
+/** Puzzle-Schritt „Hinweis ohne Ort“: kein Fadenkreuz, gleich den Editor mit gesetztem Haken öffnen */
+watch(() => stepPlacing.value && trails.draft?.roaming, (roaming) => {
+  if (roaming && !ui.pinEditor) confirmStepPlacing(true)
+}, { immediate: true })
+/** Editor geschlossen: beim ortlosen Puzzle-Hinweis zurück ins Puzzle statt zum Fadenkreuz */
+function closeEditor() {
+  ui.pinEditor = null
+  if (stepPlacing.value && trails.draft?.roaming) backToTrail()
 }
 
 onMounted(() => {
@@ -211,7 +222,7 @@ watch(() => ui.sidebarOpen, () => window.setTimeout(() => mapRef.value?.invalida
       <div class="bar panel">
         <span>Ort für Schritt „{{ trails.draftStep?.title }}“ unter das Fadenkreuz schieben</span>
         <button class="btn" type="button" @click="backToTrail"><X :size="16" /> Zurück zum Puzzle</button>
-        <button class="btn primary" type="button" @click="confirmStepPlacing"><Check :size="16" /> Hier setzen</button>
+        <button class="btn primary" type="button" @click="confirmStepPlacing()"><Check :size="16" /> Hier setzen</button>
       </div>
     </template>
     <template v-else-if="placing">
@@ -229,7 +240,7 @@ watch(() => ui.sidebarOpen, () => window.setTimeout(() => mapRef.value?.invalida
     </div>
 
     <TrailBar v-if="trails.active && !placing && !moving && !stepPlacing && !placePlacing" />
-    <PinEditor v-if="active && ui.pinEditor" :key="editorSeq" :pin-id="ui.pinEditor.pinId" :x="ui.pinEditor.x" :y="ui.pinEditor.y" :kind="ui.pinEditor.kind" :title="ui.pinEditor.title" :lock-kind="ui.pinEditor.lockKind" :draft="ui.pinEditor.draft" :roaming="ui.pinEditor.roaming" @close="ui.pinEditor = null" @saved="onSaved" />
+    <PinEditor v-if="active && ui.pinEditor" :key="editorSeq" :pin-id="ui.pinEditor.pinId" :x="ui.pinEditor.x" :y="ui.pinEditor.y" :kind="ui.pinEditor.kind" :title="ui.pinEditor.title" :lock-kind="ui.pinEditor.lockKind" :draft="ui.pinEditor.draft" :roaming="ui.pinEditor.roaming" @close="closeEditor" @saved="onSaved" />
   </div>
 </template>
 

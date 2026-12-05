@@ -25,6 +25,8 @@ export interface TrailDraft {
   stepKey: number
   returnPath: string
   resume: boolean
+  /** neuer Hinweis ohne festen Ort: kein Fadenkreuz, gleich der Editor mit gesetztem Haken */
+  roaming?: boolean
 }
 
 /**

@@ -1,5 +1,9 @@
 # Änderungsprotokoll
 
+## v1.11.1 – „Hinweis ohne Ort“ im Puzzle (05.12.2026)
+
+- Im Puzzle-Editor steht neben „Hinweis auf Karte setzen“ jetzt **„Hinweis ohne Ort“**: Er öffnet gleich den Hinweis-Editor mit gesetztem Haken „Kein fester Ort“, ohne Umweg über das Fadenkreuz. Nach dem Speichern geht es zurück ins Puzzle, Abbrechen ebenso.
+
 ## v1.11.0 – Hinweise ohne festen Ort, Textkorrektur mit Freigabe (05.12.2026)
 
 - **Hinweise ohne festen Ort** für Dinge, die zufällig irgendwo auftauchen (QR-Plakate, NPCs): im Menü **+ Neu → Hinweis ohne festen Ort** oder per Haken im Hinweis-Editor. Kein Marker auf der Karte, dafür Globus-Symbol und „Hinweis · überall“ in der Liste (auch im Kartenausschnitt-Filter); als Puzzle-Schritt nutzbar, die Puzzle-Linie springt zum nächsten Schritt mit Ort. Ein fester Ort lässt sich später nachtragen.

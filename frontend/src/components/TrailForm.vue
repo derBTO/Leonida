@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowDown, ArrowUp, GitFork, MapPinPlus, Plus, Trash2, X } from 'lucide-vue-next'
+import { ArrowDown, ArrowUp, GitFork, Globe, MapPinPlus, Plus, Trash2, X } from 'lucide-vue-next'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { api, ApiError } from '../api/client'
 import type { Trail, VehicleSummary, WeaponSummary } from '../api/types'
@@ -116,7 +116,8 @@ function close() {
 }
 
 /** Für diesen Schritt einen neuen Pin auf der Karte setzen; der Editor öffnet sich danach wieder. */
-function placeOnMap(s: StepRow) {
+/** Neuen Hinweis für den Schritt anlegen: auf der Karte setzen oder ohne festen Ort (roaming) */
+function placeOnMap(s: StepRow, roaming = false) {
   if (!s.title.trim()) return ui.error('Bitte zuerst beschreiben, was in diesem Schritt passiert.')
   trails.draft = {
     trailId: props.trail?.id ?? null,
@@ -129,6 +130,7 @@ function placeOnMap(s: StepRow) {
     stepKey: s.key,
     returnPath: route.path,
     resume: false,
+    roaming,
   }
   router.push('/')
 }
@@ -184,7 +186,7 @@ async function save() {
       </div>
 
       <div class="section-title">Schritte</div>
-      <p class="faint info">Jeder Schritt zeigt auf einen Hinweis. Fehlt er noch, legt „Hinweis auf Karte setzen“ ihn an; danach geht es hier weiter. „Parallel“ = gleiche Nummer wie der Schritt darüber (Reihenfolge egal). Ein Schritt ohne Hinweis ist erlaubt, z. B. „Auf Anruf warten“.</p>
+      <p class="faint info">Jeder Schritt zeigt auf einen Hinweis. Fehlt er noch, legt „Hinweis auf Karte setzen“ ihn an – oder „Hinweis ohne Ort“ für etwas, das überall auftauchen kann; danach geht es hier weiter. „Parallel“ = gleiche Nummer wie der Schritt darüber (Reihenfolge egal). Ein Schritt ohne Hinweis ist erlaubt, z. B. „Auf Anruf warten“.</p>
       <ol class="steps">
         <li v-for="{ s, i } in indexed(null)" :key="s.key" class="step" :class="{ parallel: s.parallel && !isFirst(i) }">
           <div class="num">{{ numbers[i] }}</div>
@@ -193,8 +195,9 @@ async function save() {
             <div v-if="err(`steps.${i}.title`)" class="error-text">{{ err(`steps.${i}.title`) }}</div>
             <textarea class="input small" v-model="s.description" maxlength="5000" placeholder="Beschreibung (optional)" :aria-label="`Schritt ${numbers[i]}: Beschreibung`" />
             <div class="pin-row">
-              <PinPicker :id="`tf-pin-${s.key}`" v-model="s.pin_id" :kinds="['hint']" placeholder="Hinweis suchen … (leer = ohne Hinweis)" class="grow" />
+              <PinPicker :id="`tf-pin-${s.key}`" v-model="s.pin_id" :kinds="['hint']" placeholder="Hinweis suchen … (optional)" class="grow" />
               <button v-if="!s.pin_id" class="btn" type="button" title="Neuen Hinweis auf der Karte setzen und hier eintragen" @click="placeOnMap(s)"><MapPinPlus :size="15" /> Hinweis auf Karte setzen</button>
+              <button v-if="!s.pin_id" class="btn" type="button" title="Hinweis, der überall auftauchen kann (QR-Plakat, NPC …), anlegen und hier eintragen" @click="placeOnMap(s, true)"><Globe :size="15" /> Hinweis ohne Ort</button>
             </div>
             <div v-if="err(`steps.${i}.pin_id`)" class="error-text">{{ err(`steps.${i}.pin_id`) }}</div>
             <div v-if="err(`steps.${i}.branch`)" class="error-text">{{ err(`steps.${i}.branch`) }}</div>
@@ -228,8 +231,9 @@ async function save() {
                 <div v-if="err(`steps.${i}.title`)" class="error-text">{{ err(`steps.${i}.title`) }}</div>
                 <textarea class="input small" v-model="s.description" maxlength="5000" placeholder="Beschreibung (optional)" :aria-label="`Schritt ${numbers[i]}: Beschreibung`" />
                 <div class="pin-row">
-                  <PinPicker :id="`tf-pin-${s.key}`" v-model="s.pin_id" :kinds="['hint']" placeholder="Hinweis suchen … (leer = ohne Hinweis)" class="grow" />
+                  <PinPicker :id="`tf-pin-${s.key}`" v-model="s.pin_id" :kinds="['hint']" placeholder="Hinweis suchen … (optional)" class="grow" />
                   <button v-if="!s.pin_id" class="btn" type="button" title="Neuen Hinweis auf der Karte setzen und hier eintragen" @click="placeOnMap(s)"><MapPinPlus :size="15" /> Hinweis auf Karte setzen</button>
+              <button v-if="!s.pin_id" class="btn" type="button" title="Hinweis, der überall auftauchen kann (QR-Plakat, NPC …), anlegen und hier eintragen" @click="placeOnMap(s, true)"><Globe :size="15" /> Hinweis ohne Ort</button>
                 </div>
                 <div v-if="err(`steps.${i}.pin_id`)" class="error-text">{{ err(`steps.${i}.pin_id`) }}</div>
                 <div v-if="err(`steps.${i}.branch`)" class="error-text">{{ err(`steps.${i}.branch`) }}</div>
@@ -265,7 +269,8 @@ textarea.small { min-height: 40px; }
 .num { min-width: 32px; padding: 0 4px; box-sizing: border-box; height: 32px; border-radius: 16px; display: flex; align-items: center; justify-content: center; background: var(--grad); color: #160b12; font-weight: 800; font-size: 13px; }
 .fields { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .tools { display: flex; flex-direction: column; gap: 2px; }
-.pin-row { display: flex; gap: 6px; align-items: flex-start; }
+.pin-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: flex-start; }
+.pin-row .grow { flex-basis: 220px; }
 .pin-row .grow { flex: 1; min-width: 0; }
 .par { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); cursor: pointer; }
 .par input { accent-color: var(--pink); }
