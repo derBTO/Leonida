@@ -33,10 +33,33 @@ class LinkStorage extends Command
 
                 return self::FAILURE;
             }
-            symlink($target, $link);
+            // Docker Desktop (macOS) lehnt je nach Dateifreigabe absolute Ziele ab, die es auf dem Mac nicht
+            // gibt (/app/...). Dann relativ verlinken – das Ziel liegt im selben eingebundenen Ordner.
+            if (! @symlink($target, $link)) {
+                $relative = $this->relativePath(dirname($link), $target);
+                if (! @symlink($relative, $link)) {
+                    $this->error("public/$name konnte nicht verlinkt werden (Ziel $target): ".(error_get_last()['message'] ?? 'unbekannter Fehler'));
+
+                    return self::FAILURE;
+                }
+                $target = $relative;
+            }
             $this->info("public/$name → $target");
         }
 
         return self::SUCCESS;
+    }
+
+    /** Relativer Pfad von Verzeichnis $from zu $to (beide absolut), z. B. ../../data/map */
+    private function relativePath(string $from, string $to): string
+    {
+        $from = explode('/', trim(realpath($from) ?: $from, '/'));
+        $to = explode('/', trim(realpath($to) ?: $to, '/'));
+        while ($from && $to && $from[0] === $to[0]) {
+            array_shift($from);
+            array_shift($to);
+        }
+
+        return str_repeat('../', count($from)).implode('/', $to);
     }
 }

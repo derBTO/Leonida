@@ -1,5 +1,9 @@
 # Änderungsprotokoll
 
+## v1.10.1 – Docker-Start auf weiteren Macs (05.12.2026)
+
+- `leonida:link` verlinkt `public/media` und `public/map` relativ, wenn Docker Desktop das absolute Ziel (`/app/data/…`) ablehnt. Vorher brach der Start der lokalen Testumgebung auf manchen Macs mit „symlink(): No such file or directory“ ab. Auf dem Server bleibt es beim absoluten Link.
+
 ## v1.10.0 – Basismodell für Waffen (04.12.2026)
 
 - Waffen können ein **Basismodell** aus dem Katalog bekommen, z. B. legendäre Varianten wie Longshot „Woodhatch“ → Sportflinte. Wie im Spiel zeigt ein senkrechter Strich auf jedem Balken den Wert des Basismodells, darunter die Abweichung. Die Waffenkachel in der Übersicht zeigt die Striche ebenfalls.
