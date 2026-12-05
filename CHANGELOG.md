@@ -1,5 +1,10 @@
 # Änderungsprotokoll
 
+## v1.12.0 – Stränge zusammenführen (05.12.2026)
+
+- Verzweigte Puzzle können wieder **zusammengeführt** werden: Im Puzzle-Editor unter den Strängen „Stränge zusammenführen“; die Schritte unter **Danach für alle** gelten für jeden Weg und zählen nach dem längsten Strang weiter (A2, B2, B3 → 4). Detailansicht, Fortschritt, Spoiler-Schutz und Kartenlinien berücksichtigen das; die Linien aller Stränge laufen dort zusammen.
+- Im Puzzle-Editor ist ein Schritt jetzt eine eigene Komponente (gleich in allen Abschnitten).
+
 ## v1.11.2 – Frische Sicherung beim Holen (05.12.2026)
 
 - `scripts/backup-pull.sh --jetzt` legt vor dem Holen auf dem Server eine frische Sicherung an. Ohne Option bleibt es wie bisher: Die neueste Sicherung ist die nächtliche von 03:30 Uhr.

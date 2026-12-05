@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowLeft, Car, EyeOff, GitFork, Map as MapIcon, Pencil, RotateCcw, Trash2, Trophy } from 'lucide-vue-next'
+import { ArrowLeft, Car, EyeOff, GitFork, GitMerge, Map as MapIcon, Pencil, RotateCcw, Trash2, Trophy } from 'lucide-vue-next'
 import PistolIcon from '../components/PistolIcon.vue'
 import { computed, ref, watch } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
@@ -10,7 +10,7 @@ import RichText from '../components/RichText.vue'
 import TrailStepItem from '../components/TrailStepItem.vue'
 import TrailForm from '../components/TrailForm.vue'
 import { formatDate } from '../lib/format'
-import { branchLetter, stepLabels } from '../lib/trailSteps'
+import { branchLetter, mergeIndex, stepLabels } from '../lib/trailSteps'
 import { useSession } from '../stores/session'
 import { useTrails } from '../stores/trails'
 import { useUi } from '../stores/ui'
@@ -39,7 +39,10 @@ watch(() => [props.id, session.user?.id], load, { immediate: true })
 
 const labels = computed(() => stepLabels(trail.value?.steps ?? []))
 const label = (s: TrailStep) => labels.value[trail.value?.steps.indexOf(s) ?? -1] ?? ''
-const common = computed(() => trail.value?.steps.filter((s) => s.branch == null) ?? [])
+/** gemeinsame Schritte vor der Verzweigung und nach der Zusammenführung */
+const merge = computed(() => mergeIndex(trail.value?.steps ?? []))
+const common = computed(() => trail.value?.steps.filter((s, i) => s.branch == null && (merge.value < 0 || i < merge.value)) ?? [])
+const after = computed(() => (merge.value < 0 ? [] : trail.value?.steps.slice(merge.value) ?? []))
 /** parallel = gleiche Nummer wie der vorige Schritt desselben Strangs */
 const isParallel = (s: TrailStep) => {
   const same = trail.value?.steps.filter((x) => x.branch === s.branch) ?? []
@@ -138,6 +141,13 @@ async function saved(t: Trail) {
               </div>
             </div>
           </section>
+          <section v-if="after.length" class="merge" aria-label="Zusammenführung">
+            <div class="fork-head"><GitMerge :size="16" /> Danach für alle <span class="faint">– egal welcher Strang</span></div>
+            <ol class="steps">
+              <TrailStepItem v-for="s in after" :key="s.id" :step="s" :label="label(s)" :hidden="hidden(s)" :parallel="isParallel(s)"
+                @toggle="toggle(s)" @reveal="trails.reveal(s.id)" @show="showOnMap(s)" />
+            </ol>
+          </section>
           <p v-if="!trail.steps.length" class="empty">Noch keine Schritte.</p>
 
           <div v-if="session.canModify(trail.created_by_id)" class="actions">
@@ -173,6 +183,7 @@ async function saved(t: Trail) {
 .toggle input { accent-color: var(--pink); }
 .steps { list-style: none; padding: 0; margin: 12px 0; display: flex; flex-direction: column; }
 .fork { margin: 6px 0 12px; }
+.merge { margin: 0 0 12px; }
 .fork-head { display: flex; align-items: center; gap: 8px; font-family: var(--font-display); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; font-size: 14px; color: var(--pink); }
 .fork-head .faint { font-family: var(--font); text-transform: none; letter-spacing: 0; font-weight: 400; font-size: 13px; }
 .branches { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 12px; margin-top: 8px; }

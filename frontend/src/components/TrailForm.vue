@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowDown, ArrowUp, GitFork, Globe, MapPinPlus, Plus, Trash2, X } from 'lucide-vue-next'
+import { GitFork, GitMerge, Plus, X } from 'lucide-vue-next'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { api, ApiError } from '../api/client'
 import type { Trail, VehicleSummary, WeaponSummary } from '../api/types'
@@ -10,12 +10,13 @@ import { useUi } from '../stores/ui'
 import { branchLetter, draftPositions, MAX_BRANCHES, stepLabels } from '../lib/trailSteps'
 import Modal from './Modal.vue'
 import CatalogPicker from './CatalogPicker.vue'
-import PinPicker from './PinPicker.vue'
+import TrailFormStep from './TrailFormStep.vue'
 
 /**
  * Puzzle anlegen/bearbeiten: Name, Beschreibung, Belohnung und geordnete Schritte (optional parallel).
  * Optional eine Verzweigung am Ende: 2–4 benannte Stränge mit eigenen Schritten.
- * form.steps bleibt immer in Server-Reihenfolge: gemeinsame Schritte, dann Strang A, B, …
+ * Danach optional wieder gemeinsame Schritte (Zusammenführung), im Formular als branch = AFTER (-1).
+ * form.steps bleibt immer in Server-Reihenfolge: gemeinsame Schritte, Strang A, B, …, danach gemeinsame.
  */
 const props = defineProps<{ trail?: Trail | null; draft?: TrailDraft | null }>()
 const emit = defineEmits<{ close: []; saved: [Trail] }>()
@@ -28,6 +29,8 @@ const busy = ref(false)
 const errors = ref<Record<string, string[]>>({})
 
 type StepRow = TrailDraftStep
+/** Formular-Kennung für gemeinsame Schritte nach den Strängen (an den Server als branch = null) */
+const AFTER = -1
 let seq = Math.max(0, ...(props.draft?.steps.map((s) => s.key) ?? []))
 const row = (o: Partial<StepRow> = {}): StepRow => ({ key: ++seq, id: null, title: '', description: '', pin_id: null, parallel: false, branch: null, ...o })
 
@@ -39,7 +42,8 @@ const fromTrail = () => ({
   branches: [...(props.trail?.branches ?? [])],
   steps: props.trail
     ? props.trail.steps.map((s, i, all) => row({
-      id: s.id, title: s.title, description: s.description ?? '', pin_id: s.pin?.id ?? null, branch: s.branch ?? null,
+      id: s.id, title: s.title, description: s.description ?? '', pin_id: s.pin?.id ?? null,
+      branch: s.branch ?? (all.slice(0, i).some((x) => x.branch != null) ? AFTER : null),
       parallel: i > 0 && all[i - 1].position === s.position && all[i - 1].branch === s.branch,
     }))
     : [row(), row()],
@@ -53,7 +57,11 @@ const dirty = computed(() => JSON.stringify(form) !== initial)
 onMounted(() => { if (!pins.loaded) pins.fetchAll().catch(ui.error) })
 
 /** Schrittnummern wie auf dem Server, z. B. 1, 2a, 2b, A3, B3 */
-const numbers = computed(() => stepLabels(draftPositions(form.steps).map((position, i) => ({ position, branch: form.steps[i].branch }))))
+const serverBranch = (b: number | null) => (b === AFTER ? null : b)
+const numbers = computed(() => {
+  const steps = form.steps.map((s) => ({ ...s, branch: serverBranch(s.branch) }))
+  return stepLabels(draftPositions(steps).map((position, i) => ({ position, branch: steps[i].branch })))
+})
 
 /** Gruppen für die Anzeige: gemeinsamer Teil, dann je Strang; i = Index in form.steps (für Fehler und Nummern) */
 const indexed = (branch: number | null) => form.steps.map((s, i) => ({ s, i })).filter((x) => x.s.branch === branch)
@@ -62,7 +70,7 @@ const isLast = (i: number) => indexed(form.steps[i].branch).at(-1)?.i === i
 
 /** Erster Schritt eines Teils ist nie parallel */
 function normalize() {
-  for (const b of [null, ...form.branches.map((_, k) => k)]) {
+  for (const b of [null, AFTER, ...form.branches.map((_, k) => k)]) {
     const first = indexed(b)[0]
     if (first) first.s.parallel = false
   }
@@ -82,9 +90,14 @@ function remove(i: number) {
   normalize()
 }
 /** Neuer Schritt am Ende des gemeinsamen Teils bzw. des Strangs */
+/** Stelle vor den Schritten nach der Zusammenführung (Stränge kommen davor) */
+const beforeAfter = () => {
+  const k = form.steps.findIndex((s) => s.branch === AFTER)
+  return k < 0 ? form.steps.length : k
+}
 function addStep(branch: number | null) {
   const group = indexed(branch)
-  const at = group.length ? group[group.length - 1].i + 1 : branch == null ? 0 : form.steps.length
+  const at = group.length ? group[group.length - 1].i + 1 : branch == null ? 0 : branch === AFTER ? form.steps.length : beforeAfter()
   form.steps.splice(at, 0, row({ branch }))
 }
 function addFork() {
@@ -94,7 +107,7 @@ function addFork() {
 function addBranch() {
   if (form.branches.length >= MAX_BRANCHES) return
   form.branches.push('')
-  form.steps.push(row({ branch: form.branches.length - 1 }))
+  form.steps.splice(beforeAfter(), 0, row({ branch: form.branches.length - 1 }))
 }
 /** Strang entfernen; bleibt nur einer übrig, werden seine Schritte Teil des gemeinsamen Wegs */
 function removeBranch(b: number) {
@@ -103,6 +116,7 @@ function removeBranch(b: number) {
   form.steps = form.steps.filter((s) => s.branch !== b).map((s) => (s.branch != null && s.branch > b ? { ...s, branch: s.branch - 1 } : s))
   form.branches.splice(b, 1)
   if (form.branches.length === 1) {
+    // ohne Verzweigung ist alles ein gemeinsamer Weg (auch die Schritte nach der Zusammenführung)
     form.steps = form.steps.map((s) => ({ ...s, branch: null }))
     form.branches = []
   }
@@ -144,7 +158,7 @@ async function save() {
     weapon_ids: form.weapons.map((w) => w.id),
     vehicle_ids: form.vehicles.map((v) => v.id),
     branches: form.branches,
-    steps: form.steps.map((s, i) => ({ id: s.id, title: s.title, description: s.description, pin_id: s.pin_id, parallel: !isFirst(i) && s.parallel, branch: s.branch })),
+    steps: form.steps.map((s, i) => ({ id: s.id, title: s.title, description: s.description, pin_id: s.pin_id, parallel: !isFirst(i) && s.parallel, branch: serverBranch(s.branch) })),
   }
   try {
     const trail = props.trail
@@ -188,34 +202,15 @@ async function save() {
       <div class="section-title">Schritte</div>
       <p class="faint info">Jeder Schritt zeigt auf einen Hinweis. Fehlt er noch, legt „Hinweis auf Karte setzen“ ihn an – oder „Hinweis ohne Ort“ für etwas, das überall auftauchen kann; danach geht es hier weiter. „Parallel“ = gleiche Nummer wie der Schritt darüber (Reihenfolge egal). Ein Schritt ohne Hinweis ist erlaubt, z. B. „Auf Anruf warten“.</p>
       <ol class="steps">
-        <li v-for="{ s, i } in indexed(null)" :key="s.key" class="step" :class="{ parallel: s.parallel && !isFirst(i) }">
-          <div class="num">{{ numbers[i] }}</div>
-          <div class="fields">
-            <input class="input" v-model="s.title" maxlength="200" required :placeholder="isLast(i) ? 'z. B. Loot im Versteck holen' : 'Was passiert hier? z. B. Moses treffen'" :aria-label="`Schritt ${numbers[i]}: Name`" />
-            <div v-if="err(`steps.${i}.title`)" class="error-text">{{ err(`steps.${i}.title`) }}</div>
-            <textarea class="input small" v-model="s.description" maxlength="5000" placeholder="Beschreibung (optional)" :aria-label="`Schritt ${numbers[i]}: Beschreibung`" />
-            <div class="pin-row">
-              <PinPicker :id="`tf-pin-${s.key}`" v-model="s.pin_id" :kinds="['hint']" placeholder="Hinweis suchen … (optional)" class="grow" />
-              <button v-if="!s.pin_id" class="btn" type="button" title="Neuen Hinweis auf der Karte setzen und hier eintragen" @click="placeOnMap(s)"><MapPinPlus :size="15" /> Hinweis auf Karte setzen</button>
-              <button v-if="!s.pin_id" class="btn" type="button" title="Hinweis, der überall auftauchen kann (QR-Plakat, NPC …), anlegen und hier eintragen" @click="placeOnMap(s, true)"><Globe :size="15" /> Hinweis ohne Ort</button>
-            </div>
-            <div v-if="err(`steps.${i}.pin_id`)" class="error-text">{{ err(`steps.${i}.pin_id`) }}</div>
-            <div v-if="err(`steps.${i}.branch`)" class="error-text">{{ err(`steps.${i}.branch`) }}</div>
-            <label v-if="!isFirst(i)" class="par"><input type="checkbox" v-model="s.parallel" /> parallel zum Schritt davor</label>
-          </div>
-          <div class="tools">
-            <button class="btn ghost sm icon" type="button" aria-label="Nach oben" :disabled="isFirst(i)" @click="move(i, -1)"><ArrowUp :size="15" /></button>
-            <button class="btn ghost sm icon" type="button" aria-label="Nach unten" :disabled="isLast(i)" @click="move(i, 1)"><ArrowDown :size="15" /></button>
-            <button class="btn ghost sm icon" type="button" aria-label="Schritt entfernen" @click="remove(i)"><Trash2 :size="15" /></button>
-          </div>
-        </li>
+        <TrailFormStep v-for="{ s, i } in indexed(null)" :key="s.key" :step="s" :index="i" :label="numbers[i]" :first="isFirst(i)" :last="isLast(i)" :err="err"
+          @place="placeOnMap(s, $event)" @move="move(i, $event)" @remove="remove(i)" />
       </ol>
       <button class="btn" type="button" @click="addStep(null)"><Plus :size="15" /> Schritt hinzufügen</button>
       <button v-if="!form.branches.length" class="btn" type="button" title="Das Puzzle teilt sich hier, z. B. nach einer Entscheidung" @click="addFork"><GitFork :size="15" /> Verzweigung hinzufügen</button>
 
       <section v-if="form.branches.length" class="fork" aria-label="Verzweigung">
         <div class="section-title"><GitFork :size="15" /> Verzweigung</div>
-        <p class="faint info">Nach den Schritten oben geht es je nach Entscheidung in einem der Stränge weiter. Die Stränge laufen nicht wieder zusammen; jeder Strang zählt ab der Verzweigung weiter, z. B. A3, B3.</p>
+        <p class="faint info">Nach den Schritten oben geht es je nach Entscheidung in einem der Stränge weiter; jeder Strang zählt ab der Verzweigung weiter, z. B. A3, B3. Gibt es danach wieder etwas für alle, die Stränge unten zusammenführen.</p>
         <div v-if="err('branches')" class="error-text">{{ err('branches') }}</div>
         <div v-for="(_, b) in form.branches" :key="b" class="branch">
           <div class="branch-head">
@@ -224,31 +219,23 @@ async function save() {
             <button class="btn ghost sm icon" type="button" :aria-label="`Strang ${branchLetter(b)} entfernen`" :title="form.branches.length > 2 ? 'Strang entfernen' : 'Strang entfernen (der andere wird Teil des gemeinsamen Wegs)'" @click="removeBranch(b)"><X :size="15" /></button>
           </div>
           <ol class="steps">
-            <li v-for="{ s, i } in indexed(b)" :key="s.key" class="step" :class="{ parallel: s.parallel && !isFirst(i) }">
-              <div class="num">{{ numbers[i] }}</div>
-              <div class="fields">
-                <input class="input" v-model="s.title" maxlength="200" required :placeholder="isLast(i) ? 'z. B. Loot im Versteck holen' : 'Was passiert hier? z. B. Moses treffen'" :aria-label="`Schritt ${numbers[i]}: Name`" />
-                <div v-if="err(`steps.${i}.title`)" class="error-text">{{ err(`steps.${i}.title`) }}</div>
-                <textarea class="input small" v-model="s.description" maxlength="5000" placeholder="Beschreibung (optional)" :aria-label="`Schritt ${numbers[i]}: Beschreibung`" />
-                <div class="pin-row">
-                  <PinPicker :id="`tf-pin-${s.key}`" v-model="s.pin_id" :kinds="['hint']" placeholder="Hinweis suchen … (optional)" class="grow" />
-                  <button v-if="!s.pin_id" class="btn" type="button" title="Neuen Hinweis auf der Karte setzen und hier eintragen" @click="placeOnMap(s)"><MapPinPlus :size="15" /> Hinweis auf Karte setzen</button>
-              <button v-if="!s.pin_id" class="btn" type="button" title="Hinweis, der überall auftauchen kann (QR-Plakat, NPC …), anlegen und hier eintragen" @click="placeOnMap(s, true)"><Globe :size="15" /> Hinweis ohne Ort</button>
-                </div>
-                <div v-if="err(`steps.${i}.pin_id`)" class="error-text">{{ err(`steps.${i}.pin_id`) }}</div>
-                <div v-if="err(`steps.${i}.branch`)" class="error-text">{{ err(`steps.${i}.branch`) }}</div>
-                <label v-if="!isFirst(i)" class="par"><input type="checkbox" v-model="s.parallel" /> parallel zum Schritt davor</label>
-              </div>
-              <div class="tools">
-                <button class="btn ghost sm icon" type="button" aria-label="Nach oben" :disabled="isFirst(i)" @click="move(i, -1)"><ArrowUp :size="15" /></button>
-                <button class="btn ghost sm icon" type="button" aria-label="Nach unten" :disabled="isLast(i)" @click="move(i, 1)"><ArrowDown :size="15" /></button>
-                <button class="btn ghost sm icon" type="button" aria-label="Schritt entfernen" @click="remove(i)"><Trash2 :size="15" /></button>
-              </div>
-        </li>
+            <TrailFormStep v-for="{ s, i } in indexed(b)" :key="s.key" :step="s" :index="i" :label="numbers[i]" :first="isFirst(i)" :last="isLast(i)" :err="err"
+              @place="placeOnMap(s, $event)" @move="move(i, $event)" @remove="remove(i)" />
           </ol>
           <button class="btn sm" type="button" @click="addStep(b)"><Plus :size="14" /> Schritt in {{ branchLetter(b) }}</button>
         </div>
         <button v-if="form.branches.length < MAX_BRANCHES" class="btn" type="button" @click="addBranch"><Plus :size="15" /> Weiteren Strang</button>
+        <button v-if="!indexed(AFTER).length" class="btn" type="button" title="Danach geht es für alle gemeinsam weiter, egal welcher Strang" @click="addStep(AFTER)"><GitMerge :size="15" /> Stränge zusammenführen</button>
+      </section>
+
+      <section v-if="form.branches.length && indexed(AFTER).length" class="merge" aria-label="Zusammenführung">
+        <div class="section-title"><GitMerge :size="15" /> Danach für alle</div>
+        <p class="faint info">Diese Schritte gelten wieder für alle, egal welcher Strang gewählt wurde. Sie zählen nach dem längsten Strang weiter.</p>
+        <ol class="steps">
+          <TrailFormStep v-for="{ s, i } in indexed(AFTER)" :key="s.key" :step="s" :index="i" :label="numbers[i]" :first="isFirst(i)" :last="isLast(i)" :err="err"
+            @place="placeOnMap(s, $event)" @move="move(i, $event)" @remove="remove(i)" />
+        </ol>
+        <button class="btn" type="button" @click="addStep(AFTER)"><Plus :size="15" /> Schritt hinzufügen</button>
       </section>
     </form>
     <template #footer>
@@ -275,7 +262,8 @@ textarea.small { min-height: 40px; }
 .par { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); cursor: pointer; }
 .par input { accent-color: var(--pink); }
 .fork { margin-top: 16px; }
-.fork .section-title { display: flex; align-items: center; gap: 6px; }
+.fork .section-title, .merge .section-title { display: flex; align-items: center; gap: 6px; }
+.merge { margin-top: 16px; }
 .branch { border: 1px solid var(--line-strong); border-radius: 12px; padding: 10px; margin-bottom: 10px; }
 .branch-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
 .branch-head .input { flex: 1; }

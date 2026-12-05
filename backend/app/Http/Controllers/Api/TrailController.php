@@ -145,7 +145,8 @@ class TrailController extends Controller
         ]);
         $blank = fn ($v) => is_string($v) && trim($v) !== '' ? $v : null;
 
-        // Verzweigung: entweder keine oder 2–4 Stränge, gemeinsame Schritte stehen davor, jeder Strang hat Schritte
+        // Verzweigung: entweder keine oder 2–4 Stränge, jeder Strang hat Schritte. Reihenfolge: gemeinsame
+        // Schritte, dann die Stränge, optional danach wieder gemeinsame Schritte (Zusammenführung)
         $branches = array_values($data['branches'] ?? []);
         $steps = array_values($data['steps']);
         $problems = [];
@@ -153,13 +154,15 @@ class TrailController extends Controller
             $problems['branches'] = 'Eine Verzweigung braucht mindestens zwei Stränge.';
         }
         $seenBranch = false;
+        $merged = false;
         foreach ($steps as $i => $s) {
             $b = $s['branch'] ?? null;
             if ($b !== null && $b >= count($branches)) {
                 $problems["steps.$i.branch"] = 'Diesen Strang gibt es nicht.';
-            } elseif ($b === null && $seenBranch) {
-                $problems["steps.$i.branch"] = 'Gemeinsame Schritte stehen vor der Verzweigung.';
+            } elseif ($b !== null && $merged) {
+                $problems["steps.$i.branch"] = 'Nach der Zusammenführung gibt es keine Stränge mehr.';
             }
+            $merged = $merged || ($b === null && $seenBranch);
             $seenBranch = $seenBranch || $b !== null;
         }
         foreach (array_keys($branches) as $b) {
@@ -199,13 +202,17 @@ class TrailController extends Controller
     {
         $existing = $trail->steps()->get()->keyBy('id');
         $keep = [];
-        // Nummern: gemeinsamer Teil zählt hoch, jeder Strang zählt ab dem letzten gemeinsamen Schritt weiter
+        // Nummern: gemeinsamer Teil zählt hoch, jeder Strang zählt ab dem letzten gemeinsamen Schritt weiter;
+        // nach der Zusammenführung geht es nach dem längsten Strang weiter (A3, B3, B4 → 5)
         $common = 0;
         $last = [];
+        $merged = false;
         foreach ($steps as $i => $s) {
             $b = $s['branch'] ?? null;
-            $prev = $b === null ? $common : ($last[$b] ?? $common);
-            $first = $b === null ? $common === 0 : ! isset($last[$b]);
+            $merge = $b === null && $last && ! $merged;
+            $prev = $merge ? max($last) : ($b === null ? $common : ($last[$b] ?? $common));
+            $first = $merge || ($b === null ? $common === 0 : ! isset($last[$b]));
+            $merged = $merged || $merge;
             // Erster Schritt (eines Strangs) ist nie parallel; parallel = gleiche Nummer wie der vorige
             $position = ($s['parallel'] && ! $first) ? $prev : $prev + 1;
             if ($b === null) {

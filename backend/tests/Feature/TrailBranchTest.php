@@ -65,8 +65,6 @@ class TrailBranchTest extends TestCase
         $this->actingAs($this->editor());
         $this->postJson('/api/trails', ['name' => 'X', 'branches' => ['Nur einer'], 'steps' => [['title' => 'a', 'branch' => 0]]])
             ->assertJsonValidationErrors(['branches' => 'mindestens zwei']);
-        $this->postJson('/api/trails', ['name' => 'X', 'branches' => ['A', 'B'], 'steps' => [['title' => 'a', 'branch' => 0], ['title' => 'b', 'branch' => 1], ['title' => 'gemeinsam']]])
-            ->assertJsonValidationErrors(['steps.2.branch' => 'vor der Verzweigung']);
         $this->postJson('/api/trails', ['name' => 'X', 'branches' => ['A', 'B'], 'steps' => [['title' => 'a', 'branch' => 0], ['title' => 'c', 'branch' => 2]]])
             ->assertJsonValidationErrors(['steps.1.branch']);
         $this->postJson('/api/trails', ['name' => 'X', 'branches' => ['A', 'B'], 'steps' => [['title' => 'a', 'branch' => 0]]])
@@ -90,5 +88,27 @@ class TrailBranchTest extends TestCase
         $this->assertSame(['Polizei rufen', 'Selbst erledigen'], $trail['branches']);
         $this->assertSame([null, null, 0, 0, 0, 1], array_column($trail['steps'], 'branch'));
         $this->assertSame([1, 2, 3, 3, 4, 3], array_column($trail['steps'], 'position'));
+    }
+
+    public function test_branches_can_merge_again(): void
+    {
+        $this->actingAs($this->editor());
+        $trail = $this->postJson('/api/trails', ['name' => 'Wieder vereint', 'branches' => ['Polizei', 'Selbst'], 'steps' => [
+            ['title' => 'Anruf'],
+            ['title' => 'Revier', 'branch' => 0],
+            ['title' => 'Hinterhalt', 'branch' => 1],
+            ['title' => 'Beute', 'branch' => 1],
+            ['title' => 'Belohnung abholen'],
+            ['title' => 'Feiern', 'parallel' => true],
+            ['title' => 'Nachspiel'],
+        ]])->assertCreated()->json('item');
+        $this->assertSame([[1, null], [2, 0], [2, 1], [3, 1], [4, null], [4, null], [5, null]],
+            array_map(fn ($s) => [$s['position'], $s['branch']], $trail['steps']));
+        // Weg = gemeinsam vorher + längster Strang + gemeinsam danach
+        $this->assertSame(6, $this->getJson('/api/trails')->json('items.0.steps_total'));
+
+        $this->postJson('/api/trails', ['name' => 'Kaputt', 'branches' => ['A', 'B'], 'steps' => [
+            ['title' => 'a', 'branch' => 0], ['title' => 'b', 'branch' => 1], ['title' => 'zusammen'], ['title' => 'nochmal A', 'branch' => 0],
+        ]])->assertJsonValidationErrors(['steps.3.branch' => 'Zusammenführung']);
     }
 }

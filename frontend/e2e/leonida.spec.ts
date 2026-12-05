@@ -294,6 +294,44 @@ test('Puzzle mit Verzweigung: gemeinsamer Schritt, dann Strang A und B', async (
   await expect(page.locator('.meta', { hasText: 'verzweigt in 2 Stränge' })).toBeVisible()
 })
 
+test('Puzzle: Stränge wieder zusammenführen', async ({ page }) => {
+  await login(page, 'e2e-bob')
+  await page.goto('/puzzle')
+  await page.getByRole('button', { name: 'Neues Puzzle' }).click()
+  await page.locator('#tf-name').fill('E2E Wiedersehen')
+  const steps = page.locator('#trail-form li.step')
+  await steps.nth(0).locator('input[required]').fill('Anruf')
+  await steps.nth(1).getByRole('button', { name: 'Schritt entfernen' }).click()
+  await page.getByRole('button', { name: 'Verzweigung hinzufügen' }).click()
+  const fork = page.locator('#trail-form .fork')
+  await fork.locator('li.step').nth(0).locator('input[required]').fill('Revier')
+  await fork.locator('li.step').nth(1).locator('input[required]').fill('Hinterhalt')
+  await fork.getByRole('button', { name: 'Schritt in B' }).click()
+  await fork.locator('.branch').nth(1).locator('li.step').nth(1).locator('input[required]').fill('Beute')
+  await page.getByRole('button', { name: 'Stränge zusammenführen' }).click()
+  const merge = page.locator('#trail-form .merge')
+  await merge.locator('li.step input[required]').fill('Belohnung abholen')
+  await expect(page.locator('#trail-form .num')).toHaveText(['1', 'A2', 'B2', 'B3', '4'])
+  // weiterer Strang landet vor der Zusammenführung
+  await fork.getByRole('button', { name: 'Weiteren Strang' }).click()
+  await fork.locator('.branch').nth(2).locator('li.step input[required]').fill('Fliehen')
+  await expect(page.locator('#trail-form .num')).toHaveText(['1', 'A2', 'B2', 'B3', 'C2', '4'])
+  await page.locator('button[type=submit][form=trail-form]').click()
+
+  await expect(page.locator('h1')).toHaveText('E2E Wiedersehen')
+  await expect(page.locator('.merge')).toContainText('Danach für alle')
+  await expect(page.locator('.merge .step')).toContainText('Belohnung abholen')
+  await expect(page.locator('.step .num')).toHaveText(['1', 'A2', 'B2', 'B3', 'C2', '4'])
+  // ohne Fortschritt zählt der längste Weg: 1 + B (2) + 1 = 4
+  await expect(page.locator('.progress')).toContainText('0 von 4 erledigt')
+  await page.setViewportSize({ width: 1100, height: 1100 })
+  await page.screenshot({ path: test.info().outputPath('zusammen.png'), fullPage: true })
+
+  // Bearbeiten: Zusammenführung bleibt erhalten
+  await page.getByRole('button', { name: 'Bearbeiten' }).click()
+  await expect(page.locator('#trail-form .merge li.step input[required]')).toHaveValue('Belohnung abholen')
+})
+
 test('Ort mit Beute: Juwelier mit Geld und Schmuck, Ring um das Symbol, zählt auch als Loot', async ({ page }) => {
   await login(page, 'e2e-alice')
   await contextMenu(page, 'Neuer Ort (POI) hier')
