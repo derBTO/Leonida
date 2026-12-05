@@ -75,7 +75,7 @@ Einmalig den Browser holen: `npx playwright install chromium` (oder vorhandenes 
 
 ## Lokal mit Server-Daten testen
 
-1. Auf dem Mac `scripts/backup-pull.sh` ausführen. Neben der Kopie in der Cloud legt es die neueste Datenbank-Sicherung nach `data/server-backup/` und die Bilder nach `data/uploads/` (beides nicht in Git).
+1. Auf dem Mac `scripts/backup-pull.sh` ausführen (mit `--jetzt` vorher eine frische Sicherung auf dem Server anlegen, sonst gilt der Stand von 03:30 Uhr). Neben der Kopie in der Cloud legt es die neueste Datenbank-Sicherung nach `data/server-backup/` und die Bilder nach `data/uploads/` (beides nicht in Git).
 2. `docker compose up`. Beim Start spielt `php artisan leonida:restore-latest` die Sicherung ein, aber nur, wenn sie neuer ist als die zuletzt eingespielte; sonst bleiben die lokalen Daten.
 3. Anmelden mit den Zugangsdaten vom Server.
 

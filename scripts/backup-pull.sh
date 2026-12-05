@@ -3,6 +3,8 @@
 #
 #   scripts/backup-pull.sh              nach LEONIDA_BACKUP_TARGET aus deploy.env (sonst ~/LeonidaBackup)
 #   scripts/backup-pull.sh /Pfad/Ziel   in einen anderen Ordner
+#   scripts/backup-pull.sh --jetzt      vorher auf dem Server eine frische Sicherung anlegen
+#                                       (sonst ist die neueste die nächtliche von 03:30 Uhr)
 #
 # Übertragen werden
 #   db/       die Datenbank-Sicherungen aus shared/backups (auf dem Server werden nur 14 aufbewahrt,
@@ -20,9 +22,17 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
-case "${1:-}" in
-    -h|--help) sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
-esac
+NOW=0
+ARGS=()
+for arg in "$@"; do
+    case "$arg" in
+        -h|--help) sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        --jetzt|--now) NOW=1 ;;
+        -*) echo "FEHLER: unbekannte Option $arg (siehe --help)" >&2; exit 1 ;;
+        *) ARGS+=("$arg") ;;
+    esac
+done
+if (( ${#ARGS[@]} )); then set -- "${ARGS[@]}"; else set --; fi
 CONFIG="$PROJECT_DIR/deploy.env"
 [[ -f "$CONFIG" ]] || { echo "FEHLER: $CONFIG fehlt (Vorlage: deploy.env.example)." >&2; exit 1; }
 # shellcheck source=/dev/null
@@ -33,6 +43,12 @@ TARGET="${TARGET/#\~/$HOME}"
 PORT="${LEONIDA_SSH_PORT:-222}"
 REMOTE="$LEONIDA_SSH_USER@$LEONIDA_SSH_HOST"
 RSYNC=(rsync -a -e "ssh -p $PORT")
+
+if [[ "$NOW" == 1 ]]; then
+    # PHP-Sicherung (*.json.gz), die auch die lokale Testumgebung einspielen kann
+    echo "==> Frische Sicherung auf dem Server anlegen"
+    ssh -p "$PORT" "$REMOTE" "cd '$LEONIDA_REMOTE_DIR/current' && ${LEONIDA_REMOTE_PHP:-php} artisan leonida:backup --php"
+fi
 
 mkdir -p "$TARGET/db" "$TARGET/uploads"
 LOG="$TARGET/backup-pull.log"

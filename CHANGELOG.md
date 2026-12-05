@@ -1,5 +1,9 @@
 # Änderungsprotokoll
 
+## v1.11.2 – Frische Sicherung beim Holen (05.12.2026)
+
+- `scripts/backup-pull.sh --jetzt` legt vor dem Holen auf dem Server eine frische Sicherung an. Ohne Option bleibt es wie bisher: Die neueste Sicherung ist die nächtliche von 03:30 Uhr.
+
 ## v1.11.1 – „Hinweis ohne Ort“ im Puzzle (05.12.2026)
 
 - Im Puzzle-Editor steht neben „Hinweis auf Karte setzen“ jetzt **„Hinweis ohne Ort“**: Er öffnet gleich den Hinweis-Editor mit gesetztem Haken „Kein fester Ort“, ohne Umweg über das Fadenkreuz. Nach dem Speichern geht es zurück ins Puzzle, Abbrechen ebenso.
