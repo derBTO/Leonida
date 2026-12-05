@@ -10,12 +10,16 @@ if [ ! -f .env ]; then
         -e 's/^DB_HOST=.*/DB_HOST=db/' -e 's/^DB_DATABASE=.*/DB_DATABASE=leonida/' \
         -e 's/^DB_USERNAME=.*/DB_USERNAME=leonida/' -e 's/^DB_PASSWORD=.*/DB_PASSWORD=leonida/' \
         -e 's/^LEONIDA_ADMIN_INITIAL_PASSWORD=.*/LEONIDA_ADMIN_INITIAL_PASSWORD=entwicklung-123/' \
+        -e 's#^LEONIDA_PUBLIC_DIR=.*#LEONIDA_PUBLIC_DIR=#' \
         -e 's#^LEONIDA_UPLOAD_DIR=.*#LEONIDA_UPLOAD_DIR=/app/data/uploads#' \
         -e 's#^LEONIDA_MAP_DIR=.*#LEONIDA_MAP_DIR=/app/data/map#' \
         -e 's#^LEONIDA_BACKUP_DIR=.*#LEONIDA_BACKUP_DIR=/app/data/backups#' .env
     composer install --no-interaction
     php artisan key:generate --force
 fi
+# Webverzeichnis ist lokal backend/public; ein aus .env.example übernommener Server-Pfad
+# (LEONIDA_PUBLIC_DIR=/usr/www/…) ließ Symlinks und „artisan serve“ ins Leere laufen
+sed -i 's#^LEONIDA_PUBLIC_DIR=/.*#LEONIDA_PUBLIC_DIR=#' .env
 [ -d vendor ] || composer install --no-interaction
 until pg_isready -h db -U leonida >/dev/null 2>&1; do sleep 1; done
 # Neueste Server-Sicherung aus data/server-backup einspielen, falls neu (scripts/backup-pull.sh legt sie dort ab)

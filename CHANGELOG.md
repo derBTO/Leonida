@@ -1,5 +1,9 @@
 # Änderungsprotokoll
 
+## v1.10.4 – Ursache des Docker-Problems behoben (05.12.2026)
+
+- Die eigentliche Ursache der Startfehler auf dem MacBook: Die lokale `backend/.env` wurde aus `.env.example` erzeugt und übernahm dabei den Beispielpfad `LEONIDA_PUBLIC_DIR=/usr/www/users/benutzername/…`. Laravel suchte das Webverzeichnis dann dort, deshalb scheiterten Symlinks („No such file or directory“) und `artisan serve`. Der Startskript der Testumgebung leert `LEONIDA_PUBLIC_DIR` jetzt, auch in einer schon vorhandenen `.env`.
+
 ## v1.10.3 – Docker-Start bricht nicht mehr an leonida:link ab (05.12.2026)
 
 - In der lokalen Testumgebung ist ein Fehler bei `leonida:link` nur noch eine Warnung; Bilder und Kacheln kommen dort über die Docker-Volumes.
