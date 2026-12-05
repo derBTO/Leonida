@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Car, Check, Copy, Link2, Move, Pencil, Puzzle, Trash2 } from 'lucide-vue-next'
+import { Car, Check, Copy, Globe, Link2, Move, Pencil, Puzzle, Trash2 } from 'lucide-vue-next'
 import PistolIcon from './PistolIcon.vue'
 import { ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
@@ -105,9 +105,10 @@ defineExpose({ reload: load })
         <div class="hint-head scroll">
           <div v-if="session.canModify(pin.created_by_id)" class="actions">
             <button class="btn sm" type="button" @click="emit('edit', pin.id)"><Pencil :size="14" /> Bearbeiten</button>
-            <button class="btn sm" type="button" @click="emit('move', pin)"><Move :size="14" /> Verschieben</button>
+            <button v-if="!pin.roaming" class="btn sm" type="button" @click="emit('move', pin)"><Move :size="14" /> Verschieben</button>
             <button class="btn sm danger" type="button" @click="remove"><Trash2 :size="14" /> Löschen</button>
           </div>
+          <p v-if="pin.roaming" class="roaming"><Globe :size="16" /> Kein fester Ort – kann überall auftauchen</p>
           <div v-if="pin.trails.length" class="trails">
             <div v-for="t in pin.trails" :key="t.step_id" class="trail" :class="{ active: trails.activeId === t.trail_id }">
               <Puzzle :size="16" />
@@ -161,7 +162,7 @@ defineExpose({ reload: load })
 
         <div v-if="session.canModify(pin.created_by_id)" class="actions">
           <button class="btn sm" type="button" @click="emit('edit', pin.id)"><Pencil :size="14" /> Bearbeiten</button>
-          <button class="btn sm" type="button" @click="emit('move', pin)"><Move :size="14" /> Verschieben</button>
+          <button v-if="!pin.roaming" class="btn sm" type="button" @click="emit('move', pin)"><Move :size="14" /> Verschieben</button>
           <button class="btn sm danger" type="button" @click="remove"><Trash2 :size="14" /> Löschen</button>
         </div>
 
@@ -226,13 +227,15 @@ defineExpose({ reload: load })
           <button class="btn ghost sm" type="button" @click="copy(link(), 'link')"><Check v-if="copied === 'link'" :size="14" /><Link2 v-else :size="14" /> Link kopieren</button>
           <div>Erstellt {{ formatDate(pin.created_at) }}<template v-if="pin.created_by"> von {{ pin.created_by }}</template></div>
           <div>Bearbeitet {{ formatDate(pin.updated_at) }}<template v-if="pin.updated_by"> von {{ pin.updated_by }}</template></div>
-          <div>x {{ pin.x.toFixed(1) }} · y {{ pin.y.toFixed(1) }}</div>
+          <div v-if="pin.x !== null && pin.y !== null">x {{ pin.x.toFixed(1) }} · y {{ pin.y.toFixed(1) }}</div>
+          <div v-else>Kein fester Ort</div>
         </footer>
       </template>
   </Modal>
 </template>
 
 <style scoped>
+.roaming { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; padding: 8px 10px; border-radius: 8px; background: rgba(45, 212, 191, 0.1); color: #5eead4; font-size: 14px; }
 .head-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 4px; }
 .head-row:empty { display: none; }
 .types { display: flex; flex-wrap: wrap; gap: 10px; }

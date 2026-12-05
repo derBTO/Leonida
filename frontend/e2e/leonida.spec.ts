@@ -62,6 +62,9 @@ test('Bearbeiter dürfen Fremdes nicht ändern und keine Waffen anlegen', async 
 
   // Dialog lässt sich am Kopf verschieben, Doppelklick setzt zurück
   const head = page.getByRole('dialog').locator('header')
+  // Inhalt (Puzzle-Bezüge, Bilder) erst fertig laden lassen, sonst verschiebt sich der zentrierte Dialog noch
+  await page.waitForLoadState('networkidle')
+  await page.waitForTimeout(300)
   const before = (await page.getByRole('dialog').boundingBox())!
   const h = (await head.boundingBox())!
   await page.mouse.move(h.x + 60, h.y + h.height / 2)
@@ -398,6 +401,59 @@ test('Waffe mit Basismodell: Striche auf den Balken, Varianten am Basismodell', 
   await expect(page.locator('.tile', { hasText: 'E2E Woodhatch' }).locator('.mini u')).toHaveCount(2)
 })
 
+test('Hinweis ohne festen Ort: kein Marker, in Liste und Puzzle, später Ort festlegen', async ({ page }) => {
+  await login(page, 'e2e-alice')
+  await page.getByRole('button', { name: 'Neu', exact: true }).click()
+  await page.getByRole('button', { name: 'Hinweis ohne festen Ort' }).click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog.getByLabel('Kein fester Ort', { exact: false })).toBeChecked()
+  await expect(page.locator('#pe-place')).toHaveCount(0)
+  await page.locator('#pe-title').fill('E2E QR-Plakat')
+  await page.locator('button[type=submit][form=pin-form]').click()
+  await expect(dialog.locator('header h2')).toHaveText('E2E QR-Plakat')
+  await expect(dialog.locator('.roaming')).toContainText('Kein fester Ort')
+  await expect(dialog.getByRole('button', { name: 'Verschieben' })).toHaveCount(0)
+  await page.keyboard.press('Escape')
+
+  await page.getByLabel('Pins durchsuchen').fill('E2E QR')
+  await expect(page.locator('.sidebar .row')).toContainText('Hinweis · überall')
+  await expect(page.locator('.sidebar .row .hint-icon.roaming')).toHaveCount(1)
+  // auch mit „Nur im Kartenausschnitt“ sichtbar
+  await expect(hits(page)).toHaveText('1')
+
+  // Ort nachträglich festlegen
+  await page.locator('.sidebar .row').first().click()
+  await dialog.getByRole('button', { name: 'Bearbeiten' }).click()
+  await dialog.getByLabel('Kein fester Ort', { exact: false }).uncheck()
+  await expect(dialog.locator('.coords')).toContainText('Kartenmitte')
+  await page.locator('button[type=submit][form=pin-form]').click()
+  await expect(dialog.getByRole('button', { name: 'Verschieben' })).toBeVisible()
+})
+
+test('Textkorrektur: exportieren, korrigiert hochladen, alt/neu prüfen, übernehmen', async ({ page }) => {
+  await login(page, 'e2e-admin')
+  const exported = await (await page.request.get('/api/admin/texts/export')).json()
+  const item = exported.items.find((i: { label: string }) => i.label.includes('E2E Zettel') && i.label.endsWith('· Titel'))
+  expect(item).toBeTruthy()
+  item.text = 'E2E Zettel (korrigiert)'
+  await page.goto('/admin')
+  await page.getByRole('tab', { name: 'Textkorrektur' }).click()
+  await page.getByLabel('Korrekturdatei').setInputFiles({ name: 'korrektur.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(exported)) })
+  await page.getByRole('button', { name: 'Als Vorschlag hochladen' }).click()
+  await expect(page.locator('.review h2')).toHaveText('korrektur.json')
+  const change = page.locator('.changes li').first()
+  await expect(change).toContainText('Titel')
+  await expect(change.locator('ins')).toHaveText(' (korrigiert)')
+  await page.locator('.panel.box').screenshot({ path: test.info().outputPath('freigabe.png') })
+  await page.getByRole('button', { name: /Auswahl übernehmen/ }).click()
+  await expect(page.locator('.review')).toContainText('Alles erledigt')
+  await page.getByRole('button', { name: 'Alle Vorschläge' }).click()
+  await expect(page.locator('.table')).toContainText('erledigt')
+  await page.goto('/')
+  await page.getByLabel('Pins durchsuchen').fill('korrigiert')
+  await expect(page.locator('.sidebar .row')).toContainText('E2E Zettel (korrigiert)')
+})
+
 test.describe('Handy (iPhone-Größe)', () => {
   test.use({ viewport: { width: 402, height: 874 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 })
 
@@ -429,7 +485,7 @@ test.describe('Handy (iPhone-Größe)', () => {
     await page.getByRole('button', { name: 'Menü' }).click()
     await expect(page.locator('.nav-menu')).toContainText('Fahrzeuge')
     await page.screenshot({ path: test.info().outputPath('menue.png') })
-    await page.locator('.nav-menu').getByRole('button', { name: 'Hinweis' }).click()
+    await page.locator('.nav-menu').getByRole('button', { name: 'Hinweis', exact: true }).click()
     await expect(page.locator('.bar')).toContainText('Neuer Hinweis')
     await page.screenshot({ path: test.info().outputPath('setzen.png') })
     await page.locator('.bar').getByRole('button', { name: 'Abbrechen' }).click()

@@ -42,6 +42,10 @@ cd backend && php artisan scramble:export --path=../docs/openapi.json
 | GET / POST / PATCH / DELETE | `/api/users…` | Benutzerverwaltung | Admin |
 | GET | `/api/admin/export` | ZIP-Export | Admin |
 | POST | `/api/admin/import` | ZIP-Import (`file`, `mode=merge|replace`, `dry_run`) | Admin |
+| GET | `/api/admin/texts/export` | alle Texte als JSON (`format: leonida-texte`, Einträge mit `key` „tabelle:id:feld“, `label`, `hash`, `text`) | Admin |
+| GET / POST | `/api/admin/texts/proposals` | Korrekturvorschläge auflisten / Korrekturdatei hochladen (`file`) | Admin |
+| GET / DELETE | `/api/admin/texts/proposals/{id}` | Vorschlag mit Änderungen (`old`, `new`, `status`: pending, conflict, applied, rejected) / löschen | Admin |
+| POST | `/api/admin/texts/proposals/{id}/decide` | Änderungen übernehmen oder verwerfen (`keys[]`, `accept`) | Admin |
 | POST | `/api/admin/catalog-import/{weapons|vehicles}` | CSV-Import (`file`, `dry_run`, `overwrite`), siehe [KATALOG-IMPORT.md](KATALOG-IMPORT.md) | Admin |
 | GET | `/api/admin/catalog-template/{weapons|vehicles}` | CSV-Vorlage | Admin |
 | GET | `/api/trails` | Puzzle (`q`, `author`); mit eigenem Fortschritt (`steps_done`/`steps_total` entlang eines Wegs), `branch_count` und Belohnungsnamen (`rewards`) | öffentlich |
@@ -61,6 +65,7 @@ Kategorien der Auswahllisten: `weapon_type`, `fire_mode`, `weapon_brand`, `calib
 | Waffen- und Fahrzeugwerte (`stats.*`) | 0–10, höchstens eine Nachkommastelle, oder `null` |
 | `rating_on_road`, `rating_off_road` | ganze Zahl 0–1000 oder `null` |
 | `drugs_value_usd`, `jewelry_value_usd`, `cash_usd` | ganze Zahl ≥ 0 oder `null`; wird geleert, wenn der Loottyp nicht gewählt ist |
+| `roaming` | nur Hinweise: `true` = kein fester Ort (dann ohne `x`/`y`; Antwort mit `x`/`y` = null und `roaming: true`) |
 | `kind` | `loot` (Standard), `poi` oder `hint`. Orte ohne `loot_types` haben nur `title`, `description`, Bilder und Position; mit `loot_types` (Ort mit Beute) zusätzlich Beträge, `requirements`, `respawn`, Codes und Waffen/Fahrzeuge wie Loot-Pins. Der Status von Orten ist immer `confirmed` |
 | `poi_type` | Pflicht bei `kind=poi`: `poi`, `photo`, `ammunation`, `bar`, `gas_station`, `groceries`, `clothing`, `tattoo`, `garage`, `tuning`, `barber`, `pay_and_spray`, `workshop`, `airport`, `harbor`, `military`, `restaurant`, `apartment`, `race`, `bus_stop`, `train_stop`, `fast_food`, `gym`, `electronics`, `pawn_shop`, `shoes`, `liquor`, `hospital`, `bike_tuning`, `jeweler` |
 | `loot_types` | `vehicles`, `weapons`, `drugs`, `jewelry`, `cash` |

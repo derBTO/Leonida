@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { MapPinPlus } from 'lucide-vue-next'
+import { Globe, MapPinPlus } from 'lucide-vue-next'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { api, ApiError } from '../api/client'
 import type { GalleryImage, HintStepRow, LootType, Pin, PinCode, PinKind, PinStatus, PoiType, RespawnStatus, VehicleSummary, WeaponSummary } from '../api/types'
@@ -21,7 +21,8 @@ import Modal from './Modal.vue'
 /** Anlegen und Bearbeiten eines Pins. Felder je Loottyp werden dynamisch eingeblendet. */
 /** lockKind: Art ist vorgegeben (z. B. Hinweis für einen Puzzle-Schritt) */
 import type { EditorDraft } from '../stores/ui'
-const props = defineProps<{ pinId: number | null; x: number; y: number; kind?: PinKind; title?: string; lockKind?: boolean; draft?: EditorDraft }>()
+/** x/y: Position für neue Pins; bei ortlosen Hinweisen die Kartenmitte, falls später ein Ort festgelegt wird */
+const props = defineProps<{ pinId: number | null; x: number; y: number; kind?: PinKind; title?: string; lockKind?: boolean; draft?: EditorDraft; roaming?: boolean }>()
 const emit = defineEmits<{ close: []; saved: [Pin] }>()
 const ui = useUi()
 const pins = usePins()
@@ -29,6 +30,8 @@ const session = useSession()
 const loading = ref(props.pinId !== null && !props.draft)
 /** Art des gespeicherten Pins und ob Hinweise auf ihn (als Ort) verweisen */
 const savedKind = ref<PinKind | null>(null)
+/** gespeicherter Pin war ortlos (für den Hinweis beim Festlegen eines Orts) */
+const savedRoaming = ref(false)
 const referencedByHints = ref(false)
 const placeQuery = ref('')
 const busy = ref(false)
@@ -43,6 +46,8 @@ const form = reactive({
   description: '',
   x: props.x,
   y: props.y,
+  /** Hinweis ohne festen Ort (kann überall auftauchen) */
+  roaming: props.roaming ?? false,
   loot_types: [] as LootType[],
   weapons: [] as WeaponSummary[],
   vehicles: [] as VehicleSummary[],
@@ -71,9 +76,10 @@ onMounted(async () => {
   if (props.pinId !== null) {
     try {
       const pin = (await api.get<{ pin: Pin }>(`/api/pins/${props.pinId}`)).pin
+      savedRoaming.value = pin.roaming
       Object.assign(form, {
         kind: pin.kind, poi_type: pin.poi_type,
-        title: pin.title, description: pin.description ?? '', x: pin.x, y: pin.y, loot_types: pin.loot_types,
+        title: pin.title, description: pin.description ?? '', x: pin.x ?? props.x, y: pin.y ?? props.y, roaming: pin.roaming, loot_types: pin.loot_types,
         weapons: pin.weapons, vehicles: pin.vehicles, drugs: money(pin.drugs_value_usd), jewelry: money(pin.jewelry_value_usd),
         cash: money(pin.cash_usd), codes: pin.codes.map((c) => ({ ...c })), requirements: pin.requirements ?? '',
         respawn: pin.respawn, status: pin.status, is_easteregg: pin.is_easteregg,
@@ -128,6 +134,7 @@ async function save() {
     description: form.description,
     x: form.x,
     y: form.y,
+    roaming: isHint.value && form.roaming,
     loot_types: form.loot_types,
     weapon_ids: form.weapons.map((w) => w.id),
     vehicle_ids: form.vehicles.map((v) => v.id),
@@ -183,7 +190,12 @@ async function save() {
         <input id="pe-title" class="input" v-model="form.title" maxlength="150" required :placeholder="isPoi ? 'z. B. Ammu-Nation Port Gellhorn' : isHint ? 'z. B. Zeitung im Diner' : 'z. B. Safe im Motel'" />
         <div v-if="err('title')" class="error-text">{{ err('title') }}</div>
       </div>
-      <div class="coords faint">Position: x {{ form.x.toFixed(1) }}, y {{ form.y.toFixed(1) }}</div>
+      <label v-if="isHint" class="check roaming">
+        <input type="checkbox" v-model="form.roaming" />
+        <span><Globe :size="15" /> Kein fester Ort – kann überall auftauchen <small class="faint">(z. B. QR-Code auf Plakaten, NPC, der einem überall begegnet)</small></span>
+      </label>
+      <div v-if="isHint && form.roaming" class="coords faint">Erscheint nicht auf der Karte, nur in der Liste und in Puzzlen.</div>
+      <div v-else class="coords faint">Position: x {{ form.x.toFixed(1) }}, y {{ form.y.toFixed(1) }}<template v-if="pinId !== null && savedRoaming"> (Kartenmitte – danach mit „Verschieben“ an die richtige Stelle)</template></div>
 
       <template v-if="isPoi">
         <div class="section-title">Kategorie *</div>
@@ -214,7 +226,7 @@ async function save() {
         <CodesEditor v-model="form.codes" :errors="errors" />
 
         <div class="section-title">Verknüpfungen</div>
-        <div class="field">
+        <div v-if="!form.roaming" class="field">
           <label for="pe-place">Ort</label>
           <PinPicker id="pe-place" v-model="form.place_pin_id" v-model:query="placeQuery" :kinds="['poi']" placeholder="Vorhandenen Ort suchen … (optional)">
             <template #extra="{ query }">
@@ -224,7 +236,7 @@ async function save() {
           <button v-if="!form.place_pin_id" class="btn sm new-place" type="button" @click="createPlace"><MapPinPlus :size="15" /> Neuen Ort auf der Karte anlegen</button>
           <div v-if="err('place_pin_id')" class="error-text">{{ err('place_pin_id') }}</div>
         </div>
-        <p class="faint hint-info">Ist ein Ort gewählt, erscheint er bei den verknüpften Fahrzeugen und Waffen als Fundort.</p>
+        <p v-if="!form.roaming" class="faint hint-info">Ist ein Ort gewählt, erscheint er bei den verknüpften Fahrzeugen und Waffen als Fundort.</p>
         <div class="block">
           <div class="label">Fahrzeuge</div>
           <CatalogPicker kind="vehicles" v-model="form.vehicles" />
@@ -303,6 +315,11 @@ async function save() {
 </template>
 
 <style scoped>
+.check.roaming { display: flex; align-items: flex-start; gap: 8px; margin: 10px 0 4px; cursor: pointer; }
+.check.roaming input { margin-top: 3px; accent-color: var(--pink); }
+.check.roaming span { display: inline; }
+.check.roaming svg { vertical-align: -2px; margin-right: 2px; }
+
 .coords { font-size: 12px; margin-top: 4px; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .block { margin-top: 14px; }

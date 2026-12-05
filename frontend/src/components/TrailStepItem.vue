@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Eye, MapPin } from 'lucide-vue-next'
+import { Eye, Globe, MapPin } from 'lucide-vue-next'
 import type { TrailStep } from '../api/types'
 import { HINT } from '../lib/hint'
 import { POI } from '../lib/poiTypes'
@@ -9,7 +9,7 @@ import RichText from './RichText.vue'
 defineProps<{ step: TrailStep; label: string; hidden: boolean; parallel: boolean }>()
 const emit = defineEmits<{ toggle: []; reveal: []; show: [] }>()
 const pinColor = (s: TrailStep) => (s.pin?.kind === 'hint' ? HINT.color : s.pin?.kind === 'poi' ? POI[s.pin.poi_type ?? 'poi'].color : 'var(--pink)')
-const pinKind = (s: TrailStep) => (s.pin?.kind === 'hint' ? 'Hinweis' : s.pin?.kind === 'poi' ? POI[s.pin.poi_type ?? 'poi'].label : 'Loot')
+const pinKind = (s: TrailStep) => (s.pin?.kind === 'hint' ? (s.pin.x === null ? 'Hinweis · überall' : 'Hinweis') : s.pin?.kind === 'poi' ? POI[s.pin.poi_type ?? 'poi'].label : 'Loot')
 </script>
 
 <template>
@@ -25,7 +25,7 @@ const pinKind = (s: TrailStep) => (s.pin?.kind === 'hint' ? 'Hinweis' : s.pin?.k
       <strong>{{ step.title }}</strong>
       <p v-if="step.description" class="sdesc muted"><RichText :text="step.description" /></p>
       <button v-if="step.pin" class="pin" type="button" @click="emit('show')">
-        <MapPin :size="14" :style="{ color: pinColor(step) }" /> {{ step.pin.title }} <small class="faint">{{ pinKind(step) }}</small>
+        <Globe v-if="step.pin.x === null" :size="14" :style="{ color: pinColor(step) }" /><MapPin v-else :size="14" :style="{ color: pinColor(step) }" /> {{ step.pin.title }} <small class="faint">{{ pinKind(step) }}</small>
       </button>
       <span v-else class="faint small">ohne Ort</span>
     </div>

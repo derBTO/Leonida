@@ -38,7 +38,7 @@ trait HasPinLocations
             FROM pins p JOIN ('.static::locationPairsSql().') l ON l.pin_id = p.id WHERE l.item_id = ?
             GROUP BY p.id ORDER BY lower(p.title)', [$this->id]))
             ->map(fn ($p) => ['id' => (int) $p->id, 'title' => $p->title, 'kind' => $p->kind, 'poi_type' => $p->poi_type,
-                'x' => (float) $p->x, 'y' => (float) $p->y, 'status' => $p->status, 'via_hint' => (bool) $p->via_hint])
+                'x' => $p->x === null ? null : (float) $p->x, 'y' => $p->y === null ? null : (float) $p->y, 'status' => $p->status, 'via_hint' => (bool) $p->via_hint])
             ->all();
     }
 

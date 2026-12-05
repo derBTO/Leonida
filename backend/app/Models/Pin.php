@@ -100,6 +100,8 @@ class Pin extends Model
             'description' => $this->description,
             'x' => $this->x,
             'y' => $this->y,
+            // ortloser Hinweis: kann überall auftauchen, keine Koordinaten
+            'roaming' => $this->x === null,
             'loot_types' => $this->lootTypes(),
             'requirements' => $this->requirements,
             'drugs_value_usd' => $this->drugs_value_usd,

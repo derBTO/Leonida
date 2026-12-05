@@ -6,7 +6,7 @@ export interface Toast { id: number; text: string; kind: 'info' | 'error' | 'ok'
 
 /** draft: zwischengespeichertes Formular (JSON), z. B. nach dem Anlegen eines Orts aus dem Hinweis heraus */
 export interface EditorDraft { form: string; initial: string }
-export interface PinEditorState { pinId: number | null; x: number; y: number; kind?: 'loot' | 'poi' | 'hint'; title?: string; lockKind?: boolean; draft?: EditorDraft }
+export interface PinEditorState { pinId: number | null; x: number; y: number; kind?: 'loot' | 'poi' | 'hint'; title?: string; lockKind?: boolean; draft?: EditorDraft; roaming?: boolean }
 /** Hinweis-Editor ist geparkt, während ein neuer Ort auf der Karte gesetzt wird */
 export interface HintDraft extends EditorDraft { editor: PinEditorState; placeTitle: string }
 
@@ -23,7 +23,7 @@ export const useUi = defineStore('ui', () => {
   const pinEditor = ref<PinEditorState | null>(null)
   const hintDraft = ref<HintDraft | null>(null)
   /** „Neu“ aus dem Menü: Kartenseite startet das Setzen mit Fadenkreuz für diese Art (n zählt hoch) */
-  const newPin = ref<{ kind: 'loot' | 'poi' | 'hint'; n: number } | null>(null)
+  const newPin = ref<{ kind: 'loot' | 'poi' | 'hint' | 'roaming'; n: number } | null>(null)
   let seq = 0
 
   function toast(text: string, kind: Toast['kind'] = 'info', ms = 3500) {
@@ -36,7 +36,7 @@ export const useUi = defineStore('ui', () => {
     toast(e instanceof Error ? e.message : String(e), 'error', 6000)
   }
 
-  function requestNewPin(kind: 'loot' | 'poi' | 'hint') {
+  function requestNewPin(kind: 'loot' | 'poi' | 'hint' | 'roaming') {
     newPin.value = { kind, n: (newPin.value?.n ?? 0) + 1 }
   }
 

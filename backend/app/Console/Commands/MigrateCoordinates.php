@@ -38,7 +38,7 @@ class MigrateCoordinates extends Command
             return self::FAILURE;
         }
         [$a, $b, $c, $d, $e, $f] = $t;
-        $pins = DB::table('pins')->get(['id', 'title', 'x', 'y']);
+        $pins = DB::table('pins')->whereNotNull('x')->get(['id', 'title', 'x', 'y']);
         $moves = $pins->map(function ($p) use ($a, $b, $c, $d, $e, $f) {
             $nx = round($a * $p->x + $b * $p->y + $c, 2);
             $ny = round($d * $p->x + $e * $p->y + $f, 2);

@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\MediaController;
 use App\Http\Controllers\Api\MetaController;
 use App\Http\Controllers\Api\PinController;
 use App\Http\Controllers\Api\PinImageController;
+use App\Http\Controllers\Api\TextCorrectionController;
 use App\Http\Controllers\Api\TrailController;
 use App\Http\Controllers\Api\UserController;
 use App\Http\Controllers\Api\VehicleController;
@@ -84,6 +85,14 @@ Route::prefix('api')->group(function () {
             Route::post('admin/import', [DataController::class, 'import']);
             Route::post('admin/catalog-import/{kind}', [CatalogImportController::class, 'import'])->whereIn('kind', ['weapons', 'vehicles']);
             Route::get('admin/catalog-template/{kind}', [CatalogImportController::class, 'template'])->whereIn('kind', ['weapons', 'vehicles']);
+
+            // Textkorrektur: Export, Vorschläge mit Freigabe alt/neu
+            Route::get('admin/texts/export', [TextCorrectionController::class, 'export']);
+            Route::get('admin/texts/proposals', [TextCorrectionController::class, 'index']);
+            Route::post('admin/texts/proposals', [TextCorrectionController::class, 'store']);
+            Route::get('admin/texts/proposals/{proposal}', [TextCorrectionController::class, 'show'])->whereNumber('proposal');
+            Route::post('admin/texts/proposals/{proposal}/decide', [TextCorrectionController::class, 'decide'])->whereNumber('proposal');
+            Route::delete('admin/texts/proposals/{proposal}', [TextCorrectionController::class, 'destroy'])->whereNumber('proposal');
         });
     });
 

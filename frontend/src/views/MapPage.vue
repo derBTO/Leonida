@@ -93,22 +93,25 @@ function select(id: number) {
 watch([selectedId, () => pins.loaded], ([id, loaded]) => {
   if (!id || !loaded) return
   const p = pins.byId.get(id)
-  if (p) mapRef.value?.flyTo(p.x, p.y)
-  else ui.error('Diesen Pin gibt es nicht (mehr).')
+  if (p) {
+    if (p.x !== null && p.y !== null) mapRef.value?.flyTo(p.x, p.y)
+  } else ui.error('Diesen Pin gibt es nicht (mehr).')
 }, { immediate: true })
 
 function closeDetail() {
   router.push('/')
 }
 
-function openEditor(pinId: number | null, x = 0, y = 0, kind: PinKind = 'loot') {
+/** Editor öffnen; ohne Position gilt die Kartenmitte (z. B. wenn ein ortloser Hinweis einen Ort bekommt) */
+function openEditor(pinId: number | null, x?: number, y?: number, kind: PinKind = 'loot', roaming = false) {
   if (!session.canEdit) {
     if (!session.loggedIn) ui.loginOpen = true
     else ui.passwordOpen = true
     return
   }
   menu.value = null
-  ui.pinEditor = { pinId, x, y, kind }
+  const c = x === undefined || y === undefined ? (mapRef.value?.center() ?? { x: 0, y: 0 }) : { x, y }
+  ui.pinEditor = { pinId, x: c.x, y: c.y, kind, roaming }
 }
 
 function onSaved(pin: Pin) {
@@ -128,6 +131,8 @@ watch(() => ui.newPin?.n, () => {
   if (!req) return
   if (!session.canEdit) return openEditor(null)
   menu.value = null
+  // Hinweis ohne festen Ort: kein Fadenkreuz, direkt in den Editor
+  if (req.kind === 'roaming') return openEditor(null, undefined, undefined, 'hint', true)
   moving.value = null
   router.push('/')
   if (window.innerWidth <= 760) ui.toggleSidebar(false)
@@ -224,7 +229,7 @@ watch(() => ui.sidebarOpen, () => window.setTimeout(() => mapRef.value?.invalida
     </div>
 
     <TrailBar v-if="trails.active && !placing && !moving && !stepPlacing && !placePlacing" />
-    <PinEditor v-if="active && ui.pinEditor" :key="editorSeq" :pin-id="ui.pinEditor.pinId" :x="ui.pinEditor.x" :y="ui.pinEditor.y" :kind="ui.pinEditor.kind" :title="ui.pinEditor.title" :lock-kind="ui.pinEditor.lockKind" :draft="ui.pinEditor.draft" @close="ui.pinEditor = null" @saved="onSaved" />
+    <PinEditor v-if="active && ui.pinEditor" :key="editorSeq" :pin-id="ui.pinEditor.pinId" :x="ui.pinEditor.x" :y="ui.pinEditor.y" :kind="ui.pinEditor.kind" :title="ui.pinEditor.title" :lock-kind="ui.pinEditor.lockKind" :draft="ui.pinEditor.draft" :roaming="ui.pinEditor.roaming" @close="ui.pinEditor = null" @saved="onSaved" />
   </div>
 </template>
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Github, KeyRound, Landmark, LogIn, LogOut, MapPin, Menu, Plus, Search, Settings, User, UserPlus, X } from 'lucide-vue-next'
+import { Github, Globe, KeyRound, Landmark, LogIn, LogOut, MapPin, Menu, Plus, Search, Settings, User, UserPlus, X } from 'lucide-vue-next'
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { useSession } from '../stores/session'
@@ -18,10 +18,11 @@ const NEW_KINDS = [
   { kind: 'loot', label: 'Loot-Pin', icon: MapPin },
   { kind: 'poi', label: 'Ort (POI)', icon: Landmark },
   { kind: 'hint', label: 'Hinweis', icon: Search },
+  { kind: 'roaming', label: 'Hinweis ohne festen Ort', icon: Globe },
 ] as const
 
 /** Neu anlegen: zur Karte wechseln und dort mit Fadenkreuz setzen */
-async function startNew(kind: 'loot' | 'poi' | 'hint') {
+async function startNew(kind: 'loot' | 'poi' | 'hint' | 'roaming') {
   open.value = null
   if (route.name !== 'map' && route.name !== 'pin') await router.push('/')
   ui.requestNewPin(kind)
@@ -62,7 +63,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onDown))
         <div v-if="session.loggedIn" class="menu-wrap">
           <button class="link new" type="button" :aria-expanded="open === 'new'" @click="toggle('new')"><Plus :size="16" /> Neu</button>
           <div v-if="open === 'new'" class="menu panel left">
-            <div class="menu-title">Auf der Karte setzen</div>
+            <div class="menu-title">Neu anlegen</div>
             <button v-for="k in NEW_KINDS" :key="k.kind" type="button" @click="startNew(k.kind)"><component :is="k.icon" :size="15" /> {{ k.label }}</button>
           </div>
         </div>
@@ -74,7 +75,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onDown))
         <RouterLink to="/fahrzeuge" active-class="active">Fahrzeuge</RouterLink>
         <RouterLink to="/puzzle" active-class="active">Puzzle</RouterLink>
         <template v-if="session.loggedIn">
-          <div class="menu-title">Neu auf der Karte setzen</div>
+          <div class="menu-title">Neu anlegen</div>
           <button v-for="k in NEW_KINDS" :key="k.kind" type="button" @click="startNew(k.kind)"><component :is="k.icon" :size="15" /> {{ k.label }}</button>
         </template>
       </div>

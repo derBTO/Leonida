@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChevronDown, ChevronLeft, Search, X } from 'lucide-vue-next'
+import { ChevronDown, ChevronLeft, Globe, Search, X } from 'lucide-vue-next'
 import { computed, ref } from 'vue'
 import type { LootFilter } from '../lib/pinFilter'
 import type { PinIndexItem, PoiType } from '../api/types'
@@ -35,7 +35,7 @@ const poiCounts = computed(() => {
 })
 const eggCount = computed(() => pins.items.filter((p) => p.e).length)
 const subKind = (p: PinIndexItem) =>
-  p.k === 'hint' ? (p.c.length ? `Hinweis · ${p.c.length} Code${p.c.length > 1 ? 's' : ''}` : 'Hinweis') : p.k === 'poi' ? [POI[p.p ?? 'poi'].label, ...sortLoot(p.l).map((t) => LOOT[t].label)].join(' · ') : sortLoot(p.l).map((t) => LOOT[t].label).join(' · ') || 'Ohne Loottyp'
+  p.k === 'hint' ? [p.x === null ? 'Hinweis · überall' : 'Hinweis', ...(p.c.length ? [`${p.c.length} Code${p.c.length > 1 ? 's' : ''}`] : [])].join(' · ') : p.k === 'poi' ? [POI[p.p ?? 'poi'].label, ...sortLoot(p.l).map((t) => LOOT[t].label)].join(' · ') : sortLoot(p.l).map((t) => LOOT[t].label).join(' · ') || 'Ohne Loottyp'
 const sub = (p: PinIndexItem) => (p.e ? `Easteregg · ${subKind(p)}` : subKind(p))
 
 /** Handy: Tippen ins Suchfeld klappt die Liste auf; am Griff nach oben/unten wischen klappt auf/zu */
@@ -147,6 +147,7 @@ const filtersActive = computed(() => f.q !== '' || f.loot.length > 0 || f.poi.le
           :style="{ top: `${(range.start + i) * ROW}px` }" @click="emit('select', p.id)"
         >
           <span v-if="p.e" class="egg-row" :style="{ '--c': EGG.color }" v-html="EGG.svg" />
+          <span v-else-if="p.k === 'hint' && p.x === null" class="hint-icon roaming" :style="{ '--c': HINT.color }" title="Kein fester Ort – kann überall auftauchen"><Globe :size="15" /></span>
           <span v-else-if="p.k === 'hint'" class="hint-icon" :style="{ '--c': HINT.color }" v-html="HINT.svg" />
           <span v-else-if="p.k === 'poi' && p.l.length" class="ring place-ring" :style="{ background: ringGradient(sortLoot(p.l)) }"><span><span class="sq" :style="poiStyle(p.p ?? 'poi')" v-html="POI[p.p ?? 'poi'].svg" /></span></span>
           <span v-else-if="p.k === 'poi'" class="sq big" :style="poiStyle(p.p ?? 'poi')" v-html="POI[p.p ?? 'poi'].svg" />
@@ -211,6 +212,8 @@ const filtersActive = computed(() => f.q !== '' || f.loot.length > 0 || f.poi.le
 .egg-row :deep(img) { height: 22px; width: auto; display: block; }
 .hint-icon { width: 16px; height: 16px; margin: 3px; flex: none; display: flex; align-items: center; justify-content: center; transform: rotate(45deg); border: 1.5px solid var(--c); border-radius: 3px; color: var(--c); background: #0d2a28; }
 .hint-icon :deep(svg) { width: 10px; height: 10px; transform: rotate(-45deg); }
+.hint-icon.roaming { transform: none; border-radius: 50%; width: 20px; height: 20px; margin: 1px; }
+.hint-icon.roaming :deep(svg) { width: 13px; height: 13px; transform: none; }
 .ring { width: 22px; height: 22px; border-radius: 50%; padding: 3px; flex: none; }
 .ring > span { display: block; width: 100%; height: 100%; border-radius: 50%; background: var(--panel-solid); }
 .ring.place-ring { width: 26px; height: 26px; margin: -2px; padding: 2.5px; }

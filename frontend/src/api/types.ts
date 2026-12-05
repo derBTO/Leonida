@@ -63,8 +63,9 @@ export interface PinIndexItem {
   k: PinKind
   p: PoiType | null
   t: string
-  x: number
-  y: number
+  /** null: ortloser Hinweis (kann überall auftauchen) */
+  x: number | null
+  y: number | null
   l: LootType[]
   s: PinStatus
   d: string
@@ -87,7 +88,7 @@ export interface PinCode { id?: number; label: string | null; code: string; desc
 export type WeaponStats = Record<'damage' | 'accuracy' | 'handling' | 'range', number | null>
 export type VehicleStats = Record<'speed' | 'acceleration' | 'handling_on_road' | 'handling_off_road' | 'durability', number | null>
 
-export interface Location { id: number; title: string; kind?: PinKind; poi_type?: PoiType | null; x: number; y: number; status: PinStatus; via_hint?: boolean }
+export interface Location { id: number; title: string; kind?: PinKind; poi_type?: PoiType | null; x: number | null; y: number | null; status: PinStatus; via_hint?: boolean }
 /** Puzzle, das einen Katalogeintrag als Belohnung nennt */
 export interface PuzzleRef { id: number; name: string }
 /** Schritt eines Hinweises: Text und/oder Bild */
@@ -188,8 +189,11 @@ export interface Pin {
   poi_type: PoiType | null
   title: string
   description: string | null
-  x: number
-  y: number
+  /** null bei ortlosen Hinweisen */
+  x: number | null
+  y: number | null
+  /** ortloser Hinweis: kein fester Ort, kann überall auftauchen */
+  roaming: boolean
   loot_types: LootType[]
   requirements: string | null
   drugs_value_usd: number | null
@@ -240,7 +244,7 @@ export interface TrailSummary {
   updated_at: string | null
 }
 
-export interface TrailStepPin { id: number; title: string; kind: PinKind; poi_type: PoiType | null; x: number; y: number; place_id?: number | null }
+export interface TrailStepPin { id: number; title: string; kind: PinKind; poi_type: PoiType | null; x: number | null; y: number | null; place_id?: number | null }
 
 export interface TrailStep {
   id: number

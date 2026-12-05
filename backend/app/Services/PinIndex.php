@@ -34,8 +34,8 @@ class PinIndex
             'k' => $p->kind,
             'p' => $p->poi_type,
             't' => $p->title,
-            'x' => (float) $p->x,
-            'y' => (float) $p->y,
+            'x' => $p->x === null ? null : (float) $p->x,
+            'y' => $p->y === null ? null : (float) $p->y,
             'l' => $loot[$p->id] ?? [],
             's' => $p->status,
             'd' => $p->description ?? '',
@@ -121,8 +121,9 @@ class PinIndex
         }
         if ($bbox) {
             [$west, $south, $east, $north] = array_map('floatval', explode(',', $bbox));
-            $query->whereBetween('pins.x', [min($west, $east), max($west, $east)])
-                ->whereBetween('pins.y', [min($south, $north), max($south, $north)]);
+            // ortlose Hinweise können überall auftauchen und zählen in jedem Ausschnitt
+            $query->where(fn ($w) => $w->where(fn ($in) => $in->whereBetween('pins.x', [min($west, $east), max($west, $east)])
+                ->whereBetween('pins.y', [min($south, $north), max($south, $north)]))->orWhereNull('pins.x'));
         }
 
         return $query->pluck('id')->map(fn ($id) => (int) $id)->all();

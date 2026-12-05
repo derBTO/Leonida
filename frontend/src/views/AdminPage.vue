@@ -5,6 +5,7 @@ import { useRoute } from 'vue-router'
 import { api, ApiError } from '../api/client'
 import type { AuditEntry, LookupCategory, LookupValue, User } from '../api/types'
 import { formatDate } from '../lib/format'
+import TextCorrections from '../components/TextCorrections.vue'
 import { useCatalog } from '../stores/catalog'
 import { usePins } from '../stores/pins'
 import { useSession } from '../stores/session'
@@ -15,7 +16,7 @@ const route = useRoute()
 const ui = useUi()
 const catalog = useCatalog()
 const pins = usePins()
-const tab = ref<'users' | 'lookups' | 'data' | 'audit'>('users')
+const tab = ref<'users' | 'lookups' | 'data' | 'texts' | 'audit'>('users')
 
 // ---------------------------------------------------------------- Benutzer
 const users = ref<User[]>([])
@@ -177,7 +178,7 @@ async function runImport(dryRun: boolean) {
 // ---------------------------------------------------------------- Protokoll
 const audit = ref<AuditEntry[]>([])
 const actionLabel: Record<string, string> = { create: 'angelegt', update: 'geändert', delete: 'gelöscht', move: 'verschoben', merge: 'zusammengeführt', login: 'angemeldet', password: 'Passwort geändert', image: 'Bild geändert', import: 'Import', export: 'Export', migrate: 'umgerechnet' }
-const entityLabel: Record<string, string> = { pin: 'Pin', weapon: 'Waffe', vehicle: 'Fahrzeug', lookup: 'Listenwert', user: 'Benutzer', pin_image: 'Pin-Bild', data: 'Daten', pins: 'Pins' }
+const entityLabel: Record<string, string> = { pin: 'Pin', weapon: 'Waffe', vehicle: 'Fahrzeug', lookup: 'Listenwert', user: 'Benutzer', pin_image: 'Pin-Bild', data: 'Daten', pins: 'Pins', texts: 'Texte', text_proposal: 'Textkorrektur' }
 
 watch(tab, async (t) => {
   try {
@@ -204,7 +205,7 @@ onMounted(async () => {
     <div>
       <h1>Verwaltung</h1>
       <div class="tabs" role="tablist">
-        <button v-for="[k, l] in [['users', 'Benutzer'], ['lookups', 'Auswahllisten'], ['data', 'Export & Import'], ['audit', 'Protokoll']]" :key="k"
+        <button v-for="[k, l] in [['users', 'Benutzer'], ['lookups', 'Auswahllisten'], ['data', 'Export & Import'], ['texts', 'Textkorrektur'], ['audit', 'Protokoll']]" :key="k"
           type="button" role="tab" :aria-selected="tab === k" :class="{ on: tab === k }" @click="tab = k as typeof tab">{{ l }}</button>
       </div>
 
@@ -323,6 +324,10 @@ onMounted(async () => {
             </table>
           </template>
         </div>
+      </section>
+
+      <section v-if="tab === 'texts'" class="panel box">
+        <TextCorrections />
       </section>
 
       <section v-if="tab === 'audit'" class="panel box">

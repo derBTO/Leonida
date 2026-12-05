@@ -20,6 +20,15 @@ Fehlt eine Waffe oder ein Fahrzeug im Katalog, bitte den Administrator fragen.
 
 **Basismodell (Administrator):** Viele legendäre Waffen sind Varianten einer normalen Waffe mit anderen Werten. Im Waffen-Formular unter **Basismodell** die normale Waffe wählen; „Werte vom Basismodell übernehmen“ füllt die Werte als Startpunkt. In der Waffenansicht zeigt dann ein senkrechter Strich auf jedem Balken den Wert des Basismodells, darunter steht die Abweichung (z. B. „+0,8 zum Basismodell“), auch die Kacheln der Übersicht zeigen die Striche. Beim Basismodell stehen umgekehrt alle seine Varianten.
 
+**Textkorrektur (Administrator):** Unter **Verwaltung → Textkorrektur** lassen sich alle Texte auf Rechtschreibung und Grammatik prüfen:
+
+1. **Texte exportieren** lädt eine JSON-Datei mit allen Titeln, Beschreibungen, Hinweis-Schritten, Codes, Bildunterschriften, Puzzle-Texten und Katalog-Notizen.
+2. Die Datei korrigieren (nur „text“ ändern) – oder Claude geben bzw. Claude die neueste Server-Sicherung korrigieren lassen.
+3. Die korrigierte Datei **als Vorschlag hochladen**. Geändert wird noch nichts.
+4. Jede Änderung erscheint mit **Alt** und **Neu** nebeneinander, Gestrichenes rot, Neues grün. Häkchen setzen und **Auswahl übernehmen** oder **Auswahl verwerfen**.
+
+Wurde ein Text seit dem Export von jemandem geändert, steht er als **Konflikt** da und wird nicht überschrieben; der Vorschlag kann dann nur verworfen werden. Übernommene Korrekturen stehen im Protokoll.
+
 ## Die drei Pin-Arten
 
 | Art | Wofür | Symbol |
@@ -50,6 +59,8 @@ Ein Hinweis ist eine Station auf dem Weg zu einer Belohnung. Er hat:
 - **Titel, Beschreibung und Codes** wie andere Pins.
 - **Verknüpfungen:** einen vorhandenen **Ort** sowie beliebig viele **Fahrzeuge** und **Waffen**. Ist ein Ort gewählt, taucht er bei diesen Fahrzeugen und Waffen automatisch als Fundort auf. Ohne Ort entfällt das. Gibt es den Ort noch nicht: Namen ins Feld tippen, „… als neuen Ort auf der Karte anlegen“ wählen, den Ort unter dem Fadenkreuz setzen und speichern. Danach öffnet sich der Hinweis wieder, mit dem neuen Ort verknüpft.
 - **Schritte:** die eigentliche Anleitung. Jeder Schritt hat einen Text und optional ein Bild (hochladen, hineinziehen oder mit Strg/⌘+V einfügen). Reihenfolge mit den Pfeilen ändern.
+
+**Hinweise ohne festen Ort:** Manches taucht zufällig irgendwo auf, etwa ein QR-Code auf Plakaten oder ein NPC, der einem überall begegnen kann. Dafür im Menü **+ Neu → Hinweis ohne festen Ort** wählen oder im Hinweis-Editor „Kein fester Ort – kann überall auftauchen“ anhaken. Solche Hinweise haben keinen Marker auf der Karte, stehen aber mit Globus-Symbol in der Liste („Hinweis · überall“, auch bei „Nur im Kartenausschnitt“) und lassen sich wie jeder Hinweis als Puzzle-Schritt verwenden; die Linie des Puzzles springt dann einfach zum nächsten Schritt mit Ort. Einen Ort mit Fundort-Verknüpfung haben sie nicht. Stellt sich später ein fester Ort heraus: bearbeiten, Haken entfernen, speichern – der Hinweis landet in der Kartenmitte und lässt sich mit „Verschieben“ an die richtige Stelle ziehen.
 
 In der Ansicht bleibt oben alles vom Titel bis zu den Verknüpfungen stehen; darunter laufen die Schritte durch: Nummer mit Trennlinie, dann das Bild (falls vorhanden), darunter der Text. Ein Klick auf ein Bild öffnet es groß. Hinweise haben statt einer Bildergalerie diese Schritte.
 

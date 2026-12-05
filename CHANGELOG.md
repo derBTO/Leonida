@@ -1,5 +1,10 @@
 # Änderungsprotokoll
 
+## v1.11.0 – Hinweise ohne festen Ort, Textkorrektur mit Freigabe (05.12.2026)
+
+- **Hinweise ohne festen Ort** für Dinge, die zufällig irgendwo auftauchen (QR-Plakate, NPCs): im Menü **+ Neu → Hinweis ohne festen Ort** oder per Haken im Hinweis-Editor. Kein Marker auf der Karte, dafür Globus-Symbol und „Hinweis · überall“ in der Liste (auch im Kartenausschnitt-Filter); als Puzzle-Schritt nutzbar, die Puzzle-Linie springt zum nächsten Schritt mit Ort. Ein fester Ort lässt sich später nachtragen.
+- **Textkorrektur in der Verwaltung:** Texte als JSON exportieren, korrigierte Datei als Vorschlag hochladen, jede Änderung alt/neu mit wortweiser Markierung prüfen und auswählen, übernehmen oder verwerfen. Zwischenzeitlich geänderte Texte werden als Konflikt erkannt und nicht überschrieben; übernommene Korrekturen stehen im Protokoll.
+
 ## v1.10.4 – Ursache des Docker-Problems behoben (05.12.2026)
 
 - Die eigentliche Ursache der Startfehler auf dem MacBook: Die lokale `backend/.env` wurde aus `.env.example` erzeugt und übernahm dabei den Beispielpfad `LEONIDA_PUBLIC_DIR=/usr/www/users/benutzername/…`. Laravel suchte das Webverzeichnis dann dort, deshalb scheiterten Symlinks („No such file or directory“) und `artisan serve`. Der Startskript der Testumgebung leert `LEONIDA_PUBLIC_DIR` jetzt, auch in einer schon vorhandenen `.env`.

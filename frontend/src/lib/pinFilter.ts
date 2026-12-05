@@ -79,7 +79,9 @@ export function matches(p: PinIndexItem, f: FilterState): boolean {
   return words.every((w) => h.includes(w))
 }
 
+/** Im Kartenausschnitt? Ortlose Hinweise können überall auftauchen und zählen immer. */
 export function inBounds(p: PinIndexItem, b: Bounds): boolean {
+  if (p.x === null || p.y === null) return true
   return p.x >= b.west && p.x <= b.east && p.y >= b.south && p.y <= b.north
 }
 

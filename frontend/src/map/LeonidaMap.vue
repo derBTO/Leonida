@@ -140,8 +140,10 @@ function buildTiles() {
   persist()
 }
 
-function syncMarkers(list: PinIndexItem[]) {
+function syncMarkers(all: PinIndexItem[]) {
   if (!cluster || !poiCluster) return
+  // ortlose Hinweise haben keinen Marker (stehen nur in der Liste)
+  const list = all.filter((p): p is PinIndexItem & { x: number; y: number } => p.x !== null && p.y !== null)
   const byId = new Map(list.map((p) => [p.id, p]))
   for (const [id, m] of markers) {
     const next = byId.get(id)
@@ -245,6 +247,9 @@ onBeforeUnmount(() => {
 
 watch(() => pins.visible, syncMarkers)
 
+/** Hat der Schritt-Pin einen festen Ort? (ortlose Hinweise nicht) */
+const located = (p: { x: number | null; y: number | null } | null | undefined) => !!p && p.x !== null && p.y !== null
+
 /** Aktives Puzzle zeichnen: Linie von Schritt zu Schritt (parallele Schritte verzweigen) und Nummern. */
 function drawTrail() {
   if (!map.value || !trailLayer) return
@@ -252,7 +257,8 @@ function drawTrail() {
   const trail = trails.active
   el.value?.classList.toggle('trail-focus', !!trail)
   if (!trail) return
-  const shown = trail.steps.filter((s) => s.pin && !trails.isHidden(trail, s.id))
+  // nur Schritte mit festem Ort; ortlose Hinweise überspringt die Linie
+  const shown = trail.steps.filter((s) => located(s.pin) && !trails.isHidden(trail, s.id))
   // Linien je Weg (gemeinsamer Teil, bei Verzweigung plus je ein Strang); gemeinsame Abschnitte nur einmal
   const drawn = new Set<string>()
   const branchIds = trail.branches.length ? trail.branches.map((_, b) => b) : [null]
@@ -265,7 +271,7 @@ function drawTrail() {
         const key = `${a.id}-${b.id}`
         if (drawn.has(key)) continue
         drawn.add(key)
-        L.polyline([toLatLng(a.pin!.x, a.pin!.y), toLatLng(b.pin!.x, b.pin!.y)], {
+        L.polyline([toLatLng(a.pin!.x!, a.pin!.y!), toLatLng(b.pin!.x!, b.pin!.y!)], {
           color: a.done && b.done ? '#4ade80' : '#ff3d8b', weight: 3, opacity: 0.9, className: 'trail-line', interactive: false,
         }).addTo(trailLayer)
       }
@@ -275,7 +281,7 @@ function drawTrail() {
   const labels = stepLabels(trail.steps)
   for (const s of shown) {
     const label = labels[trail.steps.indexOf(s)]
-    const badge = L.marker(toLatLng(s.pin!.x, s.pin!.y), {
+    const badge = L.marker(toLatLng(s.pin!.x!, s.pin!.y!), {
       icon: stepBadgeIcon(label, s.id === current ? 'current' : s.done ? 'done' : 'open'),
       zIndexOffset: 2000, keyboard: false, title: `Schritt ${label}: ${s.title}`,
     })
@@ -302,7 +308,7 @@ watch(() => trails.fitRequest, () => fitTrail())
 watch(() => trails.focusRequest, () => {
   const t = trails.active
   const step = t?.steps[trails.stepIndex]
-  if (t && step?.pin && !trails.isHidden(t, step.id)) flyTo(step.pin.x, step.pin.y)
+  if (t && step?.pin && located(step.pin) && !trails.isHidden(t, step.id)) flyTo(step.pin.x!, step.pin.y!)
 })
 /** Ganze Karte zentriert zeigen, ohne dass die Seitenleiste etwas verdeckt */
 function fitWhole() {
@@ -316,7 +322,7 @@ function fitTrail() {
   const trail = trails.active
   if (!map.value || !trail) return
   fitted = trails.fitRequest
-  const pts = trail.steps.filter((s) => s.pin && !trails.isHidden(trail, s.id)).map((s) => toLatLng(s.pin!.x, s.pin!.y))
+  const pts = trail.steps.filter((s) => located(s.pin) && !trails.isHidden(trail, s.id)).map((s) => toLatLng(s.pin!.x!, s.pin!.y!))
   if (pts.length === 1) map.value.flyTo(pts[0], Math.max(map.value.getZoom(), 5), { duration: 0.6 })
   else if (pts.length > 1) {
     // Sidebar, Detailansicht und Puzzle-Leiste nicht überdecken
@@ -346,6 +352,7 @@ watch(() => props.movingPin, (pin, old) => {
   if (pin) {
     const mk = markers.get(pin.id)
     if (mk) groupOf(mk.pin!).removeLayer(mk)
+    if (pin.x === null || pin.y === null) return
     moveMarker = L.marker(toLatLng(pin.x, pin.y), { icon: markerIcon(pin, true), draggable: true, autoPan: true, zIndexOffset: 1000 })
     moveMarker.on('dragend', () => emit('moved', fromLatLng(moveMarker!.getLatLng())))
     moveMarker.addTo(map.value)

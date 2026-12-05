@@ -109,6 +109,9 @@ class PinController extends Controller
     public function move(Request $request, Pin $pin): JsonResponse
     {
         $this->ensureOwner($pin->created_by);
+        if ($pin->x === null) {
+            throw ValidationException::withMessages(['x' => 'Dieser Hinweis hat keinen festen Ort. Zum Festlegen bitte bearbeiten.']);
+        }
         $data = $request->validate([
             'x' => ['required', 'numeric', 'between:-16384,16384'],
             'y' => ['required', 'numeric', 'between:-16384,16384'],
@@ -149,8 +152,10 @@ class PinController extends Controller
             'poi_type' => ['nullable', 'required_if:kind,poi', Rule::enum(PoiType::class)],
             'title' => ['required', 'string', 'max:150', 'regex:/\S/u'],
             'description' => ['nullable', 'string', 'max:20000'],
-            'x' => ['required', 'numeric', 'between:-16384,16384'],
-            'y' => ['required', 'numeric', 'between:-16384,16384'],
+            // Ortlose Hinweise (roaming) haben keine Koordinaten
+            'roaming' => ['nullable', 'boolean'],
+            'x' => ['nullable', 'required_unless:roaming,true,1', 'numeric', 'between:-16384,16384'],
+            'y' => ['nullable', 'required_unless:roaming,true,1', 'numeric', 'between:-16384,16384'],
             'loot_types' => ['nullable', 'array'],
             'loot_types.*' => ['distinct', Rule::enum(LootType::class)],
             'weapon_ids' => ['nullable', 'array', 'max:100'],
@@ -183,6 +188,9 @@ class PinController extends Controller
             'poi_type.required_if' => 'Bitte eine Kategorie für den Ort wählen.',
         ]);
         $errors = [];
+        if (! empty($data['roaming']) && ($data['kind'] ?? PinKind::Loot->value) !== PinKind::Hint->value) {
+            $errors['roaming'] = 'Ohne festen Ort können nur Hinweise sein.';
+        }
         foreach (array_values($data['steps'] ?? []) as $i => $step) {
             if (trim((string) ($step['text'] ?? '')) === '' && empty($step['media_id'])) {
                 $errors["steps.$i.text"] = 'Jeder Schritt braucht einen Text oder ein Bild.';
@@ -213,11 +221,11 @@ class PinController extends Controller
             'kind' => $kind,
             'is_easteregg' => (bool) ($data['is_easteregg'] ?? false),
             'poi_type' => $isPoi ? $data['poi_type'] : null,
-            'place_pin_id' => $isHint ? ($data['place_pin_id'] ?? null) : null,
+            'place_pin_id' => $isHint && empty($data['roaming']) ? ($data['place_pin_id'] ?? null) : null,
             'title' => trim($data['title']),
             'description' => $blank($data['description'] ?? null),
-            'x' => round((float) $data['x'], 2),
-            'y' => round((float) $data['y'], 2),
+            'x' => $isHint && ! empty($data['roaming']) ? null : round((float) $data['x'], 2),
+            'y' => $isHint && ! empty($data['roaming']) ? null : round((float) $data['y'], 2),
             'requirements' => ! $isHint && $hasLoot ? $blank($data['requirements'] ?? null) : null,
             'drugs_value_usd' => in_array('drugs', $types, true) ? ($data['drugs_value_usd'] ?? null) : null,
             'jewelry_value_usd' => in_array('jewelry', $types, true) ? ($data['jewelry_value_usd'] ?? null) : null,

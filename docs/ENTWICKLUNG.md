@@ -58,6 +58,8 @@ Die Backend-Tests brauchen eine PostgreSQL-Datenbank `leonida_test` (Zugang in `
 - Ort mit Beute (Juwelier), Fahrzeug mit Sitz-/Lagerplätzen
 - „+ Neu“ im Menü startet das Fadenkreuz mit der gewählten Art
 - Waffe mit Basismodell: Striche und Abweichung auf den Balken, Varianten am Basismodell
+- Hinweis ohne festen Ort: kein Marker, Liste „überall“, Ort später festlegen
+- Textkorrektur: Export, Upload als Vorschlag, alt/neu, übernehmen
 - Handy (402 × 874): nichts ragt seitlich heraus, Steuerung/Logo/Quellenzeile/Suchfeld überlappen nicht, Menü ☰ und Liste auf-/zuklappen
 - Administrator: Ersteller-Filter, Benutzer über das Menü anlegen, fremde Pins bearbeiten
 
