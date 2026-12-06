@@ -281,7 +281,7 @@ textarea.small { min-height: 40px; }
 .fork { margin-top: 16px; }
 .fork .section-title, .merge .section-title { display: flex; align-items: center; gap: 6px; }
 .merge { margin-top: 16px; }
-.fork-no { min-width: 24px; height: 24px; padding: 0 6px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; background: var(--grad); color: #160b12; font-weight: 800; font-size: 12.5px; letter-spacing: 0; }
+.fork-no { min-width: 32px; height: 32px; padding: 0 4px; box-sizing: border-box; border-radius: 16px; margin-right: 4px; display: inline-flex; align-items: center; justify-content: center; background: var(--grad); color: #160b12; font-weight: 800; font-size: 13px; letter-spacing: 0; }
 .boosts { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip.boost { display: inline-flex; align-items: center; gap: 8px; padding: 3px 12px 3px 3px; border-radius: 999px; border: 1px solid var(--line-strong); background: none; color: var(--muted); cursor: pointer; }
 .chip.boost.on { color: var(--text); border-color: var(--c); background: color-mix(in srgb, var(--c) 16%, transparent); }

@@ -183,7 +183,8 @@ async function saved(t: Trail) {
 .reward:hover { background: var(--panel-hover); }
 .reward.boost { padding-left: 3px; }
 .reward.boost:hover { background: none; }
-.fork-no { min-width: 26px; height: 26px; padding: 0 6px; border-radius: 13px; display: inline-flex; align-items: center; justify-content: center; background: var(--grad); color: #160b12; font-family: var(--font); font-weight: 800; font-size: 13px; letter-spacing: 0; }
+/* gleiche Größe wie die Schrittnummern (TrailStepItem .num) */
+.fork-no { min-width: 34px; height: 34px; padding: 0 4px; box-sizing: border-box; flex: none; border-radius: 17px; border: 2px solid #fff; display: inline-flex; align-items: center; justify-content: center; background: var(--grad); color: #160b12; font-family: var(--font); font-weight: 800; font-size: 15px; letter-spacing: 0; margin-right: 6px; }
 .toolbar { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin: 14px 0 6px; font-size: 14px; }
 .progress strong { color: #4ade80; }
 .toggle { display: flex; align-items: center; gap: 6px; color: var(--muted); cursor: pointer; }

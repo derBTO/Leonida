@@ -1,5 +1,9 @@
 # Änderungsprotokoll
 
+## v1.13.1 – Verzweigungsnummer in Schrittgröße (06.12.2026)
+
+- Die Nummer der Verzweigung hat in Puzzle-Ansicht und Editor dieselbe Größe wie die Schrittnummern.
+
 ## v1.13.0 – Werte-Boosts, neue Schrittnummern (06.12.2026)
 
 - **Werte-Boost als Belohnung:** Puzzle können Gesundheit (Herz), Ausdauer (Blitz) oder Fokus (Auge) als Belohnung haben, ohne Betrag. Die Symbole in Farben wie im Spiel erscheinen bei der Belohnung im Puzzle und in der Puzzle-Liste.
