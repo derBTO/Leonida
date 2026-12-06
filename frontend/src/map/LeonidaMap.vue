@@ -10,7 +10,7 @@ import { load, save } from '../lib/storage'
 import { usePins } from '../stores/pins'
 import { useSession } from '../stores/session'
 import { useTrails } from '../stores/trails'
-import { pathSteps, stepLabels } from '../lib/trailSteps'
+import { pathRanks, pathSteps, stepLabels } from '../lib/trailSteps'
 import { useUi } from '../stores/ui'
 import { fromLatLng, LeonidaCRS, toLatLng } from './crs'
 import './map.css'
@@ -263,9 +263,11 @@ function drawTrail() {
   const drawn = new Set<string>()
   const branchIds = trail.branches.length ? trail.branches.map((_, b) => b) : [null]
   for (const branch of branchIds) {
-    const groups = new Map<number, typeof shown>()
-    for (const s of pathSteps(shown, branch)) groups.set(s.position, [...(groups.get(s.position) ?? []), s])
-    const ordered = [...groups.entries()].sort((a, b) => a[0] - b[0]).map(([, g]) => g)
+    // aufeinanderfolgende Schritte mit gleicher Nummer im selben Abschnitt sind parallel (eine Gruppe)
+    const path = pathSteps(shown, branch)
+    const ranks = pathRanks(path)
+    const ordered: (typeof shown)[] = []
+    for (const s of path) (ordered[ranks.get(s.id)!] ??= []).push(s)
     for (let i = 0; i + 1 < ordered.length; i++) {
       for (const a of ordered[i]) for (const b of ordered[i + 1]) {
         const key = `${a.id}-${b.id}`

@@ -49,7 +49,7 @@ cd backend && php artisan scramble:export --path=../docs/openapi.json
 | POST | `/api/admin/catalog-import/{weapons|vehicles}` | CSV-Import (`file`, `dry_run`, `overwrite`), siehe [KATALOG-IMPORT.md](KATALOG-IMPORT.md) | Admin |
 | GET | `/api/admin/catalog-template/{weapons|vehicles}` | CSV-Vorlage | Admin |
 | GET | `/api/trails` | Puzzle (`q`, `author`); mit eigenem Fortschritt (`steps_done`/`steps_total` entlang eines Wegs), `branch_count` und Belohnungsnamen (`rewards`) | öffentlich |
-| GET | `/api/trails/{id}` | Puzzle mit Belohnung (`weapons`, `vehicles`), Strangnamen (`branches`) und Schritten (`branch`: null = gemeinsam, 0–3 = Strang A–D) | öffentlich |
+| GET | `/api/trails/{id}` | Puzzle mit Belohnung (`weapons`, `vehicles`, `boosts`: health, stamina, focus), Strangnamen (`branches`) und Schritten (`branch`: null = gemeinsam, 0–3 = Strang A–D) | öffentlich |
 | POST / PUT / DELETE | `/api/trails…` | Puzzle anlegen, ändern (`weapon_ids`, `vehicle_ids`; Schritte als Ganzes, `id` behält Fortschritt, `parallel`, `pin_id` nur Hinweise; Verzweigung: `branches` mit 2–4 Namen, Schritte mit `branch`; Reihenfolge gemeinsame Schritte, Strang-Schritte, optional gemeinsame Schritte danach (Zusammenführung); jeder Strang mit mindestens einem Schritt), löschen | angemeldet; ändern nur Ersteller oder Admin |
 | PUT | `/api/trails/{id}/steps/{step}/progress` | eigenen Fortschritt setzen (`done`) | angemeldet |
 | DELETE | `/api/trails/{id}/progress` | eigenen Fortschritt zurücksetzen | angemeldet |

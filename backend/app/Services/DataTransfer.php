@@ -110,6 +110,7 @@ class DataTransfer
                 'name' => $t->name,
                 'description' => $t->description,
                 'branches' => array_values($t->branches ?? []),
+                'boosts' => array_values($t->boosts ?? []),
                 'weapons' => $t->weapons->pluck('uuid')->all(),
                 'vehicles' => $t->vehicles->pluck('uuid')->all(),
                 'steps' => $t->steps->map(fn ($s) => ['position' => $s->position, 'branch' => $s->branch, 'title' => $s->title,
@@ -322,6 +323,7 @@ class DataTransfer
                 $trail ? $count['updated']++ : $count['created']++;
                 $trail ??= new Trail(['uuid' => $row['uuid']]);
                 $trail->fill(['name' => $row['name'], 'description' => $row['description'] ?? null, 'branches' => array_values($row['branches'] ?? []),
+                    'boosts' => array_values(array_intersect(array_keys(Trail::BOOSTS), $row['boosts'] ?? [])),
                     'created_by' => $userId($row['created_by'] ?? null), 'updated_by' => $userId($row['updated_by'] ?? null)]);
                 $trail->created_at = $row['created_at'] ?? now();
                 $trail->updated_at = $row['updated_at'] ?? now();
@@ -332,10 +334,16 @@ class DataTransfer
                 $trail->weapons()->sync($reward('weapons'));
                 $trail->vehicles()->sync($reward('vehicles'));
                 $trail->steps()->delete();
+                // Nummern neu berechnen (ältere Exporte zählten Stränge anders); parallel aus den alten Nummern
+                $rows = array_map(fn ($step, $i) => [
+                    'branch' => isset($step['branch']) && $step['branch'] !== null && $step['branch'] < count($row['branches'] ?? []) ? (int) $step['branch'] : null,
+                    'position' => (int) ($step['position'] ?? $i + 1),
+                ], array_values($row['steps'] ?? []), array_keys(array_values($row['steps'] ?? [])));
+                $positions = Trail::positions(Trail::parallelFlags($rows));
                 foreach (array_values($row['steps'] ?? []) as $i => $step) {
                     $pinId = $step['pin'] ?? null;
-                    $branch = isset($step['branch']) && $step['branch'] !== null && $step['branch'] < count($row['branches'] ?? []) ? (int) $step['branch'] : null;
-                    $trail->steps()->create(['position' => max(1, (int) ($step['position'] ?? $i + 1)), 'sort_order' => $i, 'branch' => $branch,
+                    $branch = $rows[$i]['branch'];
+                    $trail->steps()->create(['position' => $positions[$i], 'sort_order' => $i, 'branch' => $branch,
                         'title' => $step['title'], 'description' => $step['description'] ?? null,
                         'pin_id' => $pinId ? ($pinIds[$pinId] ?? Pin::query()->where('uuid', $pinId)->value('id')) : null]);
                 }

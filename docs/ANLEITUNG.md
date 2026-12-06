@@ -69,15 +69,15 @@ In der Ansicht bleibt oben alles vom Titel bis zu den Verknüpfungen stehen; dar
 Ein Puzzle verbindet Hinweise in fester Reihenfolge und führt zu einer **Belohnung**, zum Beispiel: Moses im Diner treffen → Zeitung lesen → Code am Tor → Belohnung Gil's Kalinga .50.
 
 1. Oben auf **Puzzle**, dann **Neues Puzzle**.
-2. Name und Beschreibung eintragen, unter **Belohnung** die Fahrzeuge und Waffen auswählen, die es am Ende gibt.
+2. Name und Beschreibung eintragen, unter **Belohnung** die Fahrzeuge und Waffen auswählen, die es am Ende gibt. Gibt es einen **Werte-Boost**, Gesundheit (Herz), Ausdauer (Blitz) oder Fokus (Auge) anklicken; ein Betrag ist nicht nötig, das Symbol erscheint bei der Belohnung.
 3. Für jeden Schritt Name und Beschreibung eintragen und den passenden **Hinweis** über die Suche auswählen. Fehlt er noch, legt **Hinweis auf Karte setzen** ihn direkt an; danach geht es im Puzzle weiter.
 4. Schritte ohne Hinweis sind erlaubt, etwa „Auf den Anruf warten“.
 5. **Parallel** ankreuzen, wenn die Reihenfolge zweier Schritte egal ist (sie heißen dann 2a und 2b).
 6. Speichern.
 
-**Verzweigung:** Hat ein Puzzle mehrere mögliche Enden, etwa weil man sich für A oder B entscheidet, unter den Schritten **Verzweigung hinzufügen** klicken. Es entstehen zwei **Stränge** (A und B) mit eigenem Namen, z. B. „Polizei rufen“ und „Selbst erledigen“. **Weiteren Strang** fügt bis zu vier hinzu. Die Schritte oben sind für alle gleich; danach geht es in genau einem Strang weiter. Die Stränge zählen ab der Verzweigung weiter: nach drei gemeinsamen Schritten heißen sie A4, A5 … und B4, B5 ….
+**Verzweigung:** Hat ein Puzzle mehrere mögliche Enden, etwa weil man sich für A oder B entscheidet, unter den Schritten **Verzweigung hinzufügen** klicken. Es entstehen zwei **Stränge** (A und B) mit eigenem Namen, z. B. „Polizei rufen“ und „Selbst erledigen“. **Weiteren Strang** fügt bis zu vier hinzu. Die Schritte oben sind für alle gleich; danach geht es in genau einem Strang weiter. Die Verzweigung hat selbst eine Nummer, die Stränge zählen eigenständig ab 1: nach zwei gemeinsamen Schritten ist die Verzweigung 3, die Schritte heißen A1, A2 … und B1, B2 ….
 
-**Zusammenführen:** Gibt es nach der Entscheidung wieder etwas, das alle machen können, egal welcher Strang gewählt wurde, unter den Strängen **Stränge zusammenführen** klicken. Die Schritte im Abschnitt **Danach für alle** gelten für jeden Weg und zählen nach dem längsten Strang weiter (z. B. A4, B4, B5 → 6). Auf der Karte laufen die Linien aller Stränge dort wieder zusammen. Nach der Zusammenführung gibt es keine weitere Verzweigung. Jeder Strang braucht mindestens einen Schritt. Bleibt beim Löschen nur ein Strang übrig, werden seine Schritte wieder gemeinsame Schritte.
+**Zusammenführen:** Gibt es nach der Entscheidung wieder etwas, das alle machen können, egal welcher Strang gewählt wurde, unter den Strängen **Stränge zusammenführen** klicken. Die Schritte im Abschnitt **Danach für alle** gelten für jeden Weg und machen mit der Nummer nach der Verzweigung weiter, egal wie lang die Stränge sind (1, 2, Verzweigung 3, A1 | B1, B2, B3, B4 → 4). Auf der Karte laufen die Linien aller Stränge dort wieder zusammen. Nach der Zusammenführung gibt es keine weitere Verzweigung. Jeder Strang braucht mindestens einen Schritt. Bleibt beim Löschen nur ein Strang übrig, werden seine Schritte wieder gemeinsame Schritte.
 
 Der Fortschritt zählt entlang eines Wegs: gemeinsame Schritte (vor und nach der Verzweigung) plus der Strang, in dem du schon am weitesten bist (ohne Fortschritt der längste). Auf der Karte führt von der Verzweigung aus je eine Linie in jeden Strang.
 

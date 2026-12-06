@@ -236,8 +236,10 @@ export interface TrailSummary {
   steps_done: number
   /** Anzahl Stränge (0 = keine Verzweigung) */
   branch_count?: number
-  /** Namen der Belohnungen (Waffen, Fahrzeuge) */
+  /** Namen der Belohnungen (Waffen, Fahrzeuge); Werte-Boosts stehen in boosts */
   rewards: string[]
+  /** Werte-Boosts als Belohnung */
+  boosts?: ('health' | 'focus' | 'stamina')[]
   pin_ids: number[]
   created_by_id: number | null
   created_by: string | null

@@ -10,7 +10,9 @@ import RichText from '../components/RichText.vue'
 import TrailStepItem from '../components/TrailStepItem.vue'
 import TrailForm from '../components/TrailForm.vue'
 import { formatDate } from '../lib/format'
-import { branchLetter, mergeIndex, stepLabels } from '../lib/trailSteps'
+import { boostInfo } from '../lib/boosts'
+import BoostIcon from '../components/BoostIcon.vue'
+import { branchLetter, forkNumber, mergeIndex, stepLabels } from '../lib/trailSteps'
 import { useSession } from '../stores/session'
 import { useTrails } from '../stores/trails'
 import { useUi } from '../stores/ui'
@@ -108,12 +110,14 @@ async function saved(t: Trail) {
             <button class="btn primary" type="button" :disabled="!trail.steps.some((s) => s.pin)" @click="showOnMap()"><MapIcon :size="16" /> Auf Karte zeigen</button>
           </div>
           <p v-if="trail.description" class="desc"><RichText :text="trail.description" /></p>
-          <div v-if="trail.vehicles.length || trail.weapons.length" class="rewards">
+          <div v-if="trail.vehicles.length || trail.weapons.length || trail.boosts?.length" class="rewards">
             <span class="label"><Trophy :size="15" /> Belohnung</span>
             <RouterLink v-for="v in trail.vehicles" :key="`v${v.id}`" :to="`/fahrzeuge/${v.id}`" class="reward"><Car :size="14" />{{ v.name }}</RouterLink>
             <RouterLink v-for="w in trail.weapons" :key="`w${w.id}`" :to="`/waffen/${w.id}`" class="reward" :class="{ 'legendary-name': w.is_legendary }">
               <PistolIcon :size="14" />{{ w.name }}<LegendaryStar v-if="w.is_legendary" :size="13" />
             </RouterLink>
+            <span v-for="b in trail.boosts ?? []" :key="b" class="reward boost" :style="{ '--c': boostInfo(b).color }" :title="`Werte-Boost: ${boostInfo(b).label}`">
+              <BoostIcon :boost="b" :size="22" />{{ boostInfo(b).label }}</span>
           </div>
           <div class="toolbar">
             <span v-if="session.loggedIn" class="progress"><strong>{{ done }}</strong> von {{ trail.steps_total }} erledigt<template v-if="trail.branches.length"> (ein Weg)</template></span>
@@ -130,7 +134,7 @@ async function saved(t: Trail) {
               @toggle="toggle(s)" @reveal="trails.reveal(s.id)" @show="showOnMap(s)" />
           </ol>
           <section v-if="trail.branches.length" class="fork" aria-label="Verzweigung">
-            <div class="fork-head"><GitFork :size="16" /> Verzweigung <span class="faint">– je nach Entscheidung geht es in einem Strang weiter</span></div>
+            <div class="fork-head"><span class="fork-no">{{ forkNumber(trail.steps) }}</span><GitFork :size="16" /> Verzweigung <span class="faint">– je nach Entscheidung geht es in einem Strang weiter</span></div>
             <div class="branches" :style="{ '--n': trail.branches.length }">
               <div v-for="(name, b) in trail.branches" :key="b" class="branch">
                 <div class="branch-head"><span class="letter">{{ branchLetter(b) }}</span> {{ name }}</div>
@@ -177,6 +181,9 @@ async function saved(t: Trail) {
 .rewards .label { display: inline-flex; align-items: center; gap: 5px; color: #facc15; font-family: var(--font-display); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; font-size: 13px; margin-right: 4px; }
 .reward { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid var(--line-strong); border-radius: 999px; text-decoration: none; font-size: 13.5px; }
 .reward:hover { background: var(--panel-hover); }
+.reward.boost { padding-left: 3px; }
+.reward.boost:hover { background: none; }
+.fork-no { min-width: 26px; height: 26px; padding: 0 6px; border-radius: 13px; display: inline-flex; align-items: center; justify-content: center; background: var(--grad); color: #160b12; font-family: var(--font); font-weight: 800; font-size: 13px; letter-spacing: 0; }
 .toolbar { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin: 14px 0 6px; font-size: 14px; }
 .progress strong { color: #4ade80; }
 .toggle { display: flex; align-items: center; gap: 6px; color: var(--muted); cursor: pointer; }

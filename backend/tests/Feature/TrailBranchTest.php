@@ -26,9 +26,10 @@ class TrailBranchTest extends TestCase
         $this->actingAs($this->editor());
         $trail = $this->forked();
         $this->assertSame(['Polizei rufen', 'Selbst erledigen'], $trail['branches']);
-        $this->assertSame([1, 2, 3, 3, 4, 3], array_column($trail['steps'], 'position'));
+        $this->assertSame([1, 2, 1, 1, 2, 1], array_column($trail['steps'], 'position'));
         $this->assertSame([null, null, 0, 0, 0, 1], array_column($trail['steps'], 'branch'));
-        $this->assertSame(4, $trail['step_count']);
+        // 1, 2 und die Verzweigung als 3
+        $this->assertSame(3, $trail['step_count']);
         $this->assertSame(2, $trail['branch_count']);
         // ohne Fortschritt: gemeinsame Schritte plus längster Strang
         $this->assertSame([0, 5], [$trail['steps_done'], $trail['steps_total']]);
@@ -87,7 +88,7 @@ class TrailBranchTest extends TestCase
         $trail = Trail::query()->sole()->toApi();
         $this->assertSame(['Polizei rufen', 'Selbst erledigen'], $trail['branches']);
         $this->assertSame([null, null, 0, 0, 0, 1], array_column($trail['steps'], 'branch'));
-        $this->assertSame([1, 2, 3, 3, 4, 3], array_column($trail['steps'], 'position'));
+        $this->assertSame([1, 2, 1, 1, 2, 1], array_column($trail['steps'], 'position'));
     }
 
     public function test_branches_can_merge_again(): void
@@ -102,7 +103,7 @@ class TrailBranchTest extends TestCase
             ['title' => 'Feiern', 'parallel' => true],
             ['title' => 'Nachspiel'],
         ]])->assertCreated()->json('item');
-        $this->assertSame([[1, null], [2, 0], [2, 1], [3, 1], [4, null], [4, null], [5, null]],
+        $this->assertSame([[1, null], [1, 0], [1, 1], [2, 1], [3, null], [3, null], [4, null]],
             array_map(fn ($s) => [$s['position'], $s['branch']], $trail['steps']));
         // Weg = gemeinsam vorher + längster Strang + gemeinsam danach
         $this->assertSame(6, $this->getJson('/api/trails')->json('items.0.steps_total'));
@@ -110,5 +111,27 @@ class TrailBranchTest extends TestCase
         $this->postJson('/api/trails', ['name' => 'Kaputt', 'branches' => ['A', 'B'], 'steps' => [
             ['title' => 'a', 'branch' => 0], ['title' => 'b', 'branch' => 1], ['title' => 'zusammen'], ['title' => 'nochmal A', 'branch' => 0],
         ]])->assertJsonValidationErrors(['steps.3.branch' => 'Zusammenführung']);
+    }
+
+    public function test_numbering_rules_and_old_numbers(): void
+    {
+        $p = fn (array $steps) => Trail::positions(array_map(fn ($s) => ['branch' => $s[0], 'parallel' => $s[1] ?? false], $steps));
+        // 1, 2, Verzweigung 3, A1 A2 | B1 B2 B3 B4, dann 4
+        $this->assertSame([1, 2, 1, 2, 1, 2, 3, 4, 4], $p([[null], [null], [0], [0], [1], [1], [1], [1], [null]]));
+        // ohne gemeinsamen Anfang: Verzweigung 1, danach 2
+        $this->assertSame([1, 1, 2], $p([[0], [1], [null]]));
+        // alte Nummern (Strang zählte ab dem gemeinsamen Teil weiter) → neue, parallel bleibt erhalten
+        $old = [['branch' => null, 'position' => 1], ['branch' => null, 'position' => 2], ['branch' => 0, 'position' => 3], ['branch' => 0, 'position' => 3],
+            ['branch' => 1, 'position' => 3], ['branch' => 1, 'position' => 4], ['branch' => null, 'position' => 5]];
+        $this->assertSame([1, 2, 1, 1, 1, 2, 4], Trail::positions(Trail::parallelFlags($old)));
+    }
+
+    public function test_stat_boosts_as_reward(): void
+    {
+        $this->actingAs($this->editor());
+        $trail = $this->postJson('/api/trails', ['name' => 'Training', 'boosts' => ['stamina', 'health'], 'steps' => [['title' => 'Laufen']]])->assertCreated()->json('item');
+        $this->assertSame(['health', 'stamina'], $trail['boosts']);
+        $this->assertSame(['health', 'stamina'], $this->getJson('/api/trails')->json('items.0.boosts'));
+        $this->postJson('/api/trails', ['name' => 'X', 'boosts' => ['luck'], 'steps' => [['title' => 'a']]])->assertJsonValidationErrors('boosts.0');
     }
 }

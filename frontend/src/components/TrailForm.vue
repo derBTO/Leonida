@@ -7,10 +7,12 @@ import { useRoute, useRouter } from 'vue-router'
 import { usePins } from '../stores/pins'
 import { useTrails, type TrailDraft, type TrailDraftStep } from '../stores/trails'
 import { useUi } from '../stores/ui'
-import { branchLetter, draftPositions, MAX_BRANCHES, stepLabels } from '../lib/trailSteps'
+import { MAX_BRANCHES, branchLetter, draftPositions, forkNumber, stepLabels } from '../lib/trailSteps'
 import Modal from './Modal.vue'
 import CatalogPicker from './CatalogPicker.vue'
 import TrailFormStep from './TrailFormStep.vue'
+import { BOOSTS, type Boost } from '../lib/boosts'
+import BoostIcon from './BoostIcon.vue'
 
 /**
  * Puzzle anlegen/bearbeiten: Name, Beschreibung, Belohnung und geordnete Schritte (optional parallel).
@@ -38,6 +40,7 @@ const fromTrail = () => ({
   name: props.trail?.name ?? '',
   description: props.trail?.description ?? '',
   weapons: (props.trail?.weapons ?? []) as WeaponSummary[],
+  boosts: [...(props.trail?.boosts ?? [])] as Boost[],
   vehicles: (props.trail?.vehicles ?? []) as VehicleSummary[],
   branches: [...(props.trail?.branches ?? [])],
   steps: props.trail
@@ -49,7 +52,7 @@ const fromTrail = () => ({
     : [row(), row()],
 })
 const form = reactive(props.draft
-  ? { name: props.draft.name, description: props.draft.description, weapons: props.draft.weapons, vehicles: props.draft.vehicles, branches: props.draft.branches ?? [], steps: props.draft.steps.map((x) => ({ ...x, branch: x.branch ?? null })) }
+  ? { name: props.draft.name, description: props.draft.description, weapons: props.draft.weapons, vehicles: props.draft.vehicles, boosts: [...(props.draft.boosts ?? [])], branches: props.draft.branches ?? [], steps: props.draft.steps.map((x) => ({ ...x, branch: x.branch ?? null })) }
   : fromTrail())
 // Nach dem Pin-Setzen gilt der Entwurf als ungespeicherte Änderung
 const initial = props.draft ? '' : JSON.stringify(form)
@@ -123,6 +126,11 @@ function removeBranch(b: number) {
   normalize()
 }
 const err = (k: string) => errors.value[k]?.[0]
+function toggleBoost(b: Boost) {
+  form.boosts = form.boosts.includes(b) ? form.boosts.filter((x) => x !== b) : BOOSTS.map((x) => x.key).filter((k) => k === b || form.boosts.includes(k))
+}
+/** Nummer der Verzweigung im Entwurf (gemeinsame Schritte davor + 1) */
+const forkNo = computed(() => forkNumber(form.steps.map((s, i) => ({ branch: serverBranch(s.branch), position: draftPositions(form.steps.map((x) => ({ ...x, branch: serverBranch(x.branch) })))[i] }))))
 
 function close() {
   trails.draft = null
@@ -138,6 +146,7 @@ function placeOnMap(s: StepRow, roaming = false) {
     name: form.name,
     description: form.description,
     weapons: [...form.weapons],
+    boosts: [...form.boosts],
     vehicles: [...form.vehicles],
     branches: [...form.branches],
     steps: form.steps.map((x) => ({ ...x })),
@@ -156,6 +165,7 @@ async function save() {
     name: form.name,
     description: form.description,
     weapon_ids: form.weapons.map((w) => w.id),
+    boosts: form.boosts,
     vehicle_ids: form.vehicles.map((v) => v.id),
     branches: form.branches,
     steps: form.steps.map((s, i) => ({ id: s.id, title: s.title, description: s.description, pin_id: s.pin_id, parallel: !isFirst(i) && s.parallel, branch: serverBranch(s.branch) })),
@@ -198,6 +208,13 @@ async function save() {
         <div class="label">Waffen</div>
         <CatalogPicker kind="weapons" v-model="form.weapons" />
       </div>
+      <div class="field block">
+        <div class="label">Werte-Boost</div>
+        <div class="boosts">
+          <button v-for="b in BOOSTS" :key="b.key" type="button" class="chip boost" :class="{ on: form.boosts.includes(b.key) }" :style="{ '--c': b.color }"
+            :aria-pressed="form.boosts.includes(b.key)" @click="toggleBoost(b.key)"><BoostIcon :boost="b.key" :size="22" /> {{ b.label }}</button>
+        </div>
+      </div>
 
       <div class="section-title">Schritte</div>
       <p class="faint info">Jeder Schritt zeigt auf einen Hinweis. Fehlt er noch, legt „Hinweis auf Karte setzen“ ihn an – oder „Hinweis ohne Ort“ für etwas, das überall auftauchen kann; danach geht es hier weiter. „Parallel“ = gleiche Nummer wie der Schritt darüber (Reihenfolge egal). Ein Schritt ohne Hinweis ist erlaubt, z. B. „Auf Anruf warten“.</p>
@@ -209,8 +226,8 @@ async function save() {
       <button v-if="!form.branches.length" class="btn" type="button" title="Das Puzzle teilt sich hier, z. B. nach einer Entscheidung" @click="addFork"><GitFork :size="15" /> Verzweigung hinzufügen</button>
 
       <section v-if="form.branches.length" class="fork" aria-label="Verzweigung">
-        <div class="section-title"><GitFork :size="15" /> Verzweigung</div>
-        <p class="faint info">Nach den Schritten oben geht es je nach Entscheidung in einem der Stränge weiter; jeder Strang zählt ab der Verzweigung weiter, z. B. A3, B3. Gibt es danach wieder etwas für alle, die Stränge unten zusammenführen.</p>
+        <div class="section-title"><span class="fork-no">{{ forkNo }}</span><GitFork :size="15" /> Verzweigung</div>
+        <p class="faint info">Nach den Schritten oben geht es je nach Entscheidung in einem der Stränge weiter. Die Verzweigung hat selbst eine Nummer, jeder Strang zählt ab 1 (A1, A2 … B1 …). Gibt es danach wieder etwas für alle, die Stränge unten zusammenführen; dort geht es mit der nächsten Nummer weiter.</p>
         <div v-if="err('branches')" class="error-text">{{ err('branches') }}</div>
         <div v-for="(_, b) in form.branches" :key="b" class="branch">
           <div class="branch-head">
@@ -230,7 +247,7 @@ async function save() {
 
       <section v-if="form.branches.length && indexed(AFTER).length" class="merge" aria-label="Zusammenführung">
         <div class="section-title"><GitMerge :size="15" /> Danach für alle</div>
-        <p class="faint info">Diese Schritte gelten wieder für alle, egal welcher Strang gewählt wurde. Sie zählen nach dem längsten Strang weiter.</p>
+        <p class="faint info">Diese Schritte gelten wieder für alle, egal welcher Strang gewählt wurde, und zählen nach der Verzweigung weiter.</p>
         <ol class="steps">
           <TrailFormStep v-for="{ s, i } in indexed(AFTER)" :key="s.key" :step="s" :index="i" :label="numbers[i]" :first="isFirst(i)" :last="isLast(i)" :err="err"
             @place="placeOnMap(s, $event)" @move="move(i, $event)" @remove="remove(i)" />
@@ -264,6 +281,10 @@ textarea.small { min-height: 40px; }
 .fork { margin-top: 16px; }
 .fork .section-title, .merge .section-title { display: flex; align-items: center; gap: 6px; }
 .merge { margin-top: 16px; }
+.fork-no { min-width: 24px; height: 24px; padding: 0 6px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; background: var(--grad); color: #160b12; font-weight: 800; font-size: 12.5px; letter-spacing: 0; }
+.boosts { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip.boost { display: inline-flex; align-items: center; gap: 8px; padding: 3px 12px 3px 3px; border-radius: 999px; border: 1px solid var(--line-strong); background: none; color: var(--muted); cursor: pointer; }
+.chip.boost.on { color: var(--text); border-color: var(--c); background: color-mix(in srgb, var(--c) 16%, transparent); }
 .branch { border: 1px solid var(--line-strong); border-radius: 12px; padding: 10px; margin-bottom: 10px; }
 .branch-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
 .branch-head .input { flex: 1; }

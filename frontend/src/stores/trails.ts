@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 import { api } from '../api/client'
 import type { Trail, VehicleSummary, WeaponSummary } from '../api/types'
 import { load, save } from '../lib/storage'
-import { pathSteps } from '../lib/trailSteps'
+import { pathRanks, pathSteps } from '../lib/trailSteps'
 import { useSession } from './session'
 import { useUi } from './ui'
 
@@ -20,6 +20,7 @@ export interface TrailDraft {
   description: string
   weapons: WeaponSummary[]
   vehicles: VehicleSummary[]
+  boosts?: ('health' | 'focus' | 'stamina')[]
   branches: string[]
   steps: TrailDraftStep[]
   stepKey: number
@@ -78,8 +79,16 @@ export const useTrails = defineStore('trails', () => {
     if (!spoiler.value || revealed.value.has(stepId)) return false
     const step = trail.steps.find((s) => s.id === stepId)
     if (!step || step.done) return false
-    const firstOpen = pathSteps(trail.steps, step.branch).find((s) => !s.done)
-    return !!firstOpen && step.position > firstOpen.position
+    // Weg des Schritts; gemeinsame Schritte nach der Zusammenführung folgen dem Strang mit dem meisten Fortschritt
+    let branch = step.branch
+    if (branch == null && trail.branches.length) {
+      const done = trail.branches.map((_, b) => trail.steps.filter((s) => s.branch === b && s.done).length)
+      branch = done.indexOf(Math.max(...done))
+    }
+    const path = pathSteps(trail.steps, branch)
+    const firstOpen = path.find((s) => !s.done)
+    const ranks = pathRanks(path)
+    return !!firstOpen && (ranks.get(step.id) ?? 0) > (ranks.get(firstOpen.id) ?? 0)
   }
 
   async function activate(id: number, stepId?: number) {

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import BoostIcon from '../components/BoostIcon.vue'
 import { Plus, Puzzle, Search, Trophy } from 'lucide-vue-next'
 import { computed, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
@@ -72,7 +73,8 @@ function created(t: Trail) {
       <RouterLink v-for="t in shown" :key="t.id" :to="`/puzzle/${t.id}`" class="tile panel">
         <div class="top"><Puzzle :size="18" /><h3>{{ t.name }}</h3></div>
         <p v-if="t.description" class="desc muted">{{ t.description }}</p>
-        <p v-if="t.rewards.length" class="reward-line"><Trophy :size="13" /> {{ t.rewards.join(', ') }}</p>
+        <p v-if="t.rewards.length || t.boosts?.length" class="reward-line"><Trophy :size="13" /> {{ t.rewards.join(', ') }}
+          <BoostIcon v-for="b in t.boosts ?? []" :key="b" :boost="b" :size="20" /></p>
         <div class="meta faint">{{ t.step_count }} Schritt{{ t.step_count === 1 ? '' : 'e' }}<template v-if="t.branch_count"> · verzweigt in {{ t.branch_count }} Stränge</template><template v-if="t.created_by"> · von {{ t.created_by }}</template></div>
         <div v-if="session.loggedIn && t.steps_total" class="bar" :title="`${t.steps_done} von ${t.steps_total} erledigt`">
           <span :style="{ width: `${pct(t)}%` }" />

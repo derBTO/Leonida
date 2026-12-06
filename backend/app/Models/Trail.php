@@ -13,9 +13,65 @@ class Trail extends Model
 {
     protected $guarded = ['id'];
 
+    /** Werte-Boosts als Belohnung (kein Betrag, nur welcher Wert) */
+    public const BOOSTS = ['health' => 'Gesundheit', 'stamina' => 'Ausdauer', 'focus' => 'Fokus'];
+
     protected function casts(): array
     {
-        return ['branches' => 'array'];
+        return ['branches' => 'array', 'boosts' => 'array'];
+    }
+
+    /**
+     * Schrittnummern (gleiche Regeln wie frontend/src/lib/trailSteps.ts):
+     * - gemeinsame Schritte zählen 1, 2, 3 …; die Verzweigung selbst bekommt die nächste Nummer (z. B. 3)
+     * - jeder Strang zählt eigenständig ab 1 (A1, A2 … B1 …)
+     * - nach der Zusammenführung geht es mit der Nummer nach der Verzweigung weiter (4), egal wie lang die Stränge sind
+     * - parallel = gleiche Nummer wie der vorige Schritt desselben Abschnitts; der erste eines Abschnitts nie
+     *
+     * @param  array<int, array{branch: ?int, parallel: bool}>  $steps
+     * @return int[]
+     */
+    public static function positions(array $steps): array
+    {
+        $common = 0;
+        $fork = null;
+        $last = [];
+        $merged = false;
+        $out = [];
+        foreach ($steps as $s) {
+            $b = $s['branch'] ?? null;
+            if ($b === null) {
+                $first = $common === 0;
+                if ($last && ! $merged) {
+                    // Zusammenführung: weiter nach der Nummer der Verzweigung
+                    $merged = true;
+                    $common = $fork;
+                    $first = true;
+                }
+                $prev = $common;
+            } else {
+                $fork ??= $common + 1;
+                $prev = $last[$b] ?? 0;
+                $first = ! isset($last[$b]);
+            }
+            $position = (! empty($s['parallel']) && ! $first) ? $prev : $prev + 1;
+            if ($b === null) {
+                $common = $position;
+            } else {
+                $last[$b] = $position;
+            }
+            $out[] = $position;
+        }
+
+        return $out;
+    }
+
+    /** Aus gespeicherten Nummern ableiten, welche Schritte parallel zum vorigen sind (gleiche Nummer, gleicher Abschnitt) */
+    public static function parallelFlags(array $steps): array
+    {
+        return array_map(fn ($s, $i) => ['branch' => $s['branch'] ?? null,
+            'parallel' => $i > 0 && ($steps[$i - 1]['branch'] ?? null) === ($s['branch'] ?? null) && (int) $steps[$i - 1]['position'] === (int) $s['position']],
+            $steps, array_keys($steps));
     }
 
     public function steps(): HasMany
@@ -55,9 +111,14 @@ class Trail extends Model
             ->pluck('trail_step_id')->mapWithKeys(fn ($id) => [(int) $id => true])->all();
     }
 
+    /** Anzahl Nummern im gemeinsamen Weg („Schritt 2 von 3“): die Verzweigung zählt als eine Nummer */
     public function stepCount(): int
     {
-        return (int) $this->steps->max('position');
+        $common = (int) $this->steps->whereNull('branch')->max('position');
+        $branched = $this->steps->whereNotNull('branch')->isNotEmpty();
+        $merged = $branched && $this->steps->whereNull('branch')->contains(fn ($s) => $s->sort_order > $this->steps->whereNotNull('branch')->min('sort_order'));
+
+        return $branched && ! $merged ? $common + 1 : $common;
     }
 
     /**
@@ -91,6 +152,7 @@ class Trail extends Model
             'branch_count' => count($this->branches ?? []),
             'rewards' => $this->relationLoaded('weapons') && $this->relationLoaded('vehicles')
                 ? [...$this->weapons->pluck('name')->all(), ...$this->vehicles->pluck('name')->all()] : [],
+            'boosts' => array_values($this->boosts ?? []),
             'pin_ids' => $this->steps->pluck('pin_id')->filter()->unique()->values()->map(fn ($id) => (int) $id)->all(),
             'created_by_id' => $this->created_by,
             'created_by' => $this->createdBy?->username,

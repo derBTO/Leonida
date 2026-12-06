@@ -1,5 +1,11 @@
 # Änderungsprotokoll
 
+## v1.13.0 – Werte-Boosts, neue Schrittnummern (06.12.2026)
+
+- **Werte-Boost als Belohnung:** Puzzle können Gesundheit (Herz), Ausdauer (Blitz) oder Fokus (Auge) als Belohnung haben, ohne Betrag. Die Symbole in Farben wie im Spiel erscheinen bei der Belohnung im Puzzle und in der Puzzle-Liste.
+- **Neue Schrittnummern bei Verzweigungen:** Die Verzweigung hat selbst eine Nummer, jeder Strang zählt eigenständig ab 1 (A1, A2 … B1 …), nach der Zusammenführung geht es mit der Nummer nach der Verzweigung weiter, statt nach dem längsten Strang. Bestehende Puzzle werden beim Deploy umnummeriert; Export/Import rechnen die Nummern ebenfalls neu.
+- Spoiler-Schutz und Kartenlinien richten sich nach der Reihenfolge der Schritte statt nach den Nummern.
+
 ## v1.12.0 – Stränge zusammenführen (05.12.2026)
 
 - Verzweigte Puzzle können wieder **zusammengeführt** werden: Im Puzzle-Editor unter den Strängen „Stränge zusammenführen“; die Schritte unter **Danach für alle** gelten für jeden Weg und zählen nach dem längsten Strang weiter (A2, B2, B3 → 4). Detailansicht, Fortschritt, Spoiler-Schutz und Kartenlinien berücksichtigen das; die Linien aller Stränge laufen dort zusammen.

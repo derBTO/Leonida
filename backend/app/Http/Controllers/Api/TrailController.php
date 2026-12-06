@@ -51,6 +51,7 @@ class TrailController extends Controller
                 'name' => $data['name'],
                 'description' => $data['description'],
                 'branches' => $data['branches'],
+                'boosts' => $data['boosts'],
                 'created_by' => Auth::id(),
                 'updated_by' => Auth::id(),
             ]);
@@ -71,7 +72,7 @@ class TrailController extends Controller
         $data = $this->validated($request);
         DB::transaction(function () use ($trail, $data) {
             $before = ['name' => $trail->name, 'steps' => $trail->steps()->count()];
-            $trail->fill(['name' => $data['name'], 'description' => $data['description'], 'branches' => $data['branches'], 'updated_by' => Auth::id()]);
+            $trail->fill(['name' => $data['name'], 'description' => $data['description'], 'branches' => $data['branches'], 'boosts' => $data['boosts'], 'updated_by' => Auth::id()]);
             $trail->touch();
             $trail->save();
             $this->syncSteps($trail, $data['steps']);
@@ -128,6 +129,8 @@ class TrailController extends Controller
             'steps.*.title' => ['required', 'string', 'max:200', 'regex:/\S/u'],
             'steps.*.description' => ['nullable', 'string', 'max:5000'],
             'steps.*.pin_id' => ['nullable', 'integer', Rule::exists('pins', 'id')->where('kind', 'hint')],
+            'boosts' => ['nullable', 'array'],
+            'boosts.*' => ['distinct', 'in:'.implode(',', array_keys(Trail::BOOSTS))],
             'weapon_ids' => ['nullable', 'array', 'max:100'],
             'weapon_ids.*' => ['distinct', 'integer', 'exists:weapons,id'],
             'vehicle_ids' => ['nullable', 'array', 'max:100'],
@@ -178,6 +181,8 @@ class TrailController extends Controller
             'name' => trim($data['name']),
             'description' => $blank($data['description'] ?? null),
             'weapon_ids' => array_values($data['weapon_ids'] ?? []),
+            // feste Reihenfolge wie im Spiel: Gesundheit, Ausdauer, Fokus
+            'boosts' => array_values(array_intersect(array_keys(Trail::BOOSTS), $data['boosts'] ?? [])),
             'vehicle_ids' => array_values($data['vehicle_ids'] ?? []),
             'branches' => array_map(fn ($n, $i) => is_string($n) && trim($n) !== '' ? trim($n) : 'Strang '.chr(65 + $i), $branches, array_keys($branches)),
             'steps' => array_map(fn ($s) => [
@@ -202,24 +207,10 @@ class TrailController extends Controller
     {
         $existing = $trail->steps()->get()->keyBy('id');
         $keep = [];
-        // Nummern: gemeinsamer Teil zählt hoch, jeder Strang zählt ab dem letzten gemeinsamen Schritt weiter;
-        // nach der Zusammenführung geht es nach dem längsten Strang weiter (A3, B3, B4 → 5)
-        $common = 0;
-        $last = [];
-        $merged = false;
+        $positions = Trail::positions($steps);
         foreach ($steps as $i => $s) {
             $b = $s['branch'] ?? null;
-            $merge = $b === null && $last && ! $merged;
-            $prev = $merge ? max($last) : ($b === null ? $common : ($last[$b] ?? $common));
-            $first = $merge || ($b === null ? $common === 0 : ! isset($last[$b]));
-            $merged = $merged || $merge;
-            // Erster Schritt (eines Strangs) ist nie parallel; parallel = gleiche Nummer wie der vorige
-            $position = ($s['parallel'] && ! $first) ? $prev : $prev + 1;
-            if ($b === null) {
-                $common = $position;
-            } else {
-                $last[$b] = $position;
-            }
+            $position = $positions[$i];
             $attrs = ['position' => $position, 'sort_order' => $i, 'title' => $s['title'], 'description' => $s['description'], 'pin_id' => $s['pin_id'], 'branch' => $b];
             $step = $s['id'] ? $existing->get($s['id']) : null;
             if ($step) {
