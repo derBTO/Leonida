@@ -44,6 +44,11 @@ const label = (s: TrailStep) => labels.value[trail.value?.steps.indexOf(s) ?? -1
 /** gemeinsame Schritte vor der Verzweigung und nach der Zusammenführung */
 const merge = computed(() => mergeIndex(trail.value?.steps ?? []))
 const common = computed(() => trail.value?.steps.filter((s, i) => s.branch == null && (merge.value < 0 || i < merge.value)) ?? [])
+/** Verzweigung gilt als erledigt, sobald ein Strang komplett abgehakt ist */
+const forkDone = computed(() => !!trail.value?.branches.some((_, b) => {
+  const steps = trail.value!.steps.filter((s) => s.branch === b)
+  return steps.length > 0 && steps.every((s) => s.done)
+}))
 const after = computed(() => (merge.value < 0 ? [] : trail.value?.steps.slice(merge.value) ?? []))
 /** parallel = gleiche Nummer wie der vorige Schritt desselben Strangs */
 const isParallel = (s: TrailStep) => {
@@ -134,7 +139,7 @@ async function saved(t: Trail) {
               @toggle="toggle(s)" @reveal="trails.reveal(s.id)" @show="showOnMap(s)" />
           </ol>
           <section v-if="trail.branches.length" class="fork" aria-label="Verzweigung">
-            <div class="fork-head"><span class="fork-no">{{ forkNumber(trail.steps) }}</span><GitFork :size="16" /> Verzweigung <span class="faint">– je nach Entscheidung geht es in einem Strang weiter</span></div>
+            <div class="fork-head"><span class="fork-no" :class="{ done: forkDone }" :title="forkDone ? 'Ein Strang ist erledigt' : undefined">{{ forkNumber(trail.steps) }}</span><GitFork :size="16" /> Verzweigung <span class="faint">– je nach Entscheidung geht es in einem Strang weiter</span></div>
             <div class="branches" :style="{ '--n': trail.branches.length }">
               <div v-for="(name, b) in trail.branches" :key="b" class="branch">
                 <div class="branch-head"><span class="letter">{{ branchLetter(b) }}</span> {{ name }}</div>
@@ -185,6 +190,7 @@ async function saved(t: Trail) {
 .reward.boost:hover { background: none; }
 /* gleiche Größe wie die Schrittnummern (TrailStepItem .num) */
 .fork-no { min-width: 34px; height: 34px; padding: 0 4px; box-sizing: border-box; flex: none; border-radius: 17px; border: 2px solid #fff; display: inline-flex; align-items: center; justify-content: center; background: var(--grad); color: #160b12; font-family: var(--font); font-weight: 800; font-size: 15px; letter-spacing: 0; margin-right: 6px; }
+.fork-no.done { background: #4ade80; }
 .toolbar { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin: 14px 0 6px; font-size: 14px; }
 .progress strong { color: #4ade80; }
 .toggle { display: flex; align-items: center; gap: 6px; color: var(--muted); cursor: pointer; }

@@ -79,6 +79,7 @@ test('Bearbeiter dürfen Fremdes nicht ändern und keine Waffen anlegen', async 
   await page.keyboard.press('Escape')
 
   await page.goto('/waffen')
+  await page.getByLabel('Fundort-Filter').selectOption('all')
   // legendäre Waffe: Name in Gelb mit Stern
   await expect(page.locator('h3.legendary-name', { hasText: 'E2E Test-Pistole' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Neue Waffe' })).toHaveCount(0)
@@ -290,6 +291,10 @@ test('Puzzle mit Verzweigung: gemeinsamer Schritt, dann Strang A und B', async (
   await page.locator('.step', { hasText: 'Aufs Revier' }).locator('.num').click()
   // Strang A gewählt: 1 + A (1) = 2
   await expect(page.locator('.progress')).toContainText('1 von 2 erledigt')
+  // Strang A komplett erledigt → auch die Abzweigung gilt als erledigt
+  await expect(page.locator('.fork-no')).toHaveClass(/done/)
+  await page.locator('.step', { hasText: 'Aufs Revier' }).locator('.num').click()
+  await expect(page.locator('.fork-no')).not.toHaveClass(/done/)
   await page.goto('/puzzle')
   await expect(page.locator('.meta', { hasText: 'verzweigt in 2 Stränge' })).toBeVisible()
 })
@@ -377,6 +382,7 @@ test('Ort mit Beute: Juwelier mit Geld und Schmuck, Ring um das Symbol, zählt a
 test('Fahrzeug mit Sitz- und Lagerplätzen; Kachel zeigt Rating und Plätze', async ({ page }) => {
   await login(page, 'e2e-admin')
   await page.goto('/fahrzeuge')
+  await page.getByLabel('Fundort-Filter').selectOption('all')
   await page.getByRole('button', { name: 'Neues Fahrzeug' }).click()
   await page.locator('#vf-name').fill('E2E Stanier')
   await page.locator('#vf-seats').fill('4')
@@ -386,6 +392,7 @@ test('Fahrzeug mit Sitz- und Lagerplätzen; Kachel zeigt Rating und Plätze', as
   await page.locator('button[type=submit][form=vehicle-form]').click()
   await expect(page.locator('.props')).toContainText('Lagerplätze')
   await page.goto('/fahrzeuge')
+  await page.getByLabel('Fundort-Filter').selectOption('all')
   const tile = page.locator('.tile', { hasText: 'E2E Stanier' })
   await expect(tile.locator('[title="On Road Rating"]')).toHaveText('633')
   await expect(tile.locator('[title="Off Road Rating"]')).toHaveText('350')
@@ -411,6 +418,7 @@ test('„Neu“ im Menü: Art wählen, Fadenkreuz, Editor mit dieser Art', async
 test('Waffe mit Basismodell: Striche auf den Balken, Varianten am Basismodell', async ({ page }) => {
   await login(page, 'e2e-admin')
   await page.goto('/waffen')
+  await page.getByLabel('Fundort-Filter').selectOption('all')
   await page.getByRole('button', { name: 'Neue Waffe' }).click()
   await page.locator('#wf-name').fill('E2E Sportflinte')
   await page.getByLabel('Schaden', { exact: true }).fill('7,2')
@@ -419,6 +427,7 @@ test('Waffe mit Basismodell: Striche auf den Balken, Varianten am Basismodell', 
   await expect(page.locator('h1')).toContainText('E2E Sportflinte')
 
   await page.goto('/waffen')
+  await page.getByLabel('Fundort-Filter').selectOption('all')
   await page.getByRole('button', { name: 'Neue Waffe' }).click()
   await page.locator('#wf-name').fill('E2E Woodhatch')
   await page.getByPlaceholder('Basismodell suchen …').fill('E2E Sport')
@@ -441,7 +450,40 @@ test('Waffe mit Basismodell: Striche auf den Balken, Varianten am Basismodell', 
   await expect(page.locator('.variants')).toContainText('E2E Woodhatch')
   await expect(page.locator('.stats .base')).toHaveCount(0)
   await page.goto('/waffen')
+  await page.getByLabel('Fundort-Filter').selectOption('all')
   await expect(page.locator('.tile', { hasText: 'E2E Woodhatch' }).locator('.mini u')).toHaveCount(2)
+})
+
+test('Waffen-Mods: Kategorien wählen, feste Reihenfolge in Detail und Kachel; Fundort-Filter', async ({ page }) => {
+  // Gast: Standard „Mit Fundort“
+  await page.goto('/waffen')
+  await expect(page.getByLabel('Fundort-Filter')).toHaveValue('found')
+  await expect(page.locator('.tile', { hasText: 'E2E Sportflinte' })).toHaveCount(0)
+  await page.getByLabel('Fundort-Filter').selectOption('all')
+  await expect(page.locator('.tile', { hasText: 'E2E Sportflinte' })).toBeVisible()
+
+  await login(page, 'e2e-admin')
+  await page.goto('/waffen')
+  await expect(page.getByLabel('Fundort-Filter')).toHaveValue('mine')
+  await page.getByLabel('Fundort-Filter').selectOption('all')
+  await page.getByRole('button', { name: 'Neue Waffe' }).click()
+  await page.locator('#wf-name').fill('E2E Unikat')
+  // bewusst in falscher Reihenfolge anklicken
+  await page.locator('.mod-chip', { hasText: 'Schaft' }).click()
+  await page.locator('.mod-chip', { hasText: 'Lauf' }).click()
+  await page.locator('.mod-chip', { hasText: 'Visier' }).click()
+  await page.locator('.mod-chip', { hasText: 'Schaft' }).click()
+  await page.locator('.mod-chip', { hasText: 'Schaft' }).click()
+  await expect(page.locator('.mod-chip.on')).toHaveCount(3)
+  await page.locator('button[type=submit][form=weapon-form]').click()
+  await expect(page.locator('h1')).toContainText('E2E Unikat')
+  expect(await page.locator('.mods-row img').evaluateAll((els) => els.map((e) => e.getAttribute('title')))).toEqual(['Lauf', 'Visier', 'Schaft'])
+  await page.screenshot({ path: test.info().outputPath('mods.png') })
+
+  await page.goto('/waffen')
+  await expect(page.locator('.tile', { hasText: 'E2E Unikat' })).toHaveCount(0) // ohne Fundort
+  await page.getByLabel('Fundort-Filter').selectOption('all')
+  await expect(page.locator('.tile', { hasText: 'E2E Unikat' }).locator('.mods img')).toHaveCount(3)
 })
 
 test('Hinweis ohne festen Ort: kein Marker, in Liste und Puzzle, später Ort festlegen', async ({ page }) => {

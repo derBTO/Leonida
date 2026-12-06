@@ -117,7 +117,11 @@ export interface WeaponSummary {
   stats: WeaponStats
   /** Werte des Basismodells (Referenzstriche auf den Balken), falls hinterlegt */
   base_stats?: WeaponStats | null
+  /** Mod-Kategorien (fest verbaut), z. B. ['light', 'stock'] */
+  mods?: string[]
   location_count?: number
+  /** Ersteller der Fundorte (Filter „Von mir gefunden“) */
+  finder_ids?: number[]
 }
 
 export interface WeaponRef {
@@ -162,6 +166,7 @@ export interface VehicleSummary {
   rating_on_road: number | null
   rating_off_road: number | null
   location_count?: number
+  finder_ids?: number[]
 }
 
 export interface Vehicle extends VehicleSummary {

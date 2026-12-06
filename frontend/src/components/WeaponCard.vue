@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
+import ModIcons from './ModIcons.vue'
 import type { Weapon } from '../api/types'
 import LegendaryStar from './LegendaryStar.vue'
 import MediaImage from './MediaImage.vue'
@@ -34,6 +35,7 @@ const name = (v: { name: string } | null) => v?.name ?? '–'
       <StatBar label="Handling" :value="weapon.stats.handling" :base="weapon.base?.stats.handling" />
       <StatBar label="Reichweite" :value="weapon.stats.range" :base="weapon.base?.stats.range" />
       <p v-if="weapon.base" class="legend faint"><span class="mark" /> Strich = Wert des Basismodells {{ weapon.base.name }}</p>
+      <div v-if="weapon.mods?.length" class="mods-row"><span class="mods-label">Mods</span><ModIcons :mods="weapon.mods" :size="34" /></div>
     </div>
     <p v-if="weapon.notes" class="notes">{{ weapon.notes }}</p>
     <SourceLink v-if="weapon.source" :source="weapon.source" />
@@ -45,6 +47,8 @@ const name = (v: { name: string } | null) => v?.name ?? '–'
 .props .wide { grid-column: 1 / -1; }
 .variants { display: flex; flex-wrap: wrap; gap: 4px 12px; }
 .variants a, .props a { display: inline-flex; align-items: center; gap: 3px; }
+.mods-row { display: flex; align-items: center; gap: 14px; margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line); }
+.mods-label { font-family: var(--font-display); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; font-size: 16px; }
 .legend { margin: 10px 0 0; font-size: 12.5px; display: flex; align-items: center; gap: 8px; }
 .legend .mark { display: inline-block; width: 5px; height: 13px; background: #f4f2f8; border: 1.5px solid #0b0a12; border-radius: 1px; }
 </style>

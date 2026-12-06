@@ -20,6 +20,8 @@ Fehlt eine Waffe oder ein Fahrzeug im Katalog, bitte den Administrator fragen.
 
 **Basismodell (Administrator):** Viele legendäre Waffen sind Varianten einer normalen Waffe mit anderen Werten. Im Waffen-Formular unter **Basismodell** die normale Waffe wählen; „Werte vom Basismodell übernehmen“ füllt die Werte als Startpunkt. In der Waffenansicht zeigt dann ein senkrechter Strich auf jedem Balken den Wert des Basismodells, darunter steht die Abweichung (z. B. „+0,8 zum Basismodell“), auch die Kacheln der Übersicht zeigen die Striche. Beim Basismodell stehen umgekehrt alle seine Varianten.
 
+**Mods (Administrator):** Im Waffen-Formular unter **Mods** die Kategorien anklicken, die die Waffe fest verbaut hat (Lauf, Vordergriff, Lampe, Magazin, Schalldämpfer, Visier, Schaft), etwa bei Unique-Waffen. Die Symbole erscheinen wie im Spiel in dieser Reihenfolge in der Waffenansicht unter den Werten und auf den Kacheln.
+
 **Textkorrektur (Administrator):** Unter **Verwaltung → Textkorrektur** lassen sich alle Texte auf Rechtschreibung und Grammatik prüfen:
 
 1. **Texte exportieren** lädt eine JSON-Datei mit allen Titeln, Beschreibungen, Hinweis-Schritten, Codes, Bildunterschriften, Puzzle-Texten und Katalog-Notizen.
@@ -79,6 +81,8 @@ Ein Puzzle verbindet Hinweise in fester Reihenfolge und führt zu einer **Belohn
 
 **Zusammenführen:** Gibt es nach der Entscheidung wieder etwas, das alle machen können, egal welcher Strang gewählt wurde, unter den Strängen **Stränge zusammenführen** klicken. Die Schritte im Abschnitt **Danach für alle** gelten für jeden Weg und machen mit der Nummer nach der Verzweigung weiter, egal wie lang die Stränge sind (1, 2, Verzweigung 3, A1 | B1, B2, B3, B4 → 4). Auf der Karte laufen die Linien aller Stränge dort wieder zusammen. Nach der Zusammenführung gibt es keine weitere Verzweigung. Jeder Strang braucht mindestens einen Schritt. Bleibt beim Löschen nur ein Strang übrig, werden seine Schritte wieder gemeinsame Schritte.
 
+Ist ein Strang komplett abgehakt, wird die Nummer der Verzweigung grün.
+
 Der Fortschritt zählt entlang eines Wegs: gemeinsame Schritte (vor und nach der Verzweigung) plus der Strang, in dem du schon am weitesten bist (ohne Fortschritt der längste). Auf der Karte führt von der Verzweigung aus je eine Linie in jeden Strang.
 
 **Unterwegs:** Im Puzzle auf **Auf Karte zeigen** klicken. Die Schritte erscheinen nummeriert und mit einer Linie verbunden. Karte und Liste zeigen dann nur noch die Hinweise dieses Puzzles und die mit ihnen verknüpften Orte; die übrigen Filter ruhen. **Puzzle schließen** (in der Seitenleiste oder in der Leiste unten) zeigt wieder alles. In der Leiste unten mit ← und → von Schritt zu Schritt springen und erledigte Schritte abhaken; ein Klick auf die Nummer öffnet den Hinweis. Dein Fortschritt gehört nur dir.
@@ -93,6 +97,7 @@ Der Fortschritt zählt entlang eines Wegs: gemeinsame Schritte (vor und nach der
 - **Easteregg:** Der Filter-Chip zeigt nur Eastereggs. Sonst erscheinen sie ganz normal mit ihrem Ei-Symbol in Karte und Liste.
 - **Ersteller:** nur eigene Einträge („Meine“) oder die einer bestimmten Person zeigen. Bei Waffen und Fahrzeugen zählen auch Einträge, die die Person bearbeitet hat.
 - **Nur im Kartenausschnitt:** Liste auf den sichtbaren Bereich beschränken.
+- **Fundort (Waffen und Fahrzeuge):** „Mit Fundort“ zeigt nur, was schon irgendwo gefunden wurde, „Von mir gefunden“ nur das, wofür du selbst einen Pin eingetragen hast, „Alle“ den ganzen Katalog. Standard: für Gäste „Mit Fundort“, angemeldet „Von mir gefunden“. Als Fund zählen Loot-Pins und Orte (auch Ammu-Nation mit exklusiven Waffen und Hinweise mit Ort), nicht aber Puzzle-Belohnungen und Hinweise ohne festen Ort.
 
 Die Schaltfläche zwischen **+** und **−** zeigt die ganze Karte zentriert. Am Handy gibt es keine Zoom-Knöpfe (mit zwei Fingern zoomen); Ebenen und „Ganze Karte“ sitzen dort oben rechts unter dem Menü.
 

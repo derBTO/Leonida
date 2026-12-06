@@ -46,6 +46,7 @@ class DataTransfer
                 }
                 // Basismodell über die UUID, IDs unterscheiden sich zwischen Installationen
                 if ($class === Weapon::class) {
+                    $row['mods'] = Weapon::normalizeMods($item->mods ?? []);
                     $row['base_weapon_uuid'] = $item->base_weapon_id ? $class::query()->whereKey($item->base_weapon_id)->value('uuid') : null;
                 }
                 foreach (array_diff(array_keys($item->getAttributes()), array_keys($row), ['id', 'base_weapon_id', 'created_by', 'updated_by', 'created_at', 'updated_at']) as $key) {
@@ -250,6 +251,10 @@ class DataTransfer
                     $item = $class::query()->where('uuid', $row['uuid'])->first();
                     $item ? $count['updated']++ : $count['created']++;
                     $item ??= new $class(['uuid' => $row['uuid']]);
+                    if ($class === Weapon::class && array_key_exists('mods', $attrs)) {
+                        $mods = is_string($attrs['mods']) ? (json_decode($attrs['mods'], true) ?: []) : ($attrs['mods'] ?? []);
+                        $attrs['mods'] = Weapon::normalizeMods((array) $mods);
+                    }
                     $item->fill($attrs);
                     $item->created_at = $row['created_at'] ?? now();
                     $item->updated_at = $row['updated_at'] ?? now();

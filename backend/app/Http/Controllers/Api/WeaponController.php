@@ -43,6 +43,8 @@ class WeaponController extends CatalogController
             'magazine_size' => ['nullable', 'integer', 'min:0', 'max:10000'],
             'is_legendary' => ['nullable', 'boolean'],
             'base_weapon_id' => ['nullable', 'integer', 'exists:weapons,id'],
+            'mods' => ['nullable', 'array'],
+            'mods.*' => ['distinct', 'in:'.implode(',', array_keys(Weapon::MODS))],
         ];
     }
 
@@ -59,6 +61,10 @@ class WeaponController extends CatalogController
             }
             $seen[$base] = true;
             $base = Weapon::query()->whereKey($base)->value('base_weapon_id');
+        }
+
+        if (array_key_exists('mods', $data)) {
+            $data['mods'] = Weapon::normalizeMods($data['mods'] ?? []);
         }
 
         return $data;

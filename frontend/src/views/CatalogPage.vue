@@ -6,6 +6,7 @@ import type { LookupCategory, Vehicle, VehicleSummary, Weapon, WeaponSummary } f
 import AuthorSelect from '../components/AuthorSelect.vue'
 import LegendaryStar from '../components/LegendaryStar.vue'
 import MediaImage from '../components/MediaImage.vue'
+import ModIcons from '../components/ModIcons.vue'
 import RoadIcon from '../components/RoadIcon.vue'
 import VehicleForm from '../components/VehicleForm.vue'
 import WeaponForm from '../components/WeaponForm.vue'
@@ -24,6 +25,14 @@ const q = ref('')
 const group = ref<number | ''>('')
 const onlyLegendary = ref(false)
 const author = ref<number | null>(null)
+/**
+ * Fundort-Filter, Standard an: angemeldet nur, was man selbst gefunden hat (eigene Fundorte),
+ * Gäste alles mit mindestens einem Fundort.
+ */
+type FoundFilter = 'all' | 'found' | 'mine'
+const defaultFound = (): FoundFilter => (session.loggedIn ? 'mine' : 'found')
+const found = ref<FoundFilter>(defaultFound())
+watch(() => session.loggedIn, () => { if (found.value !== 'all') found.value = defaultFound() })
 const creating = ref(false)
 const isWeapons = computed(() => props.kind === 'weapons')
 const groupCategory = computed<LookupCategory>(() => (isWeapons.value ? 'weapon_type' : 'vehicle_class'))
@@ -47,6 +56,8 @@ const items = computed<(WeaponSummary | VehicleSummary)[]>(() => {
     const groupId = 'weapon_type' in i ? i.weapon_type?.id : (i as VehicleSummary).vehicle_class?.id
     if (group.value !== '' && groupId !== group.value) return false
     if (onlyLegendary.value && !('weapon_type' in i && i.is_legendary)) return false
+    if (found.value === 'found' && !(i.location_count ?? 0)) return false
+    if (found.value === 'mine' && !(session.user && i.finder_ids?.includes(session.user.id))) return false
     // angelegt oder bearbeitet (editor_ids), sonst nur angelegt
     if (author.value !== null && session.user && !(i.editor_ids ?? [i.created_by_id]).includes(author.value)) return false
     const text = [i.name, 'weapon_type' in i ? i.weapon_type?.name : (i as VehicleSummary).manufacturer?.name, 'vehicle_class' in i ? i.vehicle_class?.name : ''].join(' ').toLowerCase()
@@ -85,12 +96,17 @@ function created(item: Weapon | Vehicle) {
           <option value="">{{ isWeapons ? 'Alle Waffentypen' : 'Alle Klassen' }}</option>
           <option v-for="v in catalog.lookups[groupCategory] ?? []" :key="v.id" :value="v.id">{{ v.name }}</option>
         </select>
+        <select class="input sel" v-model="found" aria-label="Fundort-Filter">
+          <option value="all">Alle {{ isWeapons ? 'Waffen' : 'Fahrzeuge' }}</option>
+          <option value="found">Mit Fundort</option>
+          <option v-if="session.loggedIn" value="mine">Von mir gefunden</option>
+        </select>
         <AuthorSelect v-model="author" />
         <label v-if="isWeapons" class="legend-toggle"><input type="checkbox" v-model="onlyLegendary" /> Nur legendäre <LegendaryStar :size="14" /></label>
         <button v-if="session.canEditCatalog" class="btn primary" type="button" @click="creating = true"><Plus :size="16" /> {{ isWeapons ? 'Neue Waffe' : 'Neues Fahrzeug' }}</button>
       </div>
     </div>
-    <div class="muted count">{{ items.length }} Einträge</div>
+    <div class="muted count">{{ items.length }} Einträge<template v-if="found !== 'all'"> · {{ found === 'mine' ? 'nur von dir gefundene' : 'nur mit Fundort' }} – <button class="link-btn" type="button" @click="found = 'all'">alle zeigen</button></template></div>
     <div class="grid">
       <RouterLink v-for="i in items" :key="i.id" :to="`${base}/${i.id}`" class="tile panel">
         <div class="img"><MediaImage :media="i.image" thumb :alt="i.name" /></div>
@@ -107,6 +123,7 @@ function created(item: Weapon | Vehicle) {
               <span title="On Road Rating"><RoadIcon :size="13" /> {{ (i as VehicleSummary).rating_on_road ?? '–' }}</span>
               <span title="Off Road Rating"><Mountain :size="13" /> {{ (i as VehicleSummary).rating_off_road ?? '–' }}</span>
             </template>
+            <ModIcons v-if="'weapon_type' in i" :mods="(i as WeaponSummary).mods" :size="22" />
             <span><MapPin :size="13" /> {{ i.location_count ?? 0 }} Fundorte</span>
           </div>
         </div>
@@ -130,6 +147,7 @@ function created(item: Weapon | Vehicle) {
 .legend-toggle { display: flex; align-items: center; gap: 6px; color: var(--muted); cursor: pointer; padding: 0 4px; }
 .legend-toggle input { accent-color: #facc15; }
 .count { margin: 8px 0 14px; }
+.link-btn { border: 0; background: none; padding: 0; color: var(--text); text-decoration: underline; cursor: pointer; font: inherit; }
 @media (max-width: 640px) {
   .tools { width: 100%; }
   .search, .search .input, .sel { width: 100%; }
@@ -152,5 +170,5 @@ function created(item: Weapon | Vehicle) {
 .mini em { display: block; height: 100%; background: #eee; }
 .loc { margin-top: 8px; font-size: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
 .loc span { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
-.loc span:last-child:not(:first-child) { margin-left: auto; }
+.loc > span:last-child:not(:first-child) { margin-left: auto; }
 </style>

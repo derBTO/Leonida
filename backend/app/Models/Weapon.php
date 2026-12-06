@@ -31,7 +31,7 @@ class Weapon extends Model
 
     protected function casts(): array
     {
-        return array_fill_keys(self::STATS, 'float') + ['magazine_size' => 'integer', 'is_legendary' => 'boolean'];
+        return array_fill_keys(self::STATS, 'float') + ['magazine_size' => 'integer', 'is_legendary' => 'boolean', 'mods' => 'array'];
     }
 
     public function image(): BelongsTo
@@ -86,6 +86,19 @@ class Weapon extends Model
         return $this->belongsToMany(Pin::class, 'pin_weapons')->withPivot('sort_order');
     }
 
+    /**
+     * Mod-Kategorien in Anzeige-Reihenfolge (links → rechts, wie im Spiel), Schlüssel => Bezeichnung.
+     * Nicht jede Ammu-Nation-Kategorie hat ein eigenes Symbol; diese sieben reichen (Auswahl BTO).
+     */
+    public const MODS = ['barrel' => 'Lauf', 'foregrip' => 'Vordergriff', 'light' => 'Lampe', 'magazine' => 'Magazin',
+        'suppressor' => 'Schalldämpfer', 'optic' => 'Visier', 'stock' => 'Schaft'];
+
+    /** Schlüssel gültig, ohne Doppelte, in fester Reihenfolge */
+    public static function normalizeMods(array $mods): array
+    {
+        return array_values(array_intersect(array_keys(self::MODS), $mods));
+    }
+
     public const WITH = ['image', 'weaponType', 'fireMode', 'brand', 'caliber', 'base'];
 
     public function toSummary(): array
@@ -99,6 +112,7 @@ class Weapon extends Model
             'weapon_type' => $this->weaponType?->toApi(),
             'stats' => $this->only(self::STATS),
             'base_stats' => $this->base?->only(self::STATS),
+            'mods' => self::normalizeMods($this->mods ?? []),
         ];
     }
 
@@ -116,6 +130,7 @@ class Weapon extends Model
             'caliber' => $this->caliber?->toApi(),
             'magazine_size' => $this->magazine_size,
             'stats' => $this->only(self::STATS),
+            'mods' => self::normalizeMods($this->mods ?? []),
             // Basismodell mit seinen Werten (Striche auf den Balken) und Varianten dieser Waffe
             'base' => $this->base ? ['id' => $this->base->id, 'name' => $this->base->name, 'stats' => $this->base->only(self::STATS)] : null,
             'variants' => $this->variants->map(fn (Weapon $v) => ['id' => $v->id, 'name' => $v->name, 'is_legendary' => $v->is_legendary])->all(),

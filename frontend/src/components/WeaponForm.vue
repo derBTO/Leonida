@@ -5,6 +5,7 @@ import type { LookupValue, Weapon, WeaponStats, WeaponSummary } from '../api/typ
 import { useCatalog } from '../stores/catalog'
 import { useUi } from '../stores/ui'
 import CatalogPicker from './CatalogPicker.vue'
+import { MODS, modIcon } from '../lib/mods'
 import EnumSelect from './EnumSelect.vue'
 import ImageField from './ImageField.vue'
 import LookupSelect from './LookupSelect.vue'
@@ -25,6 +26,7 @@ const form = reactive({
   magazine_size: w?.magazine_size?.toString() ?? '',
   legendary: (w?.is_legendary === null || w?.is_legendary === undefined ? null : w.is_legendary ? 'yes' : 'no') as string | null,
   stats: { ...(w?.stats ?? { damage: null, accuracy: null, handling: null, range: null }) } as WeaponStats,
+  mods: [...(w?.mods ?? [])] as string[],
   notes: w?.notes ?? '',
   /** Basismodell als Liste mit höchstens einem Eintrag (CatalogPicker) */
   base: (w?.base ? [{ id: w.base.id, name: w.base.name, is_legendary: null, image: null, weapon_type: null, stats: w.base.stats }] : []) as WeaponSummary[],
@@ -56,6 +58,7 @@ async function save() {
     magazine_size: form.magazine_size.trim() === '' ? null : Number(form.magazine_size),
     is_legendary: form.legendary === null ? null : form.legendary === 'yes',
     stats: form.stats,
+    mods: MODS.map((m) => m.key).filter((k) => form.mods.includes(k)),
     notes: form.notes,
     base_weapon_id: form.base[0]?.id ?? null,
   }
@@ -119,6 +122,12 @@ async function removeImage() {
       <StatEditor label="Treffgenauigkeit" v-model="form.stats.accuracy" :error="err('stats.accuracy')" />
       <StatEditor label="Handling" v-model="form.stats.handling" :error="err('stats.handling')" />
       <StatEditor label="Reichweite" v-model="form.stats.range" :error="err('stats.range')" />
+      <div class="section-title">Mods <span class="opt">fest verbaut, optional</span></div>
+      <div class="mod-chips">
+        <button v-for="m in MODS" :key="m.key" type="button" class="mod-chip" :class="{ on: form.mods.includes(m.key) }" :aria-pressed="form.mods.includes(m.key)"
+          @click="form.mods = form.mods.includes(m.key) ? form.mods.filter((x) => x !== m.key) : [...form.mods, m.key]"><img :src="modIcon(m.key)" alt="" width="26" height="26" /> {{ m.label }}</button>
+      </div>
+      <div v-if="err('mods')" class="error-text">{{ err('mods') }}</div>
       <div class="field mt">
         <label for="wf-notes">Notizen</label>
         <textarea id="wf-notes" class="input" v-model="form.notes" maxlength="5000" />
@@ -136,4 +145,9 @@ async function removeImage() {
 .opt { font-size: 12px; font-weight: 500; letter-spacing: 0.04em; color: var(--faint); text-transform: none; margin-left: 6px; }
 .hint-info { margin: 0 0 8px; font-size: 13px; }
 .take { margin-bottom: 6px; }
+.mod-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+.mod-chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 12px 3px 3px; border-radius: 999px; border: 1px solid var(--line-strong); background: none; color: var(--muted); cursor: pointer; }
+.mod-chip img { opacity: 0.55; }
+.mod-chip.on { color: var(--text); border-color: var(--orange); background: color-mix(in srgb, var(--orange) 16%, transparent); }
+.mod-chip.on img { opacity: 1; }
 </style>

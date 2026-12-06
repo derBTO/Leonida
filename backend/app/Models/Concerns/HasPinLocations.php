@@ -32,6 +32,20 @@ trait HasPinLocations
             ->mapWithKeys(fn ($r) => [(int) $r->item_id => (int) $r->n])->all();
     }
 
+    /**
+     * Wer hat den Eintrag gefunden? Ersteller der Loot-Pins bzw. der Hinweise, die ihn verknüpfen
+     * (nur Fundorte wie bei locationCounts). @return array<int, int[]>
+     */
+    public static function locationFinders(): array
+    {
+        $pivot = static::PIVOT;
+        $key = static::PIVOT_KEY;
+
+        return collect(DB::select("SELECT DISTINCT pv.$key AS item_id, p.created_by FROM $pivot pv JOIN pins p ON p.id = pv.pin_id
+            WHERE p.created_by IS NOT NULL AND (p.kind <> 'hint' OR p.place_pin_id IS NOT NULL)"))
+            ->groupBy('item_id')->map(fn ($rows) => $rows->pluck('created_by')->map(fn ($id) => (int) $id)->values()->all())->all();
+    }
+
     public function locations(): array
     {
         return collect(DB::select('SELECT p.id, p.kind, p.poi_type, p.title, p.x, p.y, p.status, bool_and(l.via = \'hint\') AS via_hint

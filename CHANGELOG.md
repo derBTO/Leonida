@@ -1,5 +1,11 @@
 # Änderungsprotokoll
 
+## v1.14.0 – Waffen-Mods, Fundort-Filter, erledigte Verzweigung (06.12.2026)
+
+- **Waffen-Mods:** Pro Waffe lässt sich festhalten, welche Mod-Kategorien fest verbaut sind: Lauf, Vordergriff, Lampe, Magazin, Schalldämpfer, Visier, Schaft. Gedacht vor allem für Unique-Waffen, die man nehmen muss, wie sie sind. Die eigenen Symbole erscheinen in fester Reihenfolge (links nach rechts wie oben) in der Waffenansicht unter den Werten („Mods“) und auf den Kacheln der Übersicht. Im Waffen-Formular per Chip an- und abwählen; CSV-Import, Vorlage und Export kennen die Spalte `mods`.
+- **Fundort-Filter bei Waffen und Fahrzeugen:** „Alle“, „Mit Fundort“ oder „Von mir gefunden“. Standard für Gäste: alles mit Fundort; angemeldet: was du selbst gefunden (als Pin eingetragen) hast. Die Zeile über den Kacheln nennt den aktiven Filter, „alle zeigen“ hebt ihn auf.
+- **Verzweigung erledigt:** Ist ein Strang komplett abgehakt, wird auch die Nummer der Verzweigung grün.
+
 ## v1.13.1 – Verzweigungsnummer in Schrittgröße (06.12.2026)
 
 - Die Nummer der Verzweigung hat in Puzzle-Ansicht und Editor dieselbe Größe wie die Schrittnummern.

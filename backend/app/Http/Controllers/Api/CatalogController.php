@@ -65,9 +65,12 @@ abstract class CatalogController extends Controller
         $this->filter($query, $request);
         // Fundorte: Loot-Pins und über Hinweise verknüpfte Orte
         $counts = $class::locationCounts();
+        $finders = $class::locationFinders();
 
         return response()->json(['items' => $query->get()->map(fn ($item) => $item->toSummary() + [
             'location_count' => (int) ($counts[$item->id] ?? 0),
+            // Ersteller der Fundorte (Filter „Von mir gefunden“)
+            'finder_ids' => $finders[$item->id] ?? [],
             'editor_ids' => collect([$item->created_by, $item->updated_by, ...($editors[(string) $item->id] ?? [])])
                 ->filter()->map(fn ($id) => (int) $id)->unique()->values()->all(),
         ])->all()]);
@@ -174,6 +177,9 @@ abstract class CatalogController extends Controller
             $out[$stat] = $value === null ? null : round((float) $value, 1);
         }
         foreach (array_keys($this->rules()) as $field) {
+            if (str_contains($field, '*')) {
+                continue;
+            }
             $out[$field] = $data[$field] ?? null;
         }
 

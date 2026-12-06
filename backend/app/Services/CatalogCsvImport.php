@@ -60,6 +60,7 @@ class CatalogCsvImport
                 'handling' => ['stat', 'handling'],
                 'range' => ['stat', 'range'],
                 'is_legendary' => ['bool', 'is_legendary'],
+                'mods' => ['mods', 'mods'],
             ] + $common,
             'vehicles' => [
                 'name' => $common['name'],
@@ -90,7 +91,7 @@ class CatalogCsvImport
     {
         $example = match ($kind) {
             'weapons' => ['name' => 'Beispielpistole', 'weapon_type' => 'Pistole', 'magazine_size' => '12', 'damage' => '4.2',
-                'accuracy' => '5.2', 'handling' => '8.4', 'range' => '4.4', 'is_legendary' => 'nein', 'notes' => 'Freitext'],
+                'accuracy' => '5.2', 'handling' => '8.4', 'range' => '4.4', 'is_legendary' => 'nein', 'mods' => 'Lampe, Schaft', 'notes' => 'Freitext'],
             default => ['name' => 'Beispielwagen', 'manufacturer' => 'Grotti', 'vehicle_class' => 'Auto', 'drivetrain' => 'RWD',
                 'seats' => '2', 'storage_slots' => '4', 'speed' => '6.6', 'acceleration' => '5.9', 'rating_on_road' => '633', 'rating_off_road' => '350'],
         };
@@ -180,7 +181,7 @@ class CatalogCsvImport
                         continue;
                     }
                     $current = $item->getRawOriginal($field);
-                    if ($current === null) {
+                    if ($current === null || $current === '[]') {
                         $changes[$field] = $value;
                     } elseif (! $this->same($current, $value)) {
                         if ($overwrite) {
@@ -331,6 +332,20 @@ class CatalogCsvImport
                     }
                     $values[$column] = $bool;
                     break;
+                case 'mods':
+                    // Liste mit Komma/Semikolon: Schlüssel (barrel) oder Bezeichnung (Lauf)
+                    $mods = [];
+                    foreach (preg_split('/\s*[,;|]\s*/u', $raw) as $part) {
+                        $hit = collect(Weapon::MODS)->search(fn ($label, $key) => mb_strtolower($part) === $key || mb_strtolower($part) === mb_strtolower($label));
+                        if ($hit === false) {
+                            $messages[] = "$label: unbekannter Mod „{$part}“ (erlaubt: ".implode(', ', Weapon::MODS).').';
+
+                            break 2;
+                        }
+                        $mods[] = $hit;
+                    }
+                    $values[$column] = Weapon::normalizeMods($mods);
+                    break;
                 case 'enum':
                     $case = $this->enumCase($extra, $raw);
                     if ($case === null) {
@@ -395,6 +410,9 @@ class CatalogCsvImport
 
     private function same(mixed $current, mixed $value): bool
     {
+        if (is_array($value)) {
+            return (json_decode((string) $current, true) ?? []) === $value;
+        }
         if (is_bool($value)) {
             return (bool) $current === $value && $current !== null;
         }
@@ -412,6 +430,11 @@ class CatalogCsvImport
         }
         if (is_bool($value)) {
             return $value ? 'ja' : 'nein';
+        }
+        if ($field === 'mods') {
+            $keys = is_array($value) ? $value : (json_decode((string) $value, true) ?? []);
+
+            return implode(', ', array_map(fn ($k) => Weapon::MODS[$k] ?? $k, $keys)) ?: '–';
         }
 
         return mb_strimwidth((string) $value, 0, 80, '…');

@@ -38,6 +38,7 @@ Der CSV-Import füllt oder ergänzt die Waffen- und Fahrzeugdatenbank in einem S
 | | `security` | not_specified (auch „Ohne“, „Nicht angegeben“), basic, modern, advanced |
 | | `tracker` | none, standard, advanced, military |
 | | `access` | none (auch „Ohne“), key, keyless |
+| `mods` | | Mod-Kategorien, getrennt mit Komma, Semikolon oder senkrechtem Strich: Lauf, Vordergriff, Lampe, Magazin, Schalldämpfer, Visier, Schaft (oder barrel, foregrip, light, magazine, suppressor, optic, stock) |
 | `notes` | `notes` | Freitext |
 | `source_name`, `source_url` | `source_name`, `source_url` | Quelle, angezeigt als „Daten von …“ mit Link |
 
