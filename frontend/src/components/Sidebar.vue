@@ -76,7 +76,7 @@ function onScroll() {
   scrollTop.value = scroller.value?.scrollTop ?? 0
   viewport.value = scroller.value?.clientHeight ?? 600
 }
-const filtersActive = computed(() => f.q !== '' || f.loot.length > 0 || f.poi.length > 0 || f.mode !== 'both' || !f.showGone || !!f.hints || f.author != null || (f.eggs ?? 'show') !== 'show')
+const filtersActive = computed(() => pins.filtersActive)
 </script>
 
 <template>

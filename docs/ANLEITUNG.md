@@ -97,6 +97,7 @@ Der Fortschritt zählt entlang eines Wegs: gemeinsame Schritte (vor und nach der
 - **Easteregg:** Der Filter-Chip zeigt nur Eastereggs. Sonst erscheinen sie ganz normal mit ihrem Ei-Symbol in Karte und Liste.
 - **Ersteller:** nur eigene Einträge („Meine“) oder die einer bestimmten Person zeigen. Bei Waffen und Fahrzeugen zählen auch Einträge, die die Person bearbeitet hat.
 - **Nur im Kartenausschnitt:** Liste auf den sichtbaren Bereich beschränken.
+- **Nach dem Anlegen** eines neuen Pins werden Suche und Filter automatisch zurückgesetzt (auch eine auf der Karte gezeigte Puzzle-Ansicht wird geschlossen), damit der neue Pin sicher zu sehen ist.
 - **Fundort (Waffen und Fahrzeuge):** „Mit Fundort“ zeigt nur, was schon irgendwo gefunden wurde, „Von mir gefunden“ nur das, wofür du selbst einen Pin eingetragen hast, „Alle“ den ganzen Katalog. Standard: für Gäste „Mit Fundort“, angemeldet „Von mir gefunden“. Als Fund zählen Loot-Pins und Orte (auch Ammu-Nation mit exklusiven Waffen und Hinweise mit Ort), nicht aber Puzzle-Belohnungen und Hinweise ohne festen Ort.
 
 Die Schaltfläche zwischen **+** und **−** zeigt die ganze Karte zentriert. Am Handy gibt es keine Zoom-Knöpfe (mit zwei Fingern zoomen); Ebenen und „Ganze Karte“ sitzen dort oben rechts unter dem Menü.

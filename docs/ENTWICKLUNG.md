@@ -61,6 +61,7 @@ Die Backend-Tests brauchen eine PostgreSQL-Datenbank `leonida_test` (Zugang in `
 - Hinweis ohne festen Ort: kein Marker, Liste „überall“, Ort später festlegen
 - Textkorrektur: Export, Upload als Vorschlag, alt/neu, übernehmen
 - Puzzle: Stränge zusammenführen (Nummern, Detail „Danach für alle“, Bearbeiten)
+- Neuer Pin bei aktiven Filtern: Filter und Suche werden zurückgesetzt, Pin steht in der Liste
 - Waffen-Mods (Reihenfolge in Detail und Kachel) und Fundort-Filter (Standard Gast/angemeldet); Verzweigung grün, wenn ein Strang erledigt ist
 - Handy (402 × 874): nichts ragt seitlich heraus, Steuerung/Logo/Quellenzeile/Suchfeld überlappen nicht, Menü ☰ und Liste auf-/zuklappen
 - Administrator: Ersteller-Filter, Benutzer über das Menü anlegen, fremde Pins bearbeiten

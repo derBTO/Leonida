@@ -52,6 +52,18 @@ export const usePins = defineStore('pins', () => {
     loaded.value = true
   }
 
+  /** Irgendein Filter (außer „Nur im Kartenausschnitt“) schränkt die Anzeige ein */
+  const filtersActive = computed(() => filter.q !== '' || filter.loot.length > 0 || filter.poi.length > 0 || filter.mode !== 'both' || !filter.showGone || !!filter.hints || filter.author != null || (filter.eggs ?? 'show') !== 'show')
+
+  /** Nach dem Anlegen eines Pins: Filter und Puzzle-Ansicht lösen, damit der neue Pin sicher zu sehen ist.
+   *  Gibt zurück, ob etwas zurückgesetzt wurde. */
+  function revealNew(): boolean {
+    const any = filtersActive.value || !!trails.active
+    if (filtersActive.value) resetFilter()
+    if (trails.active) trails.clear()
+    return any
+  }
+
   function resetFilter() {
     filter.q = ''
     filter.mode = 'both'
@@ -67,5 +79,5 @@ export const usePins = defineStore('pins', () => {
     await fetchAll()
   }
 
-  return { items, loaded, filter, bounds, visible, listed, byId, fetchAll, refresh, resetFilter }
+  return { items, loaded, filter, bounds, visible, listed, byId, fetchAll, refresh, resetFilter, filtersActive, revealNew }
 })

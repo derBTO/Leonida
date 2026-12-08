@@ -486,6 +486,22 @@ test('Waffen-Mods: Kategorien wählen, feste Reihenfolge in Detail und Kachel; F
   await expect(page.locator('.tile', { hasText: 'E2E Unikat' }).locator('.mods img')).toHaveCount(3)
 })
 
+test('Neuer Pin trotz aktiver Filter: Filter werden zurückgesetzt, der Pin ist sichtbar', async ({ page }) => {
+  await login(page, 'e2e-alice')
+  await page.getByRole('radio', { name: 'Orte', exact: true }).click()
+  await page.getByLabel('Pins durchsuchen').fill('gibt es nicht')
+  await expect(hits(page)).toHaveText('0')
+  await contextMenu(page, 'Neuer Loot-Pin hier')
+  await page.locator('#pe-title').fill('E2E Versteckt')
+  await page.locator('button[type=submit][form=pin-form]').click()
+  await expect(page.locator('.toast', { hasText: 'Filter zurückgesetzt' })).toBeVisible()
+  await expect(page.getByLabel('Pins durchsuchen')).toHaveValue('')
+  await expect(page.getByRole('radio', { name: 'Alles', exact: true })).toHaveAttribute('aria-checked', 'true')
+  await page.keyboard.press('Escape')
+  await page.getByLabel('Pins durchsuchen').fill('E2E Versteckt')
+  await expect(page.locator('.sidebar .row', { hasText: 'E2E Versteckt' })).toBeVisible()
+})
+
 test('Hinweis ohne festen Ort: kein Marker, in Liste und Puzzle, später Ort festlegen', async ({ page }) => {
   await login(page, 'e2e-alice')
   await page.getByRole('button', { name: 'Neu', exact: true }).click()

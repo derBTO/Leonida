@@ -1,5 +1,9 @@
 # Änderungsprotokoll
 
+## v1.14.1 – Neuer Pin trotz Filter sichtbar (08.12.2026)
+
+- Wer einen neuen Pin, Ort oder Hinweis anlegt, während ein Filter oder eine Suche aktiv ist, sah ihn danach weder auf der Karte noch in der Liste. Jetzt werden beim Anlegen alle Filter und die Suche zurückgesetzt (ebenso eine auf der Karte gezeigte Puzzle-Ansicht); die Meldung sagt dann „Filter zurückgesetzt, damit er zu sehen ist“. Beim Bearbeiten bleibt alles, wie es ist. „Nur im Kartenausschnitt“ bleibt ebenfalls, der neue Pin liegt ja im Ausschnitt.
+
 ## v1.14.0 – Waffen-Mods, Fundort-Filter, erledigte Verzweigung (06.12.2026)
 
 - **Waffen-Mods:** Pro Waffe lässt sich festhalten, welche Mod-Kategorien fest verbaut sind: Lauf, Vordergriff, Lampe, Magazin, Schalldämpfer, Visier, Schaft. Gedacht vor allem für Unique-Waffen, die man nehmen muss, wie sie sind. Die eigenen Symbole erscheinen in fester Reihenfolge (links nach rechts wie oben) in der Waffenansicht unter den Werten („Mods“) und auf den Kacheln der Übersicht. Im Waffen-Formular per Chip an- und abwählen; CSV-Import, Vorlage und Export kennen die Spalte `mods`.

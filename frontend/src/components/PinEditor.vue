@@ -158,7 +158,9 @@ async function save() {
       pin = (await api.get<{ pin: Pin }>(`/api/pins/${pin.id}`)).pin
     }
     await pins.refresh()
-    ui.toast(props.pinId ? 'Gespeichert.' : `${noun.value} angelegt.`, 'ok')
+    // neuer Pin: Filter lösen, sonst ist er womöglich weder auf der Karte noch in der Suche zu finden
+    const revealed = !props.pinId && pins.revealNew()
+    ui.toast(props.pinId ? 'Gespeichert.' : `${noun.value} angelegt.${revealed ? ' Filter zurückgesetzt, damit er zu sehen ist.' : ''}`, 'ok', revealed ? 5000 : 3500)
     initial = JSON.stringify(form)
     emit('saved', pin)
   } catch (e) {
