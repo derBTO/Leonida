@@ -1,5 +1,9 @@
 # Änderungsprotokoll
 
+## v1.14.2 – Tracker „Ohne“ (10.12.2026)
+
+- Fahrzeuge: Beim Tracker heißt „Nicht vorhanden“ jetzt **„Ohne“**, wie bei Sicherheit und Zugang. Gespeichert ist weiterhin derselbe Wert, an den Daten ändert sich nichts. Der CSV-Import versteht beide Bezeichnungen.
+
 ## v1.14.1 – Neuer Pin trotz Filter sichtbar (08.12.2026)
 
 - Wer einen neuen Pin, Ort oder Hinweis anlegt, während ein Filter oder eine Suche aktiv ist, sah ihn danach weder auf der Karte noch in der Liste. Jetzt werden beim Anlegen alle Filter und die Suche zurückgesetzt (ebenso eine auf der Karte gezeigte Puzzle-Ansicht); die Meldung sagt dann „Filter zurückgesetzt, damit er zu sehen ist“. Beim Bearbeiten bleibt alles, wie es ist. „Nur im Kartenausschnitt“ bleibt ebenfalls, der neue Pin liegt ja im Ausschnitt.

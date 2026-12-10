@@ -2,7 +2,7 @@
 
 namespace App\Enums;
 
-/** Tracker eines Fahrzeugs. NULL = unbekannt, None = „Nicht vorhanden“ */
+/** Tracker eines Fahrzeugs. NULL = unbekannt, None = „Ohne“ (wie bei Sicherheit und Zugang) */
 enum Tracker: string
 {
     use EnumHelpers;
@@ -15,10 +15,16 @@ enum Tracker: string
     public function label(): string
     {
         return match ($this) {
-            self::None => 'Nicht vorhanden',
+            self::None => 'Ohne',
             self::Standard => 'Standard',
             self::Advanced => 'Advanced',
             self::Military => 'Militär',
         };
+    }
+
+    /** Frühere Bezeichnung, damit ältere CSV-Dateien weiter passen */
+    public function aliases(): array
+    {
+        return $this === self::None ? ['nicht vorhanden'] : [];
     }
 }
