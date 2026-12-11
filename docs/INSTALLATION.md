@@ -110,6 +110,20 @@ Prüft Konfiguration (`APP_DEBUG` aus, `APP_KEY`), Datenbank und Migrationen, Ad
 
 Migrationen werden bei jedem Deployment automatisch ausgeführt. Vor größeren Updates ein Backup ziehen (`docs/BACKUP.md`). Ein Rollback setzt nur den Code zurück; enthielt die neuere Version eine Migration, muss die Datenbank aus dem Backup zurückgespielt werden.
 
+## Aufräumen
+
+Von Hand ist normalerweise nichts nötig:
+
+| Was | Wie |
+|---|---|
+| alte Releases | `deploy.sh` behält die letzten 5 (`LEONIDA_KEEP_RELEASES`) |
+| Datenbank-Sicherungen | der Cronjob behält die letzten 14 (`leonida:backup --keep`) |
+| unbenutzte Bilder | täglich 03:15 (`leonida:media-cleanup`), nach 24 Stunden ohne Verwendung |
+| Logs | `laravel.log` täglich neu, alte nach 30 Tagen weg (`LOG_DAILY_DAYS`); `backup.log` wächst nur um wenige Zeilen am Tag |
+| alte Kartenversionen | `map-upload.sh` fragt nach dem Umschalten nach (`scripts/map-prune.sh`): Server behält aktive + vorherige, lokal aktive + 2 weitere |
+
+Kartenversionen von Hand: `scripts/map-prune.sh --server --dry-run` zeigt, was auf dem Server weg könnte; ohne `--dry-run` wird nach Rückfrage gelöscht. Ohne `--server` dasselbe für `data/map/versions/` auf dem Mac. Die aktive Version bleibt immer.
+
 ## Fehlersuche
 
 | Problem | Prüfen |

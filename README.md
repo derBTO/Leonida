@@ -2,7 +2,7 @@
 
 Interaktive Karte für GTA VI mit eigener Loot-, Waffen- und Fahrzeugdatenbank. Fanprojekt ohne Verbindung zu Rockstar Games; die Instanz des Autors läuft unter https://leonida.derbto.de. Lizenz: MIT (Code), Daten Dritter siehe [NOTICE.md](NOTICE.md).
 
-Aktuelle Version: **1.14.2**. Änderungen stehen in [CHANGELOG.md](CHANGELOG.md), Entscheidungen in [docs/ENTSCHEIDUNGEN.md](docs/ENTSCHEIDUNGEN.md).
+Aktuelle Version: **1.14.3**. Änderungen stehen in [CHANGELOG.md](CHANGELOG.md), Entscheidungen in [docs/ENTSCHEIDUNGEN.md](docs/ENTSCHEIDUNGEN.md).
 
 ## Funktionen
 
@@ -37,7 +37,7 @@ Aktuelle Version: **1.14.2**. Änderungen stehen in [CHANGELOG.md](CHANGELOG.md)
 |---|---|
 | `backend/` | Laravel-Anwendung: API, Datenbank-Migrationen, Tests |
 | `frontend/` | Vue-Anwendung |
-| `scripts/` | `map-import.sh`, `map-upload.sh`, `deploy.sh`, `backup-pull.sh`, `server-check.php`, `e2e-server.sh`, `niadb_convert.py` |
+| `scripts/` | `map-import.sh`, `map-upload.sh`, `map-prune.sh`, `deploy.sh`, `backup-pull.sh`, `server-check.php`, `e2e-server.sh`, `niadb_convert.py` |
 | `imports/` | Katalogdaten zum Import (NiaDB) |
 | `docs/` | Anleitungen, API-Beschreibung, Entscheidungen |
 | `docker/`, `docker-compose.yml` | lokale Entwicklungsumgebung |

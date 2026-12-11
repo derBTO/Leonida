@@ -1,5 +1,11 @@
 # Änderungsprotokoll
 
+## v1.14.3 – Alte Kartenversionen aufräumen (11.12.2026)
+
+- Neues Skript `scripts/map-prune.sh`: löscht alte Kartenversionen auf dem Server (`--server`) oder lokal. Die aktive Version bleibt immer; auf dem Server bleibt zusätzlich die vorherige (zum Zurückschalten), lokal zwei weitere. Mit `--dry-run` nur anzeigen, `--keep N` für eine andere Anzahl, vor dem Löschen kommt eine Rückfrage.
+- `map-upload.sh` ruft das nach dem Umschalten automatisch auf (Server und lokal, jeweils mit Rückfrage); `--no-prune` lässt es aus. Wichtig wegen der Dateianzahl-Grenze des Webhostings.
+- `docs/INSTALLATION.md`: neuer Abschnitt „Aufräumen“, was sich von selbst erledigt (Releases, Sicherungen, unbenutzte Bilder, Logs) und was nicht.
+
 ## v1.14.2 – Tracker „Ohne“ (10.12.2026)
 
 - Fahrzeuge: Beim Tracker heißt „Nicht vorhanden“ jetzt **„Ohne“**, wie bei Sicherheit und Zugang. Gespeichert ist weiterhin derselbe Wert, an den Daten ändert sich nichts. Der CSV-Import versteht beide Bezeichnungen.

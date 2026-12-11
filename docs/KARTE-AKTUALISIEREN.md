@@ -26,7 +26,7 @@ Leonida hostet die Kartenkacheln von gtadb.org selbst. gtadb.org bittet ausdrüc
    ```
    überträgt nur geänderte Kacheln nach `<Document Root>/map/versions/` auf dem Server, schaltet `map/current` um, trägt die Version in die Datenbank ein und zeigt eine Vorschau neuer Orte aus gtadb.org. Voraussetzung: `deploy.env` (Vorlage `deploy.env.example`) und ein SSH-Schlüssel.
 5. **Neue Orte übernehmen** (optional): den Befehl, den `map-upload.sh` am Ende ausgibt.
-6. **Aufräumen** (optional): alte Ordner unter `data/map/versions/` bzw. `<Document Root>/map/versions/` löschen, sobald die neue Version läuft.
+6. **Aufräumen:** macht `map-upload.sh` gleich mit. Nach dem Umschalten zeigt es, welche alten Versionen weg können, und fragt nach (Enter = ja): auf dem Server bleiben die aktive und die vorherige Version (zum Zurückschalten), lokal die aktive und zwei weitere (zu einer KI-Version gehört meist ihre Originalversion). Später oder von Hand: `scripts/map-prune.sh --server` bzw. `scripts/map-prune.sh`, jeweils mit `--dry-run` zum Anschauen und `--keep N` für eine andere Anzahl. `map-upload.sh --no-prune` lässt das Aufräumen aus.
 
 Die eigenen Pins sind davon nicht betroffen. Sie liegen in der Datenbank und speichern Spielkoordinaten, keine Kachelpositionen.
 
@@ -47,7 +47,7 @@ scripts/map-upscale.sh --activate    # ganze Karte, danach aktiv schalten
 - Bei `--test` gibt es Stufe 7 und 8 nur im Ausschnitt; außerhalb bleibt die Karte bei diesen Stufen leer. Zum Ansehen kurz aktivieren, danach zurückschalten.
 - Zurück zur Originalkarte: `ln -sfn versions/<version> data/map/current`.
 - **Nach einem gtadb-Update geht das automatisch:** Gibt es schon eine KI-Version, rechnet `map-import.sh` die neue gtadb-Version gleich mit hoch und aktiviert mit `--activate` direkt die neue KI-Version. Neu gerechnet werden nur Kacheln, die sich geändert haben (und ihre direkten Nachbarn, wegen der Ränder), alles andere wird aus der vorherigen KI-Version übernommen. Bei kleinen gtadb-Änderungen dauert das also nur Minuten. `--no-upscale` lässt das aus, `--upscale` erzwingt es auch ohne vorhandene KI-Version. Von Hand geht es mit `map-upscale.sh --version <gtadb-version>`.
-- `map-upload.sh` zeigt bei einer KI-Version vorher Kachelzahl und Größe und fragt nach. Übertragen werden nur die Zusatzstufen. Hetzner sieht bei etwa einer Million Dateien die Fair-Use-Grenze erreicht (docs.hetzner.com → Webhosting → Fair Use). Die ganze Karte mit Stufe 7 und 8 sind rund 520.000 Dateien. Nach einem Kartenupdate liegen zwei Versionen auf dem Server (Hardlinks, aber je nach Zählweise doppelt): alte Versionen unter `map/versions/` dann zeitnah löschen.
+- `map-upload.sh` zeigt bei einer KI-Version vorher Kachelzahl und Größe und fragt nach. Übertragen werden nur die Zusatzstufen. Hetzner sieht bei etwa einer Million Dateien die Fair-Use-Grenze erreicht (docs.hetzner.com → Webhosting → Fair Use). Die ganze Karte mit Stufe 7 und 8 sind rund 520.000 Dateien. Nach einem Kartenupdate liegen zwei Versionen auf dem Server (Hardlinks, aber je nach Zählweise doppelt): alte Versionen unter `map/versions/` dann zeitnah löschen (macht `map-upload.sh` nach Rückfrage, siehe Schritt 6).
 - Lizenz: Die Kacheln stehen unter CC BY 4.0. Die hochgerechneten Stufen sind eine Bearbeitung; die Karte kennzeichnet sie in der Quellenzeile („Stufen 7–8 KI-hochgerechnet“), ebenso die Seite „Quellen & Lizenzen“.
 
 ## Optionen von map-import.sh

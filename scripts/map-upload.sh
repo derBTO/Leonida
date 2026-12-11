@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
 # Lädt die aktive lokale Kartenversion auf das Webhosting und schaltet sie dort um.
 #
-#   scripts/map-upload.sh [--data-dir DIR] [--no-activate] [--dry-run]
+#   scripts/map-upload.sh [--data-dir DIR] [--no-activate] [--no-prune] [--dry-run]
 #
 # Liest die Zugangsdaten aus deploy.env (Vorlage: deploy.env.example).
 # Unveränderte Kacheln werden auf dem Server per Hardlink aus der dort aktiven Version
 # übernommen, es werden also nur geänderte Dateien übertragen.
+# Nach dem Umschalten werden alte Kartenversionen aufgeräumt (scripts/map-prune.sh, mit
+# Rückfrage): auf dem Server bleiben die aktive und die vorherige, lokal die aktive und zwei
+# weitere. --no-prune lässt das aus.
 
 set -euo pipefail
 
@@ -13,14 +16,16 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
 DATA_DIR="${LEONIDA_DATA_DIR:-$PROJECT_DIR/data}"
 ACTIVATE=1
+PRUNE=1
 DRY_RUN=""
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --data-dir) DATA_DIR="$2"; shift 2 ;;
         --no-activate) ACTIVATE=0; shift ;;
+        --no-prune) PRUNE=0; shift ;;
         --dry-run) DRY_RUN="--dry-run"; shift ;;
-        -h|--help) sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        -h|--help) sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *) echo "Unbekannte Option: $1" >&2; exit 2 ;;
     esac
 done
@@ -73,7 +78,12 @@ elif [[ $ACTIVATE -eq 1 ]]; then
     RPHP="${LEONIDA_REMOTE_PHP:-php}"
     "${SSH[@]}" "cd '$LEONIDA_REMOTE_DIR/current' 2>/dev/null && $RPHP artisan leonida:map-register" \
         || echo "    Hinweis: Anwendung noch nicht deployt – Kartenversion wird beim nächsten deploy.sh registriert."
-    echo "    Alte Versionen liegen weiter unter $REMOTE_MAP/versions/ und können gelöscht werden."
+    if [[ $PRUNE -eq 1 ]]; then
+        "$SCRIPT_DIR/map-prune.sh" --server || echo "    Hinweis: Aufräumen auf dem Server fehlgeschlagen, später mit scripts/map-prune.sh --server."
+        "$SCRIPT_DIR/map-prune.sh" --data-dir "$DATA_DIR" || echo "    Hinweis: Lokales Aufräumen fehlgeschlagen, später mit scripts/map-prune.sh."
+    else
+        echo "    Alte Versionen bleiben liegen; aufräumen mit scripts/map-prune.sh --server bzw. scripts/map-prune.sh."
+    fi
 else
     echo "==> Hochgeladen, aber nicht aktiviert."
 fi
