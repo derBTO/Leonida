@@ -43,7 +43,7 @@ CURRENT="$MAP_DIR/current"
 if [[ -n "$BASE_VERSION" ]]; then
     BASE="$BASE_VERSION"
 else
-    [[ -L "$CURRENT" ]] || { echo "FEHLER: Keine aktive Kartenversion. Zuerst scripts/map-import.sh --activate." >&2; exit 1; }
+    [[ -L "$CURRENT" ]] || { echo "FEHLER: Keine aktive Kartenversion. Zuerst scripts/map-import.sh." >&2; exit 1; }
     ACTIVE="$(basename "$(readlink "$CURRENT")")"
     # Quelle ist immer die gtadb-Version, auch wenn gerade eine KI-Version aktiv ist
     BASE="${ACTIVE%-ki-test}"; BASE="${BASE%-ki}"

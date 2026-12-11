@@ -55,7 +55,7 @@ Absoluten Pfad herausfinden: `ssh -p 222 benutzer@wwwXXX.your-server.de pwd` und
 ## 3. Karte hochladen
 
 ```
-scripts/map-import.sh --activate
+scripts/map-import.sh
 scripts/map-upload.sh
 ```
 

@@ -29,4 +29,6 @@ php artisan leonida:bootstrap-admin
 # Bilder und Kacheln sind per Volume eingebunden (docker-compose.yml); der Link ist nur ein Rückfall
 php artisan leonida:link || echo "WARNUNG: leonida:link fehlgeschlagen – Bilder/Kacheln kommen über die Docker-Volumes."
 php artisan leonida:map-register
+NEWER="$(/app/scripts/lib/map-newer.sh /app/data/map 2>/dev/null || true)"
+[ -n "$NEWER" ] && echo "HINWEIS: Kartenversion $NEWER liegt vor, ist aber nicht aktiv. Aktivieren: ln -sfn versions/$NEWER data/map/current"
 exec php artisan serve --host=0.0.0.0 --port=8000

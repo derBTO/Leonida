@@ -2,7 +2,7 @@
 
 Interaktive Karte für GTA VI mit eigener Loot-, Waffen- und Fahrzeugdatenbank. Fanprojekt ohne Verbindung zu Rockstar Games; die Instanz des Autors läuft unter https://leonida.derbto.de. Lizenz: MIT (Code), Daten Dritter siehe [NOTICE.md](NOTICE.md).
 
-Aktuelle Version: **1.14.3**. Änderungen stehen in [CHANGELOG.md](CHANGELOG.md), Entscheidungen in [docs/ENTSCHEIDUNGEN.md](docs/ENTSCHEIDUNGEN.md).
+Aktuelle Version: **1.14.4**. Änderungen stehen in [CHANGELOG.md](CHANGELOG.md), Entscheidungen in [docs/ENTSCHEIDUNGEN.md](docs/ENTSCHEIDUNGEN.md).
 
 ## Funktionen
 
@@ -56,7 +56,7 @@ Aktuelle Version: **1.14.3**. Änderungen stehen in [CHANGELOG.md](CHANGELOG.md)
 ## Schnellstart lokal
 
 ```
-scripts/map-import.sh --activate   # Kartenkacheln holen (ca. 90 MB)
+scripts/map-import.sh   # Kartenkacheln holen (ca. 90 MB)
 docker compose up                  # http://localhost:5173, Anmeldung BTO / entwicklung-123
 ```
 

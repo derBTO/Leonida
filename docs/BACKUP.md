@@ -77,6 +77,6 @@ rsync -av ~/LeonidaBackup/uploads/ hetzner:public_html/<domain>/leonida/media/
 ## Komplett neu aufsetzen
 
 1. Server wie in [INSTALLATION.md](INSTALLATION.md) vorbereiten, `shared/.env` wiederherstellen.
-2. `scripts/map-import.sh --activate && scripts/map-upload.sh`
+2. `scripts/map-import.sh && scripts/map-upload.sh`
 3. `scripts/deploy.sh`
 4. Datenbank-Dump und Bilder wie oben zurückspielen, oder den ZIP-Export importieren.

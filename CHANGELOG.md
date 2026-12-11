@@ -1,5 +1,11 @@
 # Änderungsprotokoll
 
+## v1.14.4 – Kartenimport aktiviert die neue Version (11.12.2026)
+
+- `scripts/map-import.sh` schaltet die neue Kartenversion jetzt standardmäßig lokal um (vorher nur mit `--activate`). Ablauf damit: importieren → im Docker-Test ansehen → `map-upload.sh` lädt genau diese Version hoch und aktiviert sie auf dem Server. `--no-activate` legt eine Version nur an; `--activate` wird weiter angenommen.
+- `map-upload.sh` warnt und fragt nach, wenn lokal eine neuere Version liegt, die nicht aktiv ist (sonst würde still die ältere hochgeladen).
+- Beim Start des Docker-Containers steht ein Hinweis im Log, wenn eine neuere Kartenversion bereit, aber nicht aktiv ist.
+
 ## v1.14.3 – Alte Kartenversionen aufräumen (11.12.2026)
 
 - Neues Skript `scripts/map-prune.sh`: löscht alte Kartenversionen auf dem Server (`--server`) oder lokal. Die aktive Version bleibt immer; auf dem Server bleibt zusätzlich die vorherige (zum Zurückschalten), lokal zwei weitere. Mit `--dry-run` nur anzeigen, `--keep N` für eine andere Anzahl, vor dem Löschen kommt eine Rückfrage.

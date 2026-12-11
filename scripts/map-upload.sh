@@ -41,8 +41,20 @@ LEONIDA_SSH_PORT="${LEONIDA_SSH_PORT:-222}"
 [[ "$LEONIDA_REMOTE_DIR" == /* ]] || { echo "FEHLER: LEONIDA_REMOTE_DIR muss ein absoluter Pfad sein." >&2; exit 1; }
 
 CURRENT="$DATA_DIR/map/current"
-[[ -L "$CURRENT" ]] || { echo "FEHLER: Keine aktive Kartenversion. Zuerst scripts/map-import.sh --activate." >&2; exit 1; }
+[[ -L "$CURRENT" ]] || { echo "FEHLER: Keine aktive Kartenversion. Zuerst scripts/map-import.sh." >&2; exit 1; }
 VERSION="$(basename "$(readlink "$CURRENT")")"
+# Liegt lokal eine neuere Version, die nicht aktiv ist? Dann würde die ältere hochgeladen.
+NEWER="$("$SCRIPT_DIR/lib/map-newer.sh" "$DATA_DIR/map")"
+if [[ -n "$NEWER" ]]; then
+    echo "Achtung: Lokal aktiv ist $VERSION, es gibt aber die neuere Version $NEWER."
+    echo "  Erst aktivieren und testen: ln -sfn versions/$NEWER $CURRENT"
+    if [[ -t 0 ]]; then
+        read -r -p "  Trotzdem $VERSION hochladen? [j/N] " answer
+        [[ "$answer" == "j" || "$answer" == "J" ]] || { echo "==> Abgebrochen."; exit 1; }
+    else
+        echo "==> Abgebrochen (ohne Terminal keine Rückfrage möglich)." >&2; exit 1
+    fi
+fi
 SOURCE="$(cd "$CURRENT" && pwd -P)"
 REMOTE_MAP="${LEONIDA_PUBLIC_DIR:-$LEONIDA_REMOTE_DIR/shared}/map"
 SSH=(ssh -p "$LEONIDA_SSH_PORT" "$LEONIDA_SSH_USER@$LEONIDA_SSH_HOST")

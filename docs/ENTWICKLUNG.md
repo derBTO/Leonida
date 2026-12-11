@@ -3,7 +3,7 @@
 ## Mit Docker (empfohlen)
 
 ```
-scripts/map-import.sh --activate
+scripts/map-import.sh
 docker compose up
 ```
 

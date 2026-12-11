@@ -1,14 +1,16 @@
 #!/usr/bin/env bash
 # Importiert die GTA-VI-Kartenkacheln von gtadb.org als neue, versionierte Kartenversion.
 #
-#   scripts/map-import.sh [--data-dir DIR] [--set NAME]... [--ref REF] [--activate] [--force] [--upscale|--no-upscale]
+#   scripts/map-import.sh [--data-dir DIR] [--set NAME]... [--ref REF] [--no-activate] [--force] [--upscale|--no-upscale]
 #
 # Ablauf: Sparse-Checkout von github.com/rolux/gtadb.org (nur GTA-VI-Kacheln, maps.js,
 # Landmarken, Lizenz) → Kopie nach DIR/map/versions/<datum>-<commit>/ → Manifest und
-# Vollständigkeitsprüfung → optional Umschalten von DIR/map/current.
+# Vollständigkeitsprüfung → Umschalten von DIR/map/current auf die neue Version (lokal; der
+# Docker-Test zeigt sie danach sofort). --no-activate legt sie nur an. Auf den Server kommt sie
+# erst mit scripts/map-upload.sh.
 # Unveränderte Kacheln werden per Hardlink aus der aktiven Version übernommen (spart Platz).
 # Gibt es schon eine KI-Version (scripts/map-upscale.sh), wird die neue Version danach
-# automatisch hochgerechnet (nur geänderte Kacheln) und mit --activate als KI-Version aktiviert.
+# automatisch hochgerechnet (nur geänderte Kacheln) und als KI-Version aktiviert.
 # --upscale erzwingt das, --no-upscale lässt es aus. Details: docs/KARTE-AKTUALISIEREN.md
 
 set -euo pipefail
@@ -18,21 +20,22 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
 DATA_DIR="${LEONIDA_DATA_DIR:-$PROJECT_DIR/data}"
 REF="main"
-ACTIVATE=0
+ACTIVATE=1
 FORCE=0
 UPSCALE=""   # leer = automatisch (wenn es schon eine KI-Version gibt)
 SETS=()
 DEFAULT_SETS=("day")
 OVERLAYS=("aiwe,1" "martipk,5" "rickrick,3")
 
-usage() { sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'; }
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --data-dir) DATA_DIR="$2"; shift 2 ;;
         --set) SETS+=("$2"); shift 2 ;;
         --ref) REF="$2"; shift 2 ;;
-        --activate) ACTIVATE=1; shift ;;
+        --activate) ACTIVATE=1; shift ;;   # Standard; bleibt für ältere Aufrufe erlaubt
+        --no-activate) ACTIVATE=0; shift ;;
         --force) FORCE=1; shift ;;
         --upscale) UPSCALE=1; shift ;;
         --no-upscale) UPSCALE=0; shift ;;
@@ -120,7 +123,7 @@ echo "    Größe: $(du -sh "$TARGET" | cut -f1)  ($(find "$TARGET/tiles" -type 
 
 if [[ $STATUS -ne 0 && $FORCE -eq 0 ]]; then
     echo "Prüfung mit Problemen beendet. Version bleibt inaktiv: $TARGET" >&2
-    echo "Nach Kontrolle mit --force --activate trotzdem übernehmen." >&2
+    echo "Nach Kontrolle mit --force trotzdem übernehmen." >&2
     exit 1
 fi
 
@@ -139,7 +142,7 @@ fi
 if [[ $ACTIVATE -eq 1 ]]; then
     ln -sfn "versions/$LIVE" "$CURRENT"
     echo "==> Aktiv: $LIVE"
-    echo "    Auf den Server bringen: scripts/map-upload.sh"
+    echo "    Lokal testen: docker compose up (bzw. Seite neu laden), dann auf den Server: scripts/map-upload.sh"
 else
     echo "==> Fertig. Aktivieren mit: ln -sfn versions/$LIVE $CURRENT"
 fi
