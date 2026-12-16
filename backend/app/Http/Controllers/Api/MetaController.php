@@ -41,6 +41,8 @@ class MetaController extends Controller
             ],
             'limits' => [
                 'upload_max_mb' => config('leonida.images.max_mb'),
+                'video_max_mb' => config('leonida.videos.max_mb'),
+                'video_max_seconds' => config('leonida.videos.max_seconds'),
                 'password_min_length' => config('leonida.password_min_length'),
             ],
             'map' => [

@@ -53,7 +53,7 @@ export interface Meta {
   /** alle Benutzer (nur für Angemeldete), für den Filter „Ersteller“ */
   authors: { id: number; username: string }[]
   enums: Record<'loot_type' | 'poi_type' | 'respawn' | 'pin_status' | 'drivetrain' | 'security' | 'tracker' | 'access' | 'lookup_category', Option[]>
-  limits: { upload_max_mb: number; password_min_length: number }
+  limits: { upload_max_mb: number; video_max_mb?: number; video_max_seconds?: number; password_min_length: number }
   map: { manifest_url: string; tiles_url: string; version: string | null }
 }
 
@@ -80,7 +80,17 @@ export interface PinIndexItem {
   e: boolean
 }
 
-export interface MediaRef { id: string; url: string; thumb_url: string; width: number; height: number }
+export interface MediaRef {
+  id: string
+  url: string
+  thumb_url: string
+  width: number
+  height: number
+  /** nur bei Videos (Hinweis-Schritte): url ist das Video, poster_url das Vorschaubild */
+  kind?: 'video'
+  poster_url?: string
+  duration?: number | null
+}
 export interface GalleryImage { id: number; url: string; thumb_url: string; width: number; height: number; caption: string | null }
 export interface LookupValue { id: number; category: LookupCategory; name: string; usage?: number }
 export interface PinCode { id?: number; label: string | null; code: string; description: string | null }

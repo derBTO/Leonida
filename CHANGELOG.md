@@ -1,5 +1,11 @@
 # Änderungsprotokoll
 
+## v1.15.0 – Videos in Hinweis-Schritten (16.12.2026)
+
+- Hinweis-Schritte können statt eines Bildes ein kurzes Video haben: auswählen, hineinziehen oder einfügen wie ein Bild. Erlaubt sind MP4 (H.264) und WebM bis 20 MB und 2 Minuten (`LEONIDA_VIDEO_MAX_MB`, `LEONIDA_VIDEO_MAX_SECONDS`). Wiedergabe direkt im Schritt mit normaler Steuerleiste; geladen wird erst beim Abspielen.
+- Der Browser prüft vorher, ob er das Video abspielen kann, und erzeugt das Vorschaubild. Der Server prüft Format, Codec und Länge selbst noch einmal (MP4-Kopf) und lehnt z. B. iPhone-Videos (.mov/HEVC) mit Hinweis auf „Maximale Kompatibilität“ ab.
+- Export/Import und das Aufräumen unbenutzter Dateien berücksichtigen Videos samt Vorschaubild. Neue Migration (`media`: Art, Vorschaubild, Länge).
+
 ## v1.14.4 – Kartenimport aktiviert die neue Version (11.12.2026)
 
 - `scripts/map-import.sh` schaltet die neue Kartenversion jetzt standardmäßig lokal um (vorher nur mit `--activate`). Ablauf damit: importieren → im Docker-Test ansehen → `map-upload.sh` lädt genau diese Version hoch und aktiviert sie auf dem Server. `--no-activate` legt eine Version nur an; `--activate` wird weiter angenommen.

@@ -143,7 +143,8 @@ defineExpose({ reload: load })
         <div class="hint-steps scroll">
           <section v-for="(s, i) in pin.steps" :key="s.id" class="hstep">
             <div class="hstep-head"><span class="hnum">{{ i + 1 }}</span><hr /></div>
-            <img v-if="s.image" :src="s.image.url" :alt="s.text ?? `Bild zu Schritt ${i + 1}`" class="himg" loading="lazy" @click="openImage(s.image.url)" />
+            <video v-if="s.image?.kind === 'video'" :src="s.image.url" :poster="s.image.poster_url" class="himg hvideo" controls playsinline preload="none" :aria-label="s.text ?? `Video zu Schritt ${i + 1}`" />
+            <img v-else-if="s.image" :src="s.image.url" :alt="s.text ?? `Bild zu Schritt ${i + 1}`" class="himg" loading="lazy" @click="openImage(s.image.url)" />
             <p v-if="s.text" class="htext"><RichText :text="s.text" /></p>
           </section>
           <p v-if="!pin.steps.length" class="faint">Noch keine Schritte.</p>
@@ -256,6 +257,7 @@ defineExpose({ reload: load })
 .hstep-head hr { flex: 1; border: 0; border-top: 1px solid var(--line-strong); margin: 0; }
 .hnum { font-family: var(--font-display); font-weight: 800; font-size: 22px; color: #2dd4bf; min-width: 18px; }
 .himg { display: block; max-width: 100%; max-height: 60vh; margin: 0 auto 8px; border-radius: 8px; cursor: zoom-in; }
+.hvideo { width: 100%; background: #000; cursor: auto; }
 .htext { white-space: pre-wrap; margin: 0; }
 .type { display: inline-flex; align-items: center; gap: 5px; color: var(--c); font-family: var(--font-display); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; font-size: 13px; }
 .type :deep(svg) { width: 15px; height: 15px; }

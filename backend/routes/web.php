@@ -49,6 +49,7 @@ Route::prefix('api')->group(function () {
         Route::patch('pins/{pin}/position', [PinController::class, 'move'])->whereNumber('pin');
         Route::delete('pins/{pin}', [PinController::class, 'destroy'])->whereNumber('pin');
         Route::post('media', [MediaController::class, 'store'])->middleware('throttle:60,1');
+        Route::post('media/video', [MediaController::class, 'storeVideo'])->middleware('throttle:20,1');
         Route::post('pins/{pin}/images', [PinImageController::class, 'store'])->whereNumber('pin');
         Route::put('pins/{pin}/images/order', [PinImageController::class, 'reorder'])->whereNumber('pin');
         Route::patch('pin-images/{image}', [PinImageController::class, 'update'])->whereNumber('image');

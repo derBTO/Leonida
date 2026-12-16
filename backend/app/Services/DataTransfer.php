@@ -102,7 +102,7 @@ class DataTransfer
             'exported_at' => now()->toIso8601String(),
             'lookups' => LookupValue::query()->orderBy('category')->orderBy('name')->get()
                 ->map(fn ($v) => ['category' => $v->category->value, 'name' => $v->name])->all(),
-            'media' => $media->map(fn (Media $m) => $m->only(['id', 'path', 'thumb_path', 'mime', 'width', 'height', 'bytes', 'sha256', 'original_name']))->all(),
+            'media' => $media->map(fn (Media $m) => $m->only(['id', 'kind', 'path', 'thumb_path', 'poster_path', 'mime', 'width', 'height', 'bytes', 'sha256', 'duration', 'original_name']))->all(),
             'weapons' => $catalog(Weapon::class),
             'vehicles' => $catalog(Vehicle::class),
             'pins' => $pins,
@@ -131,7 +131,7 @@ class DataTransfer
         $zip->addFromString('data.json', json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_PRESERVE_ZERO_FRACTION));
         $root = rtrim(config('leonida.upload_dir'), '/');
         foreach ($media as $m) {
-            foreach ([$m->path, $m->thumb_path] as $path) {
+            foreach (array_filter([$m->path, $m->thumb_path, $m->poster_path]) as $path) {
                 if (is_file("$root/$path")) {
                     $zip->addFile("$root/$path", "media/$path");
                     $zip->setCompressionName("media/$path", ZipArchive::CM_STORE);
@@ -213,14 +213,22 @@ class DataTransfer
                 if (Media::query()->whereKey($row['id'])->exists()) {
                     continue;
                 }
-                foreach (['path', 'thumb_path'] as $field) {
-                    $path = $row[$field];
-                    if (! preg_match('#^[0-9a-f]{2}/[0-9a-f]{2}/[0-9a-f-]{36}(_t)?\.webp$#', $path)) {
-                        throw ValidationException::withMessages(['file' => "Ungültiger Bildpfad im Export: $path"]);
+                $isVideo = ($row['kind'] ?? 'image') === 'video';
+                foreach (['path', 'thumb_path', 'poster_path'] as $field) {
+                    $path = $row[$field] ?? null;
+                    if ($path === null && $field === 'poster_path' && ! $isVideo) {
+                        continue;
+                    }
+                    $video = $isVideo && $field === 'path';
+                    $pattern = $video ? '#^[0-9a-f]{2}/[0-9a-f]{2}/[0-9a-f-]{36}\.(mp4|webm)$#' : '#^[0-9a-f]{2}/[0-9a-f]{2}/[0-9a-f-]{36}(_t|_p)?\.webp$#';
+                    if (! is_string($path) || ! preg_match($pattern, $path)) {
+                        throw ValidationException::withMessages(['file' => 'Ungültiger Bildpfad im Export: '.($path ?? '(leer)')]);
                     }
                     $content = $zip->getFromName("media/$path");
-                    if ($content === false || ! @getimagesizefromstring($content)) {
-                        throw ValidationException::withMessages(['file' => "Bild fehlt oder ist beschädigt: $path"]);
+                    $mime = $content === false ? null : (new \finfo(FILEINFO_MIME_TYPE))->buffer($content);
+                    $ok = $video ? in_array($mime, ['video/mp4', 'video/webm'], true) : ($content !== false && @getimagesizefromstring($content));
+                    if (! $ok) {
+                        throw ValidationException::withMessages(['file' => "Bild oder Video fehlt oder ist beschädigt: $path"]);
                     }
                     if (! $dryRun) {
                         @mkdir(dirname("$root/$path"), 0755, true);
@@ -228,7 +236,7 @@ class DataTransfer
                         $copied[] = "$root/$path";
                     }
                 }
-                Media::query()->create(array_intersect_key($row, array_flip(['id', 'path', 'thumb_path', 'mime', 'width', 'height', 'bytes', 'sha256', 'original_name'])));
+                Media::query()->create(array_intersect_key($row, array_flip(['id', 'kind', 'path', 'thumb_path', 'poster_path', 'mime', 'width', 'height', 'bytes', 'sha256', 'duration', 'original_name'])));
                 $count['created']++;
             }
             $report['media'] = $count;

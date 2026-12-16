@@ -62,6 +62,7 @@ Die Backend-Tests brauchen eine PostgreSQL-Datenbank `leonida_test` (Zugang in `
 - Textkorrektur: Export, Upload als Vorschlag, alt/neu, übernehmen
 - Puzzle: Stränge zusammenführen (Nummern, Detail „Danach für alle“, Bearbeiten)
 - Neuer Pin bei aktiven Filtern: Filter und Suche werden zurückgesetzt, Pin steht in der Liste
+- Hinweis-Schritt mit Video (WebM; .mov wird im Browser abgelehnt). Das Abspielen prüft der Test nur mit `E2E_MEDIA_SERVED=1`, wenn `backend/public/media` auf `storage/framework/testing/e2e-uploads` zeigt; normal zeigt der Link auf die Entwicklungs-Uploads
 - Waffen-Mods (Reihenfolge in Detail und Kachel) und Fundort-Filter (Standard Gast/angemeldet); Verzweigung grün, wenn ein Strang erledigt ist
 - Handy (402 × 874): nichts ragt seitlich heraus, Steuerung/Logo/Quellenzeile/Suchfeld überlappen nicht, Menü ☰ und Liste auf-/zuklappen
 - Administrator: Ersteller-Filter, Benutzer über das Menü anlegen, fremde Pins bearbeiten

@@ -54,6 +54,7 @@ cd backend && php artisan scramble:export --path=../docs/openapi.json
 | PUT | `/api/trails/{id}/steps/{step}/progress` | eigenen Fortschritt setzen (`done`) | angemeldet |
 | DELETE | `/api/trails/{id}/progress` | eigenen Fortschritt zurücksetzen | angemeldet |
 | POST | `/api/media` | Bild vorab hochladen (`file`), z. B. für Hinweis-Schritte; nie verwendete Bilder löscht `leonida:media-cleanup` nach 24 h | angemeldet |
+| POST | `/api/media/video` | Video für einen Hinweis-Schritt (`file`: MP4 mit H.264/AV1/VP9 oder WebM, `poster`: Vorschaubild aus dem Browser, `duration` in s). Antwort wie bei Bildern plus `kind: "video"`, `poster_url`, `duration`; Grenzen in `/api/meta` unter `limits.video_max_mb` / `video_max_seconds` | angemeldet |
 | GET | `/api/audit` | letzte 200 Änderungen | angemeldet |
 
 Kategorien der Auswahllisten: `weapon_type`, `fire_mode`, `weapon_brand`, `caliber`, `vehicle_manufacturer`, `vehicle_class`, `vehicle_style`.

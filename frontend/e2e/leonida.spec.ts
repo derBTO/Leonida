@@ -1,4 +1,9 @@
 import { expect, test, type Page } from '@playwright/test'
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+
+/** Testvideos liegen bei den Backend-Tests */
+const fixture = (name: string) => fileURLToPath(new URL(`../../backend/tests/fixtures/${name}`, import.meta.url))
 
 /**
  * Durchgängige Browser-Tests mit den Testdaten aus `php artisan leonida:e2e-seed`:
@@ -629,4 +634,34 @@ test.describe('Handy (iPhone-Größe)', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(402)
     await page.screenshot({ path: test.info().outputPath('fahrzeuge.png') })
   })
+})
+
+test('Hinweis-Schritt mit Video: Vorschaubild, Wiedergabe, unpassendes Format abgelehnt', async ({ page }) => {
+  await login(page, 'e2e-alice')
+  await contextMenu(page, 'Neuer Hinweis hier')
+  await page.locator('#pe-title').fill('E2E Videohinweis')
+  await page.getByRole('button', { name: 'Schritt hinzufügen' }).click()
+  const input = page.locator('li.step').nth(0).locator('input[type=file]')
+  // .mov (QuickTime) wird schon im Browser abgelehnt
+  await input.setInputFiles({ name: 'iphone.mov', mimeType: 'video/quicktime', buffer: readFileSync(fixture('clip.mov')) })
+  await expect(page.locator('.toast', { hasText: 'MP4 (H.264)' })).toBeVisible()
+  // WebM (VP9) spielt auch das Test-Chromium ab
+  await input.setInputFiles({ name: 'clip.webm', mimeType: 'video/webm', buffer: readFileSync(fixture('clip.webm')) })
+  await expect(page.locator('li.step').nth(0).locator('.play')).toContainText('0:02')
+  await page.getByLabel('Schritt 1: Text').fill('So sieht der Weg aus.')
+  await page.locator('button[type=submit][form=pin-form]').click()
+
+  const video = page.getByRole('dialog').locator('.hstep video')
+  await expect(video).toBeVisible()
+  await expect(video).toHaveAttribute('poster', /_p\.webp$/)
+  await expect(video).toHaveAttribute('src', /\.webm$/)
+  // Abspielen nur, wenn die Testumgebung die Uploads ausliefert (public/media → Test-Uploads)
+  if (process.env.E2E_MEDIA_SERVED) {
+    expect(await video.evaluate((v: HTMLVideoElement) => new Promise((res) => {
+      v.onerror = () => res(`Fehler ${v.error?.code}`)
+      v.onloadeddata = () => res(v.videoWidth)
+      v.load()
+    }))).toBe(160)
+  }
+  await page.getByRole('dialog').screenshot({ path: test.info().outputPath('video.png') })
 })

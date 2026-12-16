@@ -29,6 +29,14 @@ return [
         'max_pixels' => 60_000_000,
     ],
 
+    // Kurze Videos in Hinweis-Schritten: werden unverändert gespeichert (kein ffmpeg auf dem Server),
+    // deshalb nur Formate, die alle Browser abspielen. Vorschaubild kommt aus dem Browser.
+    'videos' => [
+        'max_mb' => (int) env('LEONIDA_VIDEO_MAX_MB', 20),
+        'max_seconds' => (int) env('LEONIDA_VIDEO_MAX_SECONDS', 120),
+        'poster_edge' => 1280,
+    ],
+
     'password_min_length' => 10,
 
     // Anmeldeversuche: pro Benutzername+IP und pro IP

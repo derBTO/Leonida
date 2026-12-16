@@ -1,18 +1,22 @@
 <script setup lang="ts">
-import { ArrowDown, ArrowUp, ImagePlus, Plus, Trash2, X } from 'lucide-vue-next'
+import { ArrowDown, ArrowUp, ImagePlus, Play, Plus, Trash2, X } from 'lucide-vue-next'
 import { ref } from 'vue'
 import { api } from '../api/client'
 import type { HintStepRow as StepRow, MediaRef } from '../api/types'
+import { formatDuration, isVideoFile, prepareVideo } from '../lib/video'
+import { useSession } from '../stores/session'
 import { useUi } from '../stores/ui'
 
 /**
- * Schritte eines Hinweises bearbeiten: jeder Schritt hat einen Text und optional ein Bild
- * (Bild oben, Text darunter). Bilder werden sofort hochgeladen und beim Speichern zugeordnet.
+ * Schritte eines Hinweises bearbeiten: jeder Schritt hat einen Text und optional ein Bild oder
+ * ein kurzes Video (oben, Text darunter). Dateien werden sofort hochgeladen und beim Speichern
+ * zugeordnet. Bei Videos prüft der Browser vorher das Format und erzeugt das Vorschaubild.
  */
 
 const steps = defineModel<StepRow[]>({ required: true })
 defineProps<{ errors?: Record<string, string[]> }>()
 const ui = useUi()
+const session = useSession()
 const uploading = ref<number | null>(null)
 let seq = Math.max(0, ...steps.value.map((s) => s.key))
 
@@ -36,6 +40,14 @@ async function upload(step: StepRow, files: FileList | File[] | null | undefined
   data.append('file', file)
   uploading.value = step.key
   try {
+    if (isVideoFile(file)) {
+      const limits = session.meta?.limits
+      const video = await prepareVideo(file, limits?.video_max_mb ?? 20, limits?.video_max_seconds ?? 120)
+      data.append('poster', video.poster, 'poster.jpg')
+      data.append('duration', String(Math.round(video.duration * 10) / 10))
+      step.image = (await api.post<{ media: MediaRef }>('/api/media/video', data)).media
+      return
+    }
     step.image = (await api.post<{ media: MediaRef }>('/api/media', data)).media
   } catch (e) {
     ui.error(e)
@@ -44,7 +56,7 @@ async function upload(step: StepRow, files: FileList | File[] | null | undefined
   }
 }
 function paste(step: StepRow, e: ClipboardEvent) {
-  const files = [...(e.clipboardData?.files ?? [])].filter((f) => f.type.startsWith('image/'))
+  const files = [...(e.clipboardData?.files ?? [])].filter((f) => f.type.startsWith('image/') || isVideoFile(f))
   if (files.length) {
     e.preventDefault()
     upload(step, files)
@@ -57,15 +69,16 @@ function paste(step: StepRow, e: ClipboardEvent) {
     <li v-for="(s, i) in steps" :key="s.key" class="step">
       <div class="num">{{ i + 1 }}</div>
       <div class="body">
-        <div v-if="s.image" class="img">
-          <img :src="s.image.thumb_url" :alt="`Bild zu Schritt ${i + 1}`" />
-          <button class="btn ghost sm icon" type="button" aria-label="Bild entfernen" title="Bild entfernen" @click="s.image = null"><X :size="15" /></button>
+        <div v-if="s.image" class="img" :class="{ video: s.image.kind === 'video' }">
+          <img :src="s.image.thumb_url" :alt="s.image.kind === 'video' ? `Video zu Schritt ${i + 1}` : `Bild zu Schritt ${i + 1}`" />
+          <span v-if="s.image.kind === 'video'" class="play" aria-hidden="true"><Play :size="14" fill="currentColor" />{{ formatDuration(s.image.duration) }}</span>
+          <button class="btn ghost sm icon" type="button" :aria-label="s.image.kind === 'video' ? 'Video entfernen' : 'Bild entfernen'" :title="s.image.kind === 'video' ? 'Video entfernen' : 'Bild entfernen'" @click="s.image = null"><X :size="15" /></button>
         </div>
         <label v-else class="add-img" :class="{ busy: uploading === s.key }" @dragover.prevent @drop.prevent="upload(s, $event.dataTransfer?.files)">
-          <ImagePlus :size="16" /> {{ uploading === s.key ? 'Lade hoch …' : 'Bild hinzufügen (optional, auch per Ziehen oder Einfügen)' }}
-          <input type="file" accept="image/jpeg,image/png,image/webp" hidden @change="upload(s, ($event.target as HTMLInputElement).files); ($event.target as HTMLInputElement).value = ''" />
+          <ImagePlus :size="16" /> {{ uploading === s.key ? 'Lade hoch …' : 'Bild oder Video hinzufügen (optional, auch per Ziehen oder Einfügen)' }}
+          <input type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" :aria-label="`Schritt ${i + 1}: Bild oder Video`" hidden @change="upload(s, ($event.target as HTMLInputElement).files); ($event.target as HTMLInputElement).value = ''" />
         </label>
-        <textarea class="input" v-model="s.text" maxlength="10000" :placeholder="s.image ? 'Text zum Bild' : 'z. B. Als Erstes müssen wir auf die Insel schwimmen.'" :aria-label="`Schritt ${i + 1}: Text`" @paste="paste(s, $event)" />
+        <textarea class="input" v-model="s.text" maxlength="10000" :placeholder="s.image ? (s.image.kind === 'video' ? 'Text zum Video' : 'Text zum Bild') : 'z. B. Als Erstes müssen wir auf die Insel schwimmen.'" :aria-label="`Schritt ${i + 1}: Text`" @paste="paste(s, $event)" />
         <div v-if="errors?.[`steps.${i}.text`]" class="error-text">{{ errors[`steps.${i}.text`][0] }}</div>
       </div>
       <div class="tools">
@@ -87,6 +100,7 @@ function paste(step: StepRow, e: ClipboardEvent) {
 .img { position: relative; align-self: flex-start; }
 .img img { display: block; max-width: 100%; max-height: 180px; border-radius: 8px; }
 .img .btn { position: absolute; top: 4px; right: 4px; background: rgba(0, 0, 0, 0.6); }
+.play { position: absolute; left: 6px; bottom: 6px; display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px 2px 5px; border-radius: 999px; background: rgba(0, 0, 0, 0.7); color: #fff; font-size: 12px; font-weight: 700; }
 .add-img { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px dashed var(--line-strong); border-radius: var(--radius-sm); color: var(--muted); font-size: 13px; cursor: pointer; }
 .add-img:hover { border-color: #2dd4bf; color: var(--text); }
 .add-img.busy { opacity: 0.6; pointer-events: none; }

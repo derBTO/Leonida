@@ -60,11 +60,12 @@ Ein Hinweis ist eine Station auf dem Weg zu einer Belohnung. Er hat:
 
 - **Titel, Beschreibung und Codes** wie andere Pins.
 - **Verknüpfungen:** einen vorhandenen **Ort** sowie beliebig viele **Fahrzeuge** und **Waffen**. Ist ein Ort gewählt, taucht er bei diesen Fahrzeugen und Waffen automatisch als Fundort auf. Ohne Ort entfällt das. Gibt es den Ort noch nicht: Namen ins Feld tippen, „… als neuen Ort auf der Karte anlegen“ wählen, den Ort unter dem Fadenkreuz setzen und speichern. Danach öffnet sich der Hinweis wieder, mit dem neuen Ort verknüpft.
-- **Schritte:** die eigentliche Anleitung. Jeder Schritt hat einen Text und optional ein Bild (hochladen, hineinziehen oder mit Strg/⌘+V einfügen). Reihenfolge mit den Pfeilen ändern.
+- **Schritte:** die eigentliche Anleitung. Jeder Schritt hat einen Text und optional ein Bild oder ein kurzes Video (hochladen, hineinziehen oder mit Strg/⌘+V einfügen). Reihenfolge mit den Pfeilen ändern.
+- **Videos:** MP4 mit H.264 oder WebM, bis 20 MB und 2 Minuten (Server-Einstellung). PS5-Clips und Aufnahmen vom PC passen direkt. iPhone-Videos (.mov, HEVC) spielen nicht alle Browser ab und werden abgelehnt; am iPhone unter Einstellungen → Kamera → Formate „Maximale Kompatibilität“ wählen oder das Video als MP4 exportieren. Das Vorschaubild ist ein Bild vom Anfang des Videos; im Editor zeigt ein ▶ mit der Länge, dass es ein Video ist.
 
 **Hinweise ohne festen Ort:** Manches taucht zufällig irgendwo auf, etwa ein QR-Code auf Plakaten oder ein NPC, der einem überall begegnen kann. Dafür im Menü **+ Neu → Hinweis ohne festen Ort** wählen, im Puzzle-Editor beim Schritt **Hinweis ohne Ort** oder im Hinweis-Editor „Kein fester Ort – kann überall auftauchen“ anhaken. Solche Hinweise haben keinen Marker auf der Karte, stehen aber mit Globus-Symbol in der Liste („Hinweis · überall“, auch bei „Nur im Kartenausschnitt“) und lassen sich wie jeder Hinweis als Puzzle-Schritt verwenden; die Linie des Puzzles springt dann einfach zum nächsten Schritt mit Ort. Einen Ort mit Fundort-Verknüpfung haben sie nicht. Stellt sich später ein fester Ort heraus: bearbeiten, Haken entfernen, speichern – der Hinweis landet in der Kartenmitte und lässt sich mit „Verschieben“ an die richtige Stelle ziehen.
 
-In der Ansicht bleibt oben alles vom Titel bis zu den Verknüpfungen stehen; darunter laufen die Schritte durch: Nummer mit Trennlinie, dann das Bild (falls vorhanden), darunter der Text. Ein Klick auf ein Bild öffnet es groß. Hinweise haben statt einer Bildergalerie diese Schritte.
+In der Ansicht bleibt oben alles vom Titel bis zu den Verknüpfungen stehen; darunter laufen die Schritte durch: Nummer mit Trennlinie, dann das Bild (falls vorhanden), darunter der Text. Ein Klick auf ein Bild öffnet es groß; Videos laufen mit der normalen Steuerleiste (Start, Ton, Vollbild) direkt im Schritt und werden erst beim Abspielen geladen. Hinweise haben statt einer Bildergalerie diese Schritte.
 
 ## Puzzle
 

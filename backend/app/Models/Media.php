@@ -23,14 +23,26 @@ class Media extends Model
         return config('leonida.media_url').'/'.$this->thumb_path;
     }
 
+    public function isVideo(): bool
+    {
+        return $this->kind === 'video';
+    }
+
     public function toApi(): array
     {
-        return [
+        $data = [
             'id' => $this->id,
             'url' => $this->url(),
             'thumb_url' => $this->thumbUrl(),
             'width' => $this->width,
             'height' => $this->height,
         ];
+        if ($this->isVideo()) {
+            $data['kind'] = 'video';
+            $data['poster_url'] = $this->poster_path ? config('leonida.media_url').'/'.$this->poster_path : $this->thumbUrl();
+            $data['duration'] = $this->duration !== null ? (float) $this->duration : null;
+        }
+
+        return $data;
     }
 }
