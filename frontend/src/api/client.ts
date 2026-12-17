@@ -70,6 +70,43 @@ export const api = {
   delete: <T>(url: string) => request<T>('DELETE', url),
 }
 
+/**
+ * Datei-Upload mit Fortschritt (fetch kann das nicht): gleiche Header und Fehler wie `request`.
+ * `onProgress` bekommt 0–100.
+ */
+export function upload<T>(url: string, body: FormData, onProgress?: (percent: number) => void): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest()
+    xhr.open('POST', url)
+    xhr.withCredentials = true
+    xhr.setRequestHeader('Accept', 'application/json')
+    xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest')
+    const token = xsrfToken()
+    if (token) xhr.setRequestHeader('X-XSRF-TOKEN', token)
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable && onProgress) onProgress(Math.round((e.loaded / e.total) * 100))
+    }
+    xhr.onerror = () => reject(new ApiError('Keine Verbindung zum Server.', 0))
+    xhr.onload = () => {
+      let data: Record<string, unknown> = {}
+      try {
+        data = JSON.parse(xhr.responseText || '{}')
+      } catch {
+        // z. B. HTML-Fehlerseite, wenn die Datei die Server-Grenze sprengt
+      }
+      if (xhr.status >= 200 && xhr.status < 300) return resolve(data as T)
+      if (xhr.status === 401 && onUnauthorized) onUnauthorized()
+      const errors = (data.errors as Record<string, string[]>) ?? {}
+      const message =
+        xhr.status === 413
+          ? 'Die Datei ist zu groß für den Server.'
+          : (Object.values(errors)[0]?.[0] ?? (data.message as string | undefined) ?? `Fehler ${xhr.status}`)
+      reject(new ApiError(message, xhr.status, errors, data))
+    }
+    xhr.send(body)
+  })
+}
+
 /** Sorgt dafür, dass das XSRF-TOKEN-Cookie existiert (wird bei jeder Laravel-Antwort gesetzt). */
 export async function ensureCsrf(): Promise<void> {
   if (!xsrfToken()) await api.get('/api/auth/me')

@@ -1,5 +1,12 @@
 # Änderungsprotokoll
 
+## v1.15.1 – Video-Upload robuster, YouTube-Links, Video-Verkleinerer (17.12.2026)
+
+- Video-Upload in Hinweis-Schritten zuverlässiger: Das Vorschaubild entsteht jetzt auch in Safari (Video kurz unsichtbar im Dokument, alle Schritte mit Zeitlimit statt hängen zu bleiben; notfalls ein schlichtes Ersatzbild). Beim Ziehen mehrerer Dateien (z. B. Video plus Vorschaubild aus Fotos) wird das Video genommen.
+- Upload zeigt den Fortschritt in Prozent; im Editor ist das Video gleich abspielbar statt nur als Standbild zu sehen.
+- Neu: YouTube-Link als dritte Option pro Schritt (für Videos über 20 MB, nicht gelistet reicht, Startzeit `?t=` wird übernommen). Auf der Seite erst ein Platzhalter, YouTube lädt erst nach Klick über youtube-nocookie.com. Neue Migration (`pin_steps.youtube_id`, `youtube_start`).
+- Neues Skript `scripts/video-shrink.sh` (Mac, braucht ffmpeg): wandelt Videos in H.264-MP4 um, höchstens 1080p/30 fps, optional Ausschnitt.
+
 ## v1.15.0 – Videos in Hinweis-Schritten (16.12.2026)
 
 - Hinweis-Schritte können statt eines Bildes ein kurzes Video haben: auswählen, hineinziehen oder einfügen wie ein Bild. Erlaubt sind MP4 (H.264) und WebM bis 20 MB und 2 Minuten (`LEONIDA_VIDEO_MAX_MB`, `LEONIDA_VIDEO_MAX_SECONDS`). Wiedergabe direkt im Schritt mit normaler Steuerleiste; geladen wird erst beim Abspielen.

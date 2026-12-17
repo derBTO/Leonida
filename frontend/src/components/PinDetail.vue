@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import YouTubeEmbed from './YouTubeEmbed.vue'
 import { Car, Check, Copy, Globe, Link2, Move, Pencil, Puzzle, Trash2 } from 'lucide-vue-next'
 import PistolIcon from './PistolIcon.vue'
 import { ref, watch } from 'vue'
@@ -143,7 +144,8 @@ defineExpose({ reload: load })
         <div class="hint-steps scroll">
           <section v-for="(s, i) in pin.steps" :key="s.id" class="hstep">
             <div class="hstep-head"><span class="hnum">{{ i + 1 }}</span><hr /></div>
-            <video v-if="s.image?.kind === 'video'" :src="s.image.url" :poster="s.image.poster_url" class="himg hvideo" controls playsinline preload="none" :aria-label="s.text ?? `Video zu Schritt ${i + 1}`" />
+            <YouTubeEmbed v-if="s.youtube" :video="s.youtube" :label="s.text ?? `Video zu Schritt ${i + 1}`" />
+            <video v-else-if="s.image?.kind === 'video'" :src="s.image.url" :poster="s.image.poster_url" class="himg hvideo" controls playsinline preload="none" :aria-label="s.text ?? `Video zu Schritt ${i + 1}`" />
             <img v-else-if="s.image" :src="s.image.url" :alt="s.text ?? `Bild zu Schritt ${i + 1}`" class="himg" loading="lazy" @click="openImage(s.image.url)" />
             <p v-if="s.text" class="htext"><RichText :text="s.text" /></p>
           </section>

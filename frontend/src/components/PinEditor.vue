@@ -84,7 +84,7 @@ onMounted(async () => {
         cash: money(pin.cash_usd), codes: pin.codes.map((c) => ({ ...c })), requirements: pin.requirements ?? '',
         respawn: pin.respawn, status: pin.status, is_easteregg: pin.is_easteregg,
         place_pin_id: pin.place?.id ?? null,
-        steps: pin.steps.map((s, i) => ({ key: i + 1, text: s.text ?? '', image: s.image })),
+        steps: pin.steps.map((s, i) => ({ key: i + 1, text: s.text ?? '', image: s.image, youtube: s.youtube?.url ?? '' })),
       })
       images.value = pin.images
       savedKind.value = pin.kind
@@ -147,7 +147,7 @@ async function save() {
     status: form.status,
     is_easteregg: form.is_easteregg,
     place_pin_id: isHint.value ? form.place_pin_id : null,
-    steps: isHint.value ? form.steps.map((s) => ({ text: s.text, media_id: s.image?.id ?? null })) : [],
+    steps: isHint.value ? form.steps.map((s) => ({ text: s.text, media_id: s.image?.id ?? null, youtube: s.youtube.trim() || null })) : [],
   }
   try {
     let pin = props.pinId

@@ -636,7 +636,7 @@ test.describe('Handy (iPhone-Größe)', () => {
   })
 })
 
-test('Hinweis-Schritt mit Video: Vorschaubild, Wiedergabe, unpassendes Format abgelehnt', async ({ page }) => {
+test('Hinweis-Schritte mit Video und YouTube-Link: Vorschau, Wiedergabe, Klick-zum-Laden', async ({ page }) => {
   await login(page, 'e2e-alice')
   await contextMenu(page, 'Neuer Hinweis hier')
   await page.locator('#pe-title').fill('E2E Videohinweis')
@@ -647,8 +647,18 @@ test('Hinweis-Schritt mit Video: Vorschaubild, Wiedergabe, unpassendes Format ab
   await expect(page.locator('.toast', { hasText: 'MP4 (H.264)' })).toBeVisible()
   // WebM (VP9) spielt auch das Test-Chromium ab
   await input.setInputFiles({ name: 'clip.webm', mimeType: 'video/webm', buffer: readFileSync(fixture('clip.webm')) })
-  await expect(page.locator('li.step').nth(0).locator('.play')).toContainText('0:02')
+  // Vorschau im Editor ist ein abspielbares Video mit Länge
+  await expect(page.locator('li.step').nth(0).locator('video')).toHaveAttribute('poster', /_p\.webp$/)
+  await expect(page.locator('li.step').nth(0).locator('.dur')).toHaveText('0:02')
   await page.getByLabel('Schritt 1: Text').fill('So sieht der Weg aus.')
+  // zweiter Schritt: größeres Video als YouTube-Link
+  await page.getByRole('button', { name: 'Schritt hinzufügen' }).click()
+  await page.locator('li.step').nth(1).getByRole('button', { name: 'YouTube' }).click()
+  await page.getByLabel('Schritt 2: YouTube-Link').fill('kein link')
+  await expect(page.locator('li.step').nth(1)).toContainText('nicht nach einem YouTube-Link')
+  await page.getByLabel('Schritt 2: YouTube-Link').fill('https://youtu.be/dQw4w9WgXcQ?t=42')
+  await expect(page.locator('li.step').nth(1)).toContainText('erst nach Klick')
+  await page.locator('ol.steps').screenshot({ path: test.info().outputPath('editor.png') })
   await page.locator('button[type=submit][form=pin-form]').click()
 
   const video = page.getByRole('dialog').locator('.hstep video')
@@ -663,5 +673,13 @@ test('Hinweis-Schritt mit Video: Vorschaubild, Wiedergabe, unpassendes Format ab
       v.load()
     }))).toBe(160)
   }
-  await page.getByRole('dialog').screenshot({ path: test.info().outputPath('video.png') })
+  // YouTube: erst Platzhalter, nichts von YouTube geladen; nach Klick youtube-nocookie mit Startzeit
+  const dialog = page.getByRole('dialog')
+  await expect(dialog.locator('iframe')).toHaveCount(0)
+  await dialog.locator('.yt').screenshot({ path: test.info().outputPath('youtube-platzhalter.png') })
+  await page.route('https://www.youtube-nocookie.com/**', (route) => route.fulfill({ body: '<html><body>YouTube</body></html>', contentType: 'text/html' }))
+  await dialog.getByRole('button', { name: 'Video von YouTube laden' }).click()
+  await expect(dialog.locator('iframe')).toHaveAttribute('src', /^https:\/\/www\.youtube-nocookie\.com\/embed\/dQw4w9WgXcQ\?.*start=42/)
+  await expect(dialog.getByRole('link', { name: 'Auf YouTube öffnen' })).toHaveAttribute('href', 'https://youtu.be/dQw4w9WgXcQ?t=42')
+  await dialog.screenshot({ path: test.info().outputPath('video.png') })
 })

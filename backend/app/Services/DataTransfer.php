@@ -10,6 +10,7 @@ use App\Models\Trail;
 use App\Models\User;
 use App\Models\Vehicle;
 use App\Models\Weapon;
+use App\Support\YouTube;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -88,7 +89,7 @@ class DataTransfer
             'codes' => $p->codes->map(fn ($c) => $c->only(['label', 'code', 'description']))->all(),
             'images' => $p->images->map(fn ($i) => ['media_id' => $i->media_id, 'caption' => $i->caption])->all(),
             'place' => $p->place?->uuid,
-            'steps' => $p->steps->map(fn ($s) => ['text' => $s->text, 'media_id' => $s->media_id])->all(),
+            'steps' => $p->steps->map(fn ($s) => ['text' => $s->text, 'media_id' => $s->media_id, 'youtube_id' => $s->youtube_id, 'youtube_start' => $s->youtube_start])->all(),
             'created_at' => $p->created_at?->toIso8601String(),
             'updated_at' => $p->updated_at?->toIso8601String(),
             'created_by' => $name($p->created_by),
@@ -317,7 +318,11 @@ class DataTransfer
                 }
                 $pin->steps()->delete();
                 foreach (array_values($row['steps'] ?? []) as $i => $step) {
-                    $pin->steps()->create(['text' => $step['text'] ?? null, 'media_id' => $step['media_id'] ?? null, 'sort_order' => $i]);
+                    // ältere Exporte haben keine YouTube-Felder; ID nur übernehmen, wenn sie gültig ist
+                    $ytId = isset($step['youtube_id']) && is_string($step['youtube_id']) ? (YouTube::parse($step['youtube_id'])['id'] ?? null) : null;
+                    $ytStart = $ytId && isset($step['youtube_start']) && (int) $step['youtube_start'] > 0 ? (int) $step['youtube_start'] : null;
+                    $pin->steps()->create(['text' => $step['text'] ?? null, 'media_id' => $step['media_id'] ?? null, 'sort_order' => $i,
+                        'youtube_id' => $ytId, 'youtube_start' => $ytStart]);
                 }
             }
             // Hinweis → Ort erst nach allen Pins setzen (der Ort kann in der Datei später stehen)

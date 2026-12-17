@@ -22,6 +22,8 @@ class SecurityHeaders
                 "default-src 'self'",
                 "img-src 'self' data: blob:",
                 "media-src 'self' blob:",
+                // YouTube in Hinweis-Schritten, erst nach Klick (ohne Cookies)
+                'frame-src https://www.youtube-nocookie.com',
                 "style-src 'self' 'unsafe-inline'",
                 "script-src 'self'",
                 "font-src 'self' data:",

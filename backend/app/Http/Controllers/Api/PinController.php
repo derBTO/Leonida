@@ -13,6 +13,7 @@ use App\Models\Pin;
 use App\Services\AuditLogger;
 use App\Services\ImageService;
 use App\Services\PinIndex;
+use App\Support\YouTube;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -178,6 +179,7 @@ class PinController extends Controller
             'steps' => ['nullable', 'array', 'max:200'],
             'steps.*.text' => ['nullable', 'string', 'max:10000'],
             'steps.*.media_id' => ['nullable', 'uuid', 'exists:media,id'],
+            'steps.*.youtube' => ['nullable', 'string', 'max:300'],
         ], [
             'place_pin_id.exists' => 'Als Ort kann nur ein vorhandener Orts-Pin verknüpft werden.',
             'steps.*.media_id.exists' => 'Ein Bild in den Schritten existiert nicht mehr. Bitte neu hochladen.',
@@ -192,8 +194,14 @@ class PinController extends Controller
             $errors['roaming'] = 'Ohne festen Ort können nur Hinweise sein.';
         }
         foreach (array_values($data['steps'] ?? []) as $i => $step) {
-            if (trim((string) ($step['text'] ?? '')) === '' && empty($step['media_id'])) {
-                $errors["steps.$i.text"] = 'Jeder Schritt braucht einen Text oder ein Bild.';
+            $youtube = trim((string) ($step['youtube'] ?? ''));
+            if ($youtube !== '' && YouTube::parse($youtube) === null) {
+                $errors["steps.$i.youtube"] = 'Das ist kein gültiger YouTube-Link (z. B. https://youtu.be/… oder https://www.youtube.com/watch?v=…).';
+            } elseif ($youtube !== '' && ! empty($step['media_id'])) {
+                $errors["steps.$i.youtube"] = 'Ein Schritt hat entweder ein Bild/Video oder einen YouTube-Link.';
+            }
+            if (trim((string) ($step['text'] ?? '')) === '' && empty($step['media_id']) && $youtube === '') {
+                $errors["steps.$i.text"] = 'Jeder Schritt braucht einen Text, ein Bild/Video oder einen YouTube-Link.';
             }
         }
         if ($errors) {
@@ -275,7 +283,9 @@ class PinController extends Controller
         $pin->steps()->delete();
         $blank = fn ($v) => is_string($v) && trim($v) !== '' ? $v : null;
         foreach ($steps as $i => $step) {
-            $pin->steps()->create(['sort_order' => $i, 'text' => $blank($step['text'] ?? null), 'media_id' => $step['media_id'] ?? null]);
+            $yt = isset($step['youtube']) && trim((string) $step['youtube']) !== '' ? YouTube::parse($step['youtube']) : null;
+            $pin->steps()->create(['sort_order' => $i, 'text' => $blank($step['text'] ?? null), 'media_id' => $step['media_id'] ?? null,
+                'youtube_id' => $yt['id'] ?? null, 'youtube_start' => $yt['start'] ?? null]);
         }
         if ($pin->kind === PinKind::Hint) {
             $next = count($steps);

@@ -67,7 +67,7 @@ class HintTest extends TestCase
         $this->postJson('/api/pins', ['kind' => 'hint', 'title' => 'H', 'x' => 0, 'y' => 0, 'place_pin_id' => $loot['id']])
             ->assertJsonValidationErrors(['place_pin_id' => 'Orts-Pin']);
         $this->postJson('/api/pins', ['kind' => 'hint', 'title' => 'H', 'x' => 0, 'y' => 0, 'steps' => [['text' => '  ']]])
-            ->assertJsonValidationErrors(['steps.0.text' => 'Text oder ein Bild']);
+            ->assertJsonValidationErrors(['steps.0.text' => 'Text, ein Bild/Video oder einen YouTube-Link']);
         // Ort und Schritte gibt es nur bei Hinweisen
         $poi = $this->pin(['kind' => 'poi', 'poi_type' => 'poi', 'title' => 'Ort']);
         $plain = $this->pin(['title' => 'Loot 2', 'place_pin_id' => $poi['id'], 'steps' => [['text' => 'x']]]);

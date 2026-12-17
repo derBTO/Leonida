@@ -102,9 +102,10 @@ export interface Location { id: number; title: string; kind?: PinKind; poi_type?
 /** Puzzle, das einen Katalogeintrag als Belohnung nennt */
 export interface PuzzleRef { id: number; name: string }
 /** Schritt eines Hinweises: Text und/oder Bild */
-export interface HintStep { id: number; text: string | null; image: MediaRef | null }
-/** Zeile im Schritt-Editor eines Hinweises */
-export interface HintStepRow { key: number; text: string; image: MediaRef | null }
+export interface YouTubeRef { id: string; start: number | null; url: string }
+export interface HintStep { id: number; text: string | null; image: MediaRef | null; youtube?: YouTubeRef | null }
+/** Zeile im Schritt-Editor eines Hinweises; `youtube` ist der eingegebene Link (leer = keiner) */
+export interface HintStepRow { key: number; text: string; image: MediaRef | null; youtube: string }
 /** Verknüpfter Ort eines Hinweises */
 export interface PlaceRef { id: number; title: string; poi_type: PoiType | null; x: number; y: number }
 
