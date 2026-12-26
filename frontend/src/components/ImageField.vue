@@ -2,11 +2,14 @@
 import { ImagePlus, Trash2 } from 'lucide-vue-next'
 import { ref } from 'vue'
 import type { MediaRef } from '../api/types'
+import { dropProblem } from '../lib/drop'
+import { useUi } from '../stores/ui'
 import MediaImage from './MediaImage.vue'
 
 /** Hauptbild (Waffe/Fahrzeug): Auswahl, Drag-and-drop oder Einfügen aus der Zwischenablage. */
 defineProps<{ media: MediaRef | null; pending: File | null; busy?: boolean }>()
 const emit = defineEmits<{ select: [File]; remove: [] }>()
+const ui = useUi()
 const over = ref(false)
 const input = ref<HTMLInputElement | null>(null)
 const preview = ref<string | null>(null)
@@ -19,6 +22,8 @@ function take(file: File | undefined | null) {
 }
 function onDrop(e: DragEvent) {
   over.value = false
+  const problem = dropProblem(e.dataTransfer)
+  if (problem) return ui.toast(problem, 'error', 9000)
   take(e.dataTransfer?.files?.[0])
 }
 function onPaste(e: ClipboardEvent) {

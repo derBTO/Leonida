@@ -1,5 +1,10 @@
 # Änderungsprotokoll
 
+## v1.16.0 – Flugzeuge, Hubschrauber, Stuntsprünge (26.12.2026)
+
+- Neue Ort-Kategorien **Flugzeug**, **Hubschrauber** und **Stuntsprung**, jeweils mit eigenem Icon im Stil der übrigen Kartensymbole (Stuntsprung als Quarterpipe wie im Spiel). In der Filterliste stehen Flugzeug und Hubschrauber beim Flughafen, Stuntsprung nach Rennen. Neue Migration (erweitert die erlaubten Kategorien).
+- Hinweis beim Hineinziehen ohne Datei (Bildfeld, Bildergalerie, Hinweis-Schritte): Statt dass nichts passiert, erklärt eine Meldung, dass dem Browser vermutlich die macOS-Freigabe für das Laufwerk fehlt (z. B. externe Festplatte), bzw. dass nur ein Link oder Text statt einer Datei gezogen wurde.
+
 ## v1.15.1 – Video-Upload robuster, YouTube-Links, Video-Verkleinerer (17.12.2026)
 
 - Video-Upload in Hinweis-Schritten zuverlässiger: Das Vorschaubild entsteht jetzt auch in Safari (Video kurz unsichtbar im Dokument, alle Schritte mit Zeitlimit statt hängen zu bleiben; notfalls ein schlichtes Ersatzbild). Beim Ziehen mehrerer Dateien (z. B. Video plus Vorschaubild aus Fotos) wird das Video genommen.

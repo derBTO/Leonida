@@ -69,7 +69,7 @@ Kategorien der Auswahllisten: `weapon_type`, `fire_mode`, `weapon_brand`, `calib
 | `drugs_value_usd`, `jewelry_value_usd`, `cash_usd` | ganze Zahl ≥ 0 oder `null`; wird geleert, wenn der Loottyp nicht gewählt ist |
 | `roaming` | nur Hinweise: `true` = kein fester Ort (dann ohne `x`/`y`; Antwort mit `x`/`y` = null und `roaming: true`) |
 | `kind` | `loot` (Standard), `poi` oder `hint`. Orte ohne `loot_types` haben nur `title`, `description`, Bilder und Position; mit `loot_types` (Ort mit Beute) zusätzlich Beträge, `requirements`, `respawn`, Codes und Waffen/Fahrzeuge wie Loot-Pins. Der Status von Orten ist immer `confirmed` |
-| `poi_type` | Pflicht bei `kind=poi`: `poi`, `photo`, `ammunation`, `bar`, `gas_station`, `groceries`, `clothing`, `tattoo`, `garage`, `tuning`, `barber`, `pay_and_spray`, `workshop`, `airport`, `harbor`, `military`, `restaurant`, `apartment`, `race`, `bus_stop`, `train_stop`, `fast_food`, `gym`, `electronics`, `pawn_shop`, `shoes`, `liquor`, `hospital`, `bike_tuning`, `jeweler` |
+| `poi_type` | Pflicht bei `kind=poi`: `poi`, `photo`, `ammunation`, `bar`, `gas_station`, `groceries`, `clothing`, `tattoo`, `garage`, `tuning`, `barber`, `pay_and_spray`, `workshop`, `airport`, `harbor`, `military`, `restaurant`, `apartment`, `race`, `bus_stop`, `train_stop`, `fast_food`, `gym`, `electronics`, `pawn_shop`, `shoes`, `liquor`, `hospital`, `bike_tuning`, `jeweler`, `airplane`, `helicopter`, `stunt_jump` |
 | `loot_types` | `vehicles`, `weapons`, `drugs`, `jewelry`, `cash` |
 | `respawn` | `unknown`, `once`, `recurring` |
 | `status` | `unconfirmed`, `confirmed`, `gone` |

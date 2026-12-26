@@ -3,6 +3,7 @@ import { GripVertical, ImagePlus, Trash2 } from 'lucide-vue-next'
 import { onBeforeUnmount, ref } from 'vue'
 import { api } from '../api/client'
 import type { GalleryImage } from '../api/types'
+import { dropProblem } from '../lib/drop'
 import { useUi } from '../stores/ui'
 
 /**
@@ -46,6 +47,14 @@ function add(files: Iterable<File>) {
     if (props.pinId) upload(file)
     else pending.value.push({ key: Math.random().toString(36), file, url: URL.createObjectURL(file), caption: '' })
   }
+}
+
+function onDrop(e: DragEvent) {
+  over.value = false
+  if (dragIndex !== null) return void (dragIndex = null) // Bild aus der Liste, keine neue Datei
+  const problem = dropProblem(e.dataTransfer)
+  if (problem) return ui.toast(problem, 'error', 9000)
+  add(e.dataTransfer?.files ?? [])
 }
 
 function onPaste(e: ClipboardEvent) {
@@ -109,7 +118,7 @@ defineExpose({ flush, hasPending: () => pending.value.length > 0 })
 
 <template>
   <div class="images">
-    <div class="drop" :class="{ over }" @dragover.prevent="over = true" @dragleave="over = false" @drop.prevent="over = false; add($event.dataTransfer?.files ?? [])">
+    <div class="drop" :class="{ over }" @dragover.prevent="over = true" @dragleave="over = false" @drop.prevent="onDrop">
       <ImagePlus :size="18" />
       <span>Bilder hierher ziehen, Screenshot mit Strg/⌘+V einfügen oder</span>
       <button type="button" class="btn sm" @click="input?.click()">Dateien wählen</button>
@@ -117,7 +126,7 @@ defineExpose({ flush, hasPending: () => pending.value.length > 0 })
       <input ref="input" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden @change="add(($event.target as HTMLInputElement).files ?? []); ($event.target as HTMLInputElement).value = ''" />
     </div>
     <ul class="list">
-      <li v-for="(img, i) in list" :key="img.id" draggable="true" @dragstart="dragIndex = i" @dragover.prevent @drop.prevent="drop(i)">
+      <li v-for="(img, i) in list" :key="img.id" draggable="true" @dragstart="dragIndex = i" @dragend="dragIndex = null" @dragover.prevent @drop.prevent="drop(i)">
         <span class="grip" title="Ziehen zum Sortieren"><GripVertical :size="16" /></span>
         <img :src="img.thumb_url" alt="" />
         <input class="input" placeholder="Beschreibung / Hinweis (optional)" v-model="img.caption" maxlength="2000" @change="saveCaption(img)" />

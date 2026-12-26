@@ -37,6 +37,9 @@ enum PoiType: string
     case Hospital = 'hospital';
     case BikeTuning = 'bike_tuning';
     case Jeweler = 'jeweler';
+    case Airplane = 'airplane';
+    case Helicopter = 'helicopter';
+    case StuntJump = 'stunt_jump';
 
     public function label(): string
     {
@@ -71,6 +74,9 @@ enum PoiType: string
             self::Hospital => 'Krankenhaus',
             self::BikeTuning => 'Motorrad-Tuning',
             self::Jeweler => 'Juwelier',
+            self::Airplane => 'Flugzeug',
+            self::Helicopter => 'Hubschrauber',
+            self::StuntJump => 'Stuntsprung',
         };
     }
 }

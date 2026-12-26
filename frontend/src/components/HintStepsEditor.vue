@@ -3,6 +3,7 @@ import { ArrowDown, ArrowUp, ImagePlus, Plus, Trash2, X, Youtube } from 'lucide-
 import { ref } from 'vue'
 import { api, upload as uploadWithProgress } from '../api/client'
 import type { HintStepRow as StepRow, MediaRef } from '../api/types'
+import { dropProblem } from '../lib/drop'
 import { formatDuration, isVideoFile, prepareVideo } from '../lib/video'
 import { parseYouTube } from '../lib/youtube'
 import { useSession } from '../stores/session'
@@ -40,6 +41,12 @@ function move(i: number, d: number) {
   ;[s[i], s[j]] = [s[j], s[i]]
   steps.value = s
 }
+function onDrop(step: StepRow, e: DragEvent) {
+  const problem = dropProblem(e.dataTransfer)
+  if (problem) return ui.toast(problem, 'error', 9000)
+  upload(step, e.dataTransfer?.files)
+}
+
 async function upload(step: StepRow, files: FileList | File[] | null | undefined) {
   // beim Ziehen liefern manche Programme mehrere Dateien (z. B. Video plus Vorschaubild) → Video zuerst
   const list = [...(files ?? [])]
@@ -108,7 +115,7 @@ function paste(step: StepRow, e: ClipboardEvent) {
         </div>
         <template v-else>
           <div v-if="!s.youtube && !youtubeOpen.has(s.key)" class="add-row">
-            <label class="add-img" :class="{ busy: uploading === s.key }" @dragover.prevent @drop.prevent="upload(s, $event.dataTransfer?.files)">
+            <label class="add-img" :class="{ busy: uploading === s.key }" @dragover.prevent @drop.prevent="onDrop(s, $event)">
               <ImagePlus :size="16" />
               <span v-if="uploading === s.key">{{ phase }}<template v-if="progress !== null"> {{ progress }} %</template></span>
               <span v-else>Bild oder Video hinzufügen (optional, auch per Ziehen oder Einfügen)</span>

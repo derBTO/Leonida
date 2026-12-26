@@ -36,7 +36,7 @@ Wurde ein Text seit dem Export von jemandem geändert, steht er als **Konflikt**
 | Art | Wofür | Symbol |
 |---|---|---|
 | **Loot-Fundort** | Fahrzeuge, Waffen, Drogen, Schmuck, Geld, mit Beträgen, Codes, Status und Respawn | runder Marker mit farbigem Ring und Symbol: Auto, Pistole (Waffen), Pille (Drogen), Diamant (Schmuck), $ (Geld) |
-| **Ort (POI)** | feste Orte wie Tankstelle, Restaurant, Ammu-Nation, Krankenhaus, Wohnung | eigenes Symbol (Ammu-Nation, Tankstelle, Bar, Friseur, Fast Food, Fitnessstudio, Elektronik, Pfandleihhaus, Schuhe, Spirituosen, Krankenhaus, Motorrad-Tuning u. a.); sonst farbiges Quadrat, ohne eigene Farbe rosé mit schwarzem Symbol wie im Spiel; mit Beute zusätzlich ein Ring in den Loot-Farben |
+| **Ort (POI)** | feste Orte wie Tankstelle, Restaurant, Ammu-Nation, Krankenhaus, Wohnung | eigenes Symbol (Ammu-Nation, Tankstelle, Bar, Friseur, Fast Food, Fitnessstudio, Elektronik, Pfandleihhaus, Schuhe, Spirituosen, Krankenhaus, Motorrad-Tuning, Flugzeug, Hubschrauber, Stuntsprung u. a.); sonst farbiges Quadrat, ohne eigene Farbe rosé mit schwarzem Symbol wie im Spiel; mit Beute zusätzlich ein Ring in den Loot-Farben |
 | **Hinweis** | Station eines Puzzles: Treffpunkt, Zettel, Code an einer Tür, mit Schritt-für-Schritt-Anleitung | türkise Raute mit Lupe |
 
 ## Pin anlegen
@@ -46,7 +46,7 @@ Wurde ein Text seit dem Export von jemandem geändert, steht er als **Konflikt**
 
 Beim Anlegen lässt sich die Art oben noch umschalten. Später nicht mehr bei Hinweisen und bei Orten, auf die Hinweise verweisen. Mit **Easteregg** markierte Pins erscheinen auf der Karte immer mit dem grünen Ei, egal ob Auto, Ort oder Hinweis. Pflicht ist nur der Titel. Unbekannte Werte einfach leer lassen; „unbekannt“ ist etwas anderes als 0.
 
-**Bilder:** Dateien in das Bildfeld ziehen, auswählen oder einen Screenshot direkt mit Strg/⌘+V einfügen. Die Reihenfolge lässt sich per Ziehen ändern.
+**Bilder:** Dateien in das Bildfeld ziehen, auswählen oder einen Screenshot direkt mit Strg/⌘+V einfügen. Die Reihenfolge lässt sich per Ziehen ändern. Kommt beim Hineinziehen keine Datei an, erscheint ein Hinweis: Meist liegt die Datei auf einem externen Laufwerk, für das der Browser keine macOS-Freigabe hat (Systemeinstellungen → Datenschutz & Sicherheit → Dateien und Ordner). Datei dann erst z. B. auf den Schreibtisch kopieren oder die Freigabe erteilen.
 
 **Ammu-Nation:** Bei Orten der Kategorie Ammu-Nation lassen sich unter **Exklusive Waffen** die Waffen eintragen, die es nur in diesem Laden gibt. Das normale Sortiment, das jeder Laden führt, wird nicht erfasst. Der Laden erscheint dann bei diesen Waffen als Fundort.
 
@@ -60,7 +60,7 @@ Ein Hinweis ist eine Station auf dem Weg zu einer Belohnung. Er hat:
 
 - **Titel, Beschreibung und Codes** wie andere Pins.
 - **Verknüpfungen:** einen vorhandenen **Ort** sowie beliebig viele **Fahrzeuge** und **Waffen**. Ist ein Ort gewählt, taucht er bei diesen Fahrzeugen und Waffen automatisch als Fundort auf. Ohne Ort entfällt das. Gibt es den Ort noch nicht: Namen ins Feld tippen, „… als neuen Ort auf der Karte anlegen“ wählen, den Ort unter dem Fadenkreuz setzen und speichern. Danach öffnet sich der Hinweis wieder, mit dem neuen Ort verknüpft.
-- **Schritte:** die eigentliche Anleitung. Jeder Schritt hat einen Text und optional ein Bild oder ein kurzes Video (hochladen, hineinziehen oder mit Strg/⌘+V einfügen). Reihenfolge mit den Pfeilen ändern.
+- **Schritte:** die eigentliche Anleitung. Jeder Schritt hat einen Text und optional ein Bild oder ein kurzes Video (hochladen, hineinziehen oder mit Strg/⌘+V einfügen; zum Ziehen ohne Datei siehe **Bilder** oben). Reihenfolge mit den Pfeilen ändern.
 - **Videos:** MP4 mit H.264 oder WebM, bis 20 MB und 2 Minuten (Server-Einstellung). iPhone-Videos (.mov, HEVC) spielen nicht alle Browser ab und werden abgelehnt; am iPhone unter Einstellungen → Kamera → Formate „Maximale Kompatibilität“ wählen oder das Video als MP4 exportieren. Beim Hochladen zeigt das Feld den Fortschritt in Prozent; danach lässt sich das Video schon im Editor abspielen.
 - **Video zu groß?** Auf dem Mac verkleinern: `scripts/video-shrink.sh clip.mp4` (H.264, höchstens 1080p und 30 fps; `--hoehe 720`, `--qualitaet 28` und `--von 0:05 --bis 0:25` machen es kleiner). PS5-Clips mit 40 Sekunden landen so meist bei 8–15 MB.
 - **YouTube:** Für längere Videos im Schritt auf **YouTube** klicken und den Link einfügen (nicht gelistet reicht; `?t=42` startet bei Sekunde 42). Ein Schritt hat entweder Bild/Video oder YouTube-Link. Auf der Seite steht zuerst nur ein Platzhalter; YouTube wird erst nach Klick geladen (über youtube-nocookie.com). Wird das Video auf YouTube gelöscht oder privat gestellt, ist es auch hier weg.

@@ -32,6 +32,7 @@ export type PoiType =
   | 'liquor'
   | 'hospital'
   | 'bike_tuning' | 'jeweler'
+  | 'airplane' | 'helicopter' | 'stunt_jump'
 export type LookupCategory =
   | 'weapon_type' | 'fire_mode' | 'weapon_brand' | 'caliber'
   | 'vehicle_manufacturer' | 'vehicle_class' | 'vehicle_style'

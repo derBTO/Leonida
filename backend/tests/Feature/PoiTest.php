@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\PoiType;
 use App\Models\Pin;
 use Illuminate\Http\UploadedFile;
 use Tests\TestCase;
@@ -29,6 +30,18 @@ class PoiTest extends TestCase
         $this->assertNull($pin['requirements']);
         $this->assertSame('unknown', $pin['respawn']);
         $this->assertSame('confirmed', $pin['status']);
+    }
+
+    /** v1.16.0: Flugzeuge, Hubschrauber und Stuntsprünge (Datenbank-CHECK muss sie zulassen) */
+    public function test_vehicle_and_stunt_categories(): void
+    {
+        $this->actingAs($this->editor());
+        foreach (['airplane' => 'Flugzeug', 'helicopter' => 'Hubschrauber', 'stunt_jump' => 'Stuntsprung'] as $type => $label) {
+            $pin = $this->postJson('/api/pins', $this->poi(['poi_type' => $type, 'title' => $label]))->assertCreated()->json('pin');
+            $this->assertSame($type, $pin['poi_type']);
+            $this->assertDatabaseHas('pins', ['id' => $pin['id'], 'poi_type' => $type]);
+        }
+        $this->assertSame('Stuntsprung', PoiType::StuntJump->label());
     }
 
     public function test_poi_needs_valid_category(): void
