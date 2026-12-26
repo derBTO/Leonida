@@ -191,11 +191,16 @@ def compare_landmarks(old: dict, new: dict, outlier_m: float = 5.0) -> dict:
         return {"common": len(pairs), "verdict": "unbekannt", "reason": "zu wenige gemeinsame Landmarken"}
     unchanged = [p for p in pairs if math.dist(p[0], p[1]) < 0.01]
     moved = len(pairs) - len(unchanged)
-    current = pairs
+    # Startmenge: Liegt die Mehrheit der Punkte schon ohne Umrechnung innerhalb der Toleranz, von diesen
+    # ausgehen. Sonst ziehen wenige weit verschobene Landmarken (Community-Korrekturen über Kilometer) den
+    # ersten Ausgleich so schief, dass die vielen unveränderten Punkte als Ausreißer wegfallen (Fehlalarm
+    # beim Import vom 23.12.2026: 80 % unverändert, aber „Koordinatensystem geändert“).
+    near = [p for p in pairs if math.dist(p[0], p[1]) <= outlier_m]
+    current = near if len(near) * 2 >= len(pairs) else pairs
     transform = fit_affine(current)
     for _ in range(5):
-        kept = [p for p in current if math.dist(apply_affine(transform, *p[0]), p[1]) <= outlier_m]
-        if len(kept) < 10 or len(kept) == len(current):
+        kept = [p for p in pairs if math.dist(apply_affine(transform, *p[0]), p[1]) <= outlier_m]
+        if len(kept) < 10 or set(map(id, kept)) == set(map(id, current)):
             break
         current = kept
         transform = fit_affine(current)

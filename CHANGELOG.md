@@ -1,5 +1,9 @@
 # Änderungsprotokoll
 
+## v1.16.1 – Kartenimport: kein Fehlalarm bei vielen Landmarken-Korrekturen (26.12.2026)
+
+- `scripts/map-import.sh` meldete beim gtadb-Stand vom 23.12. fälschlich „Koordinatensystem geändert“ (15 m), obwohl die Kacheln bis auf eine gleich waren und 80 % der Landmarken unverändert. Ursache: Einige Landmarken wurden in der Community um Kilometer verschoben; der erste Ausgleich über alle Punkte wurde dadurch so schief, dass die unveränderten Punkte als Ausreißer wegfielen. Die Prüfung geht jetzt von den Punkten aus, die ohne Umrechnung passen, wenn das die Mehrheit ist. Für den 23.12. ergibt sich damit „unverändert“ (0,5 m). Eine echte Verschiebung aller Punkte wird weiter erkannt (Test).
+
 ## v1.16.0 – Flugzeuge, Hubschrauber, Stuntsprünge (26.12.2026)
 
 - Neue Ort-Kategorien **Flugzeug**, **Hubschrauber** und **Stuntsprung**, jeweils mit eigenem Icon im Stil der übrigen Kartensymbole (Stuntsprung als Quarterpipe wie im Spiel). In der Filterliste stehen Flugzeug und Hubschrauber beim Flughafen, Stuntsprung nach Rennen. Neue Migration (erweitert die erlaubten Kategorien).

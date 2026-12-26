@@ -124,6 +124,23 @@ class LandmarkComparisonTests(unittest.TestCase):
         self.assertEqual(result["verdict"], "unverändert")
         self.assertEqual(result["moved"], 10)
 
+    def test_many_edits_with_far_moves_are_no_system_change(self):
+        # wie gtadb 11.12. → 23.12.2026: ~20 % der Landmarken einzeln verschoben, meist 1–30 m,
+        # einige um Kilometer (neu zugeordnet); früher meldete die Prüfung „geändert“ (15 m)
+        import random
+        rnd = random.Random(7)
+        new = self.grid()
+        keys = list(new)
+        for i, key in enumerate(keys[::5]):
+            x, y = new[key]
+            if i % 20 == 0:
+                new[key] = (x + rnd.uniform(-9000, 9000), y + rnd.uniform(-9000, 9000))
+            else:
+                new[key] = (x + rnd.uniform(-30, 30), y + rnd.uniform(-30, 30))
+        result = mm.compare_landmarks(self.grid(), new)
+        self.assertEqual(result["verdict"], "unverändert")
+        self.assertLess(result["maxShiftMeters"], 1.0)
+
     def test_global_shift_is_detected(self):
         new = {k: (x * 1.0005 + 4, y - 3) for k, (x, y) in self.grid().items()}
         result = mm.compare_landmarks(self.grid(), new)
